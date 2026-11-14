@@ -1,0 +1,21 @@
+# =============================================================================
+# terraform.tfvars.example — valores de referência (sem segredos reais)
+# Uso: cp terraform.tfvars.example terraform.tfvars
+#      Edite terraform.tfvars com seus valores reais antes de rodar o plan.
+# NUNCA commite terraform.tfvars — ele já está no .gitignore.
+# =============================================================================
+
+aws_region        = "us-east-1"
+project_name      = "moodle-challenge"
+ec2_instance_type = "t3.medium"
+
+# Cole aqui o conteúdo de: cat ~/.ssh/id_rsa.pub
+ec2_public_key = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAB... seu-usuario@host"
+
+# TODO: Substitua pelo seu IP real para restringir o acesso SSH.
+# Exemplo: "203.0.113.10/32"  — nunca use "0.0.0.0/0" em produção.
+ssh_allowed_cidr = "0.0.0.0/0" # AVISO: aberto para a internet; restrinja ao seu IP
+
+db_name     = "moodle"
+db_username = "moodle_admin"        # substitua por um usuário real
+db_password = "TROQUE_POR_SENHA_FORTE_AQUI!" # substitua por uma senha forte
