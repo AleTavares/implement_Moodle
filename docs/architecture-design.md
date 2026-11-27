@@ -176,3 +176,5 @@ Observações:
 > Referência: [AWS Pricing Calculator](https://calculator.aws/) — use o link para obter valores atualizados e gerar um link compartilhável da sua estimativa.
 
 **Estimativa no AWS Pricing Calculator:** https://calculator.aws/#/estimate?id=83b44311eac60f9c3c6f872c7e8f41e4fa144fe3 (região Leste dos EUA (N. da Virgínia): EC2 `t3.medium` On-Demand + EBS 30 GB gp3, RDS for PostgreSQL `db.t3.micro` Single-AZ On-Demand + 20 GB gp2).
+
+![Estimativa no AWS Pricing Calculator](img/pricing-calculator.png)
