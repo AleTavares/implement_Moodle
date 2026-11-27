@@ -18,10 +18,12 @@ services:
     image: postgres:15
     restart: unless-stopped
 
-    # Carrega as variáveis de ambiente a partir do .env.example
-    # TODO: Em produção, use o arquivo .env (sem valores de exemplo)
+    # Carrega as variáveis do .env (criado a partir do .env.example, fora do git).
+    # Antes usava .env.example: o Postgres subia com a senha de exemplo enquanto o
+    # Moodle (interpolação ${...} lê o .env) conectava com outra senha -> falha.
+    # TODO: Na EC2, o user_data.sh vai gerar este .env apontando para o RDS
     env_file:
-      - .env.example
+      - .env
 
     # Healthcheck: aguarda o PostgreSQL aceitar conexões antes de liberar o Moodle
     healthcheck:
@@ -55,9 +57,9 @@ services:
     ports:
       - "8080:80"
 
-    # Carrega as variáveis de ambiente a partir do .env.example
+    # Mesmo .env do serviço db (senhas consistentes entre banco e aplicação)
     env_file:
-      - .env.example
+      - .env
 
     # Passa as variáveis de conexão ao banco de dados para o contêiner Moodle
     environment:

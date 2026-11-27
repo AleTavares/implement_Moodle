@@ -164,3 +164,8 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Terraform: diretório de providers e planos salvos (podem conter segredos)
+**/.terraform/
+*.tfplan
+tfplan
