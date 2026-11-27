@@ -164,6 +164,10 @@ Preços On-Demand na região `us-east-1` (US East — N. Virginia), considerando
 | Transferência de dados | 10 GB saída para a internet (dentro dos 100 GB/mês gratuitos) | 0,00 |
 | **Total estimado** | | **≈ 51,86** |
 
+**Conferência com o AWS Pricing Calculator:** a estimativa gerada dá **US$ 48,21/mês** (US$ 578,52 em 12 meses): EC2 + EBS = US$ 32,77 e RDS for PostgreSQL = US$ 15,44. Os valores coincidem com a tabela acima. A diferença de US$ 3,65 é o IPv4 público, cobrado à parte pela VPC e não incluído nos serviços da calculadora.
+
+Na calculadora, usei *Sob demanda* (ela vem com Compute Savings Plans marcado por padrão) e, no RDS, Single-AZ, com RDS Proxy, Database Insights e Suporte estendido desligados. Essas opções vêm ligadas por padrão, mas não existem no Terraform, e com elas o RDS passaria de US$ 80/mês.
+
 Observações:
 - O backup automático do RDS (até 20 GB, igual ao tamanho do banco) não tem custo adicional. O tráfego entre EC2 e RDS na mesma AZ também é gratuito.
 - No Learn Lab, o custo real é bem menor: o ambiente só fica ligado durante a sessão e é destruído com `terraform destroy` depois da validação. Uma sessão de 4h custa cerca de US$ 0,30.
@@ -171,4 +175,4 @@ Observações:
 
 > Referência: [AWS Pricing Calculator](https://calculator.aws/) — use o link para obter valores atualizados e gerar um link compartilhável da sua estimativa.
 
-**Estimativa no AWS Pricing Calculator:** _link a ser adicionado_ (mesma configuração da tabela acima: EC2 `t3.medium` + EBS 30 GB gp3, RDS for PostgreSQL `db.t3.micro` Single-AZ + 20 GB gp2, região US East (N. Virginia)).
+**Estimativa no AWS Pricing Calculator:** https://calculator.aws/#/estimate?id=83b44311eac60f9c3c6f872c7e8f41e4fa144fe3 (região Leste dos EUA (N. da Virgínia): EC2 `t3.medium` On-Demand + EBS 30 GB gp3, RDS for PostgreSQL `db.t3.micro` Single-AZ On-Demand + 20 GB gp2).
