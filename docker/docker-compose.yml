@@ -3,9 +3,13 @@
 # =============================================================================
 # Pré-requisitos: Docker Engine >= 24 e Docker Compose v2
 # Uso:
-#   cp docker/.env.example docker/.env   # configure as variáveis de ambiente
+#   cp docker/.env.example docker/.env   # preencha as variáveis de ambiente
 #   docker compose -f docker/docker-compose.yml up -d
 # Acesso: http://localhost:8080
+#
+# CORREÇÃO B1: o serviço db agora lê as variáveis diretamente do bloco
+# environment: usando interpolação ${VAR}, garantindo que a senha do banco
+# e a senha usada pelo Moodle venham da mesma fonte (.env).
 # =============================================================================
 
 services:
@@ -18,12 +22,15 @@ services:
     image: postgres:15
     restart: unless-stopped
 
-    # Carrega as variáveis de ambiente a partir do .env.example
-    # TODO: Em produção, use o arquivo .env (sem valores de exemplo)
-    env_file:
-      - .env.example
+    # Variáveis lidas diretamente do .env via interpolação — mesma fonte que o moodle.
+    # Isso garante que POSTGRES_PASSWORD == MOODLE_DATABASE_PASSWORD (B1 corrigido).
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
 
-    # Healthcheck: aguarda o PostgreSQL aceitar conexões antes de liberar o Moodle
+    # Healthcheck: aguarda o PostgreSQL aceitar conexões antes de liberar o Moodle.
+    # pg_isready usa as variáveis do próprio serviço para confirmar prontidão.
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 30s
@@ -55,21 +62,19 @@ services:
     ports:
       - "8080:80"
 
-    # Carrega as variáveis de ambiente a partir do .env.example
-    env_file:
-      - .env.example
-
-    # Passa as variáveis de conexão ao banco de dados para o contêiner Moodle
+    # Todas as variáveis lidas do .env via interpolação.
+    # MOODLE_DATABASE_PASSWORD usa ${POSTGRES_PASSWORD} para garantir consistência.
     environment:
       - MOODLE_DATABASE_TYPE=pgsql
-      - MOODLE_DATABASE_HOST=${MOODLE_DATABASE_HOST}
-      - MOODLE_DATABASE_PORT_NUMBER=${MOODLE_DATABASE_PORT_NUMBER}
-      - MOODLE_DATABASE_NAME=${MOODLE_DATABASE_NAME}
-      - MOODLE_DATABASE_USER=${MOODLE_DATABASE_USER}
-      - MOODLE_DATABASE_PASSWORD=${MOODLE_DATABASE_PASSWORD}
+      - MOODLE_DATABASE_HOST=db
+      - MOODLE_DATABASE_PORT_NUMBER=5432
+      - MOODLE_DATABASE_NAME=${POSTGRES_DB}
+      - MOODLE_DATABASE_USER=${POSTGRES_USER}
+      - MOODLE_DATABASE_PASSWORD=${POSTGRES_PASSWORD}
       - MOODLE_USERNAME=${MOODLE_USERNAME}
       - MOODLE_PASSWORD=${MOODLE_PASSWORD}
       - MOODLE_SITE_NAME=${MOODLE_SITE_NAME}
+      - MOODLE_WWWROOT=http://localhost:8080
 
     volumes:
       # TODO: Ajuste os caminhos de montagem dos volumes caso necessário

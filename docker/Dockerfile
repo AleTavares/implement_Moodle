@@ -1,18 +1,22 @@
 # =============================================================================
-# Dockerfile — Moodle 4.1 customizado com extensões PHP obrigatórias
+# Dockerfile — Moodle 4.1 com extensões PHP obrigatórias e instalação via CLI
 # Base: php:8.1-apache (imagem oficial PHP com Apache)
 #
 # Referência de extensões obrigatórias:
 #   https://moodledev.io/docs/gettingstarted/requirements
 #
-# Requisitos: 1.5 (Moodle 4.1+), 1.11 (extensões PHP obrigatórias), 2.4 (# TODO:)
+# CORREÇÃO B2: adicionado driver nativo `pgsql` (pg_connect) além de pdo_pgsql.
+# O Moodle 4.1 usa pgsql_native_moodle_database que chama pg_connect().
+#
+# ENTRYPOINT: entrypoint.sh faz instalação idempotente via CLI antes de
+# iniciar o Apache. Reutilizado na EC2 (Fase 2) apontando para o RDS.
 # =============================================================================
 
 FROM php:8.1-apache
 
 # -----------------------------------------------------------------------------
-# Instala as dependências de sistema necessárias para as extensões PHP
-# e ferramentas utilitárias do ambiente de produção
+# Instala as dependências de sistema necessárias para as extensões PHP,
+# pg_isready (usado no entrypoint para aguardar o banco) e sudo
 # -----------------------------------------------------------------------------
 RUN apt-get update && apt-get install -y --no-install-recommends \
     # pkg-config — necessário para que o configure do PHP encontre as bibliotecas
@@ -23,7 +27,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libzip-dev \
     # Dependência de libicu para a extensão intl (internacionalização)
     libicu-dev \
-    # Dependência de libpq para a extensão pdo_pgsql (PostgreSQL)
+    # Dependência de libpq para as extensões pgsql e pdo_pgsql (PostgreSQL)
     libpq-dev \
     # Dependências de libpng e libjpeg para a extensão gd (imagens)
     libpng-dev \
@@ -34,6 +38,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libxml2-dev \
     # Dependência de libcurl para a extensão curl
     libcurl4-openssl-dev \
+    # postgresql-client: fornece pg_isready para o healthcheck no entrypoint
+    postgresql-client \
+    # sudo: permite que o entrypoint.sh execute comandos como www-data
+    sudo \
     # Ferramentas de rede e utilitários gerais
     curl \
     unzip \
@@ -67,7 +75,9 @@ RUN docker-php-ext-install \
     simplexml \
     # Internacionalização e formatação de datas/números por locale
     intl \
-    # Driver PDO para PostgreSQL (conexão com o banco de dados)
+    # Driver nativo PostgreSQL — pg_connect() usado pelo Moodle 4.1 (B2 corrigido)
+    pgsql \
+    # Driver PDO para PostgreSQL (compatibilidade adicional)
     pdo_pgsql \
     # Processamento de imagens (thumbnails, avatares de usuários)
     gd \
@@ -144,11 +154,24 @@ RUN ln -s /var/moodledata /var/www/moodledata
 RUN a2enmod rewrite
 
 # -----------------------------------------------------------------------------
-# Copia o arquivo de configuração do VirtualHost customizado para o Apache
-# Nota: o arquivo apache-moodle.conf é opcional; sem ele, o Apache usa o
-# VirtualHost padrão que já aponta para /var/www/html
+# Permite que www-data execute o instalador CLI do Moodle via sudo
+# sem precisar de senha (necessário para o entrypoint.sh)
+# TODO: Em produção remova esta regra sudo após a instalação inicial
 # -----------------------------------------------------------------------------
-# COPY apache-moodle.conf /etc/apache2/sites-available/000-default.conf
+RUN echo "www-data ALL=(ALL) NOPASSWD: /usr/local/bin/php" >> /etc/sudoers.d/www-data \
+    && chmod 0440 /etc/sudoers.d/www-data
+
+# -----------------------------------------------------------------------------
+# Copia o entrypoint.sh e garante finais de linha LF e permissão de execução
+# O entrypoint aguarda o banco, instala o Moodle via CLI e inicia o Apache
+# TODO: Revise o entrypoint.sh antes do deploy na EC2 (Fase 2)
+# -----------------------------------------------------------------------------
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
+    && chmod +x /usr/local/bin/entrypoint.sh
 
 # Porta exposta pelo contêiner (mapeada para 8080 no host via docker-compose.yml)
 EXPOSE 80
+
+# Ponto de entrada: instalação idempotente + Apache
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
