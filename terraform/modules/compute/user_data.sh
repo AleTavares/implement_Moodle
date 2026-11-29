@@ -10,7 +10,7 @@
 #
 # Variaveis bash de runtime — com escape $${} para nao serem interpretadas
 # pelo templatefile():
-#   $${TOKEN}, $${EC2_PUBLIC_DNS}, $${i}, $$(date), $$(seq ...), etc.
+#   $${TOKEN}, $${EC2_PUBLIC_DNS}, $${i}, $(date), $(seq ...), etc.
 #
 # Ref: Requisitos 3.7, 3.8, 3.9, 3.10
 # =============================================================================
@@ -22,7 +22,7 @@
 set -euo pipefail
 exec >> /var/log/user-data-moodle.log 2>&1
 
-echo "=== user_data iniciado em $$(date) ==="
+echo "=== user_data iniciado em $(date) ==="
 
 # --- 1. Atualizar pacotes ---
 dnf update -y
@@ -40,7 +40,7 @@ curl -fsSL \
   -o /usr/local/lib/docker/cli-plugins/docker-compose
 chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
 
-echo "=== Docker Compose instalado: $$(docker compose version) ==="
+echo "=== Docker Compose instalado: $(docker compose version) ==="
 
 # --- 5. Criar diretorio da aplicacao ---
 mkdir -p /opt/moodle
@@ -48,9 +48,9 @@ mkdir -p /opt/moodle
 # --- 6. Obter DNS publico da EC2 via IMDSv2 ---
 # Deve ocorrer antes da criacao do .env para incluir MOODLE_WWWROOT.
 # IMDSv2 e obrigatorio no Amazon Linux 2023 — requer token de sessao.
-TOKEN=$$(curl -s -X PUT "http://169.254.169.254/latest/api/token" \
+TOKEN=$(curl -s -X PUT "http://169.254.169.254/latest/api/token" \
   -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
-EC2_PUBLIC_DNS=$$(curl -s \
+EC2_PUBLIC_DNS=$(curl -s \
   -H "X-aws-ec2-metadata-token: $${TOKEN}" \
   "http://169.254.169.254/latest/meta-data/public-hostname")
 
@@ -108,17 +108,17 @@ volumes:
 COMPOSEEOF
 
 # --- 10. Build da imagem Moodle (pode levar 10-20 minutos) ---
-echo "=== Iniciando docker build em $$(date) ==="
+echo "=== Iniciando docker build em $(date) ==="
 cd /opt/moodle
 docker compose build moodle
-echo "=== Build concluido em $$(date) ==="
+echo "=== Build concluido em $(date) ==="
 
 # --- 11. Subir o conteiner ---
 # O docker-entrypoint.sh detecta ausencia de config.php e executa
 # o install.php automaticamente no primeiro boot — nao e necessario
 # chamar o instalador novamente aqui.
 docker compose up -d
-echo "=== Conteiner iniciado em $$(date) ==="
+echo "=== Conteiner iniciado em $(date) ==="
 
 
 # --- 12. Aguardar conclusao da instalacao do Moodle ---
@@ -126,7 +126,7 @@ echo "=== Conteiner iniciado em $$(date) ==="
 echo "=== Aguardando instalacao do Moodle pelo entrypoint... ==="
 INSTALL_OK=0
 
-for i in $$(seq 1 30); do
+for i in $(seq 1 30); do
   if docker compose exec -T moodle test -f /var/www/html/config.php 2>/dev/null; then
     echo "=== Moodle instalado com sucesso na tentativa $${i} ==="
     INSTALL_OK=1
@@ -145,4 +145,4 @@ fi
 
 
 # --- 13. Finalizar ---
-echo "=== user_data concluido com sucesso em $$(date) ==="
+echo "=== user_data concluido com sucesso em $(date) ==="

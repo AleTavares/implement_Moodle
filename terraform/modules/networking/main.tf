@@ -122,7 +122,7 @@ resource "aws_security_group" "ec2" {
 # Ref: Requisito 3.6, 5.4 — uso de security_groups e nao cidr_blocks
 resource "aws_security_group" "rds" {
   name        = "${var.project_name}-sg-rds"
-  description = "Security Group do RDS PostgreSQL — acesso restrito ao SG da EC2"
+  description = "RDS PostgreSQL access restricted to EC2 security group"
   vpc_id      = aws_vpc.main.id
 
   ingress {
