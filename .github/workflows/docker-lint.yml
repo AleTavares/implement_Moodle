@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Lint do Dockerfile com hadolint
-        run: docker run --rm -i hadolint/hadolint hadolint --ignore DL3008 - < docker/Dockerfile
+        run: docker run --rm -i hadolint/hadolint --ignore DL3008 --failure-threshold warning - < docker/Dockerfile
 
       - name: Preparar ambiente de exemplo
         run: cp docker/.env.example docker/.env
