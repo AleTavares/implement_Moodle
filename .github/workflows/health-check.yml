@@ -17,7 +17,7 @@ jobs:
     steps:
       # Faz checkout do repositório para que o script esteja disponível no runner
       - name: Checkout do repositório
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       # Garante permissão de execução no script de health check antes de invocá-lo
       - name: Tornar o script de health check executável

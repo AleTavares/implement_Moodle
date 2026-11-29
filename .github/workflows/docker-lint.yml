@@ -15,7 +15,7 @@ jobs:
     steps:
       # Faz o checkout do repositório para que os arquivos docker/ fiquem disponíveis
       - name: Checkout do repositório
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       # Executa o hadolint para análise estática do Dockerfile e verifica boas práticas
       # TODO: adicione flags --ignore <RULE> aqui se quiser suprimir regras específicas,
