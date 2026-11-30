@@ -1,3 +1,5 @@
+# TODO: Adicione a variável aws_profile se usar múltiplos perfis AWS localmente
+
 variable "aws_region" {
   type        = string
   description = "Regiao AWS onde a infraestrutura sera provisionada"

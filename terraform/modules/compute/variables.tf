@@ -1,3 +1,5 @@
+# TODO: Ajuste o default de instance_type para t3.large se a carga aumentar
+
 variable "subnet_id" {
   type        = string
   description = "ID da subnet publica onde a EC2 sera criada"

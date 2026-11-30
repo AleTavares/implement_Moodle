@@ -1,3 +1,5 @@
+# TODO: Ajuste backup_retention_period (atualmente 1 dia) para produção (mínimo 7 dias)
+
 variable "vpc_id" {
   type        = string
   description = "ID da VPC onde o RDS sera criado"

@@ -1,3 +1,5 @@
+# TODO: Adicione mais outputs conforme novos módulos forem criados (ex: RDS port, SG IDs)
+
 output "instance_public_dns" {
   description = "DNS publico da EC2 — URL de acesso ao Moodle: http://<dns>"
   value       = module.compute.instance_public_dns

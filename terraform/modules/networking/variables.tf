@@ -1,3 +1,5 @@
+# TODO: Ajuste os CIDRs se a faixa 10.0.0.0/16 colidir com outra VPC existente
+
 variable "vpc_cidr" {
   type        = string
   description = "CIDR block da VPC"

@@ -1,3 +1,5 @@
+# TODO: Ajuste instance_type se precisar de mais recursos (ex: t3.large para produção)
+
 # Data source para obter a AMI mais recente do Amazon Linux 2023
 data "aws_ami" "amazon_linux_2023" {
   most_recent = true

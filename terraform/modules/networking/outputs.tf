@@ -1,3 +1,5 @@
+# TODO: Adicione outputs de route table IDs se precisar associar subnets extras
+
 output "vpc_id" {
   description = "ID da VPC"
   value       = aws_vpc.main.id

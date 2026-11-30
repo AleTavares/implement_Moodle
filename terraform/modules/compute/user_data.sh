@@ -1,4 +1,5 @@
 #!/bin/bash
+# TODO: Ajuste a versão do docker-compose se uma versão mais recente for necessária
 set -euo pipefail
 
 # Log para arquivo — sem process substitution (incompatível com cloud-init)

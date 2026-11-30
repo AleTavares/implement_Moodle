@@ -1,3 +1,5 @@
+# TODO: Adicione NAT Gateway nas subnets privadas se a EC2 precisar de acesso externo sem IP público
+
 # VPC principal
 resource "aws_vpc" "main" {
   cidr_block           = var.vpc_cidr

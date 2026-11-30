@@ -1,3 +1,5 @@
+# TODO: Adicione outputs extras (ex: instance_id, public_ip) conforme necessário
+
 output "instance_public_dns" {
   description = "DNS publico da EC2 para acesso ao Moodle: http://<dns>"
   value       = aws_instance.moodle.public_dns

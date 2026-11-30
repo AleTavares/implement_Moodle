@@ -1,4 +1,5 @@
 #!/bin/bash
+# TODO: Ajuste MOODLE_SITE_URL se o DNS da EC2 mudar após terraform apply
 set -e
 
 CONFIG_FILE="/var/www/html/config.php"

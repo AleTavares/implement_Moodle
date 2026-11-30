@@ -1,3 +1,5 @@
+# TODO: Se precisar de um backend remoto (ex: S3), adicione um bloco backend{} ao versions.tf
+
 module "networking" {
   source = "./modules/networking"
 

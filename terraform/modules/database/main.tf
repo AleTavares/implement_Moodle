@@ -1,3 +1,5 @@
+# TODO: Mude instance_class para db.t3.small se a carga do banco aumentar
+
 # Subnet group do RDS — obrigatoriamente em 2 AZs distintas
 resource "aws_db_subnet_group" "main" {
   name       = "moodle-db-subnet-group"
