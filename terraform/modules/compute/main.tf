@@ -14,14 +14,13 @@ data "aws_ssm_parameter" "al2023_ami" {
 }
 
 # -----------------------------------------------------------------------------
-# Data source: LabRole instance profile
-# "LabRole" is the pre-existing IAM instance profile in AWS Academy Learner Lab.
-# Confirmed name from AWS Academy documentation. Do NOT create aws_iam_role resources.
-# O AWS Learn Lab proíbe aws_iam_role e aws_iam_instance_profile como recursos.
-# O perfil "LabRole" já existe na conta — referenciamos via data source.
+# Data source: IAM Instance Profile do AWS Academy Learner Lab
+# "LabInstanceProfile" é o Instance Profile pré-existente no Learn Lab.
+# A role associada a ele chama-se "LabRole" — mas o EC2 referencia o PROFILE,
+# não a role. Não criar aws_iam_role nem aws_iam_instance_profile (bloqueados).
 # -----------------------------------------------------------------------------
 data "aws_iam_instance_profile" "lab_role" {
-  name = "LabRole"
+  name = "LabInstanceProfile"
 }
 
 # -----------------------------------------------------------------------------

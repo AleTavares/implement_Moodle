@@ -79,6 +79,9 @@ terraform.tfstate.backup
 terraform/backend.tf
 .terraform/
 .terraform.lock.hcl
+# Planos salvos contêm valores sensíveis reais (senhas) — nunca versionar
+terraform/tfplan
+*.tfplan
 
 # Pastas de backup local — contêm dumps de banco e config.php com credenciais
 backup_*/
