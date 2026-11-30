@@ -1,0 +1,23 @@
+# =============================================================================
+# terraform.tfvars.example — Copie para terraform.tfvars e preencha os valores
+# cp terraform/terraform.tfvars.example terraform/terraform.tfvars
+#
+# ATENCAO: O arquivo terraform.tfvars NUNCA deve ser commitado.
+#          Ele ja esta no .gitignore.
+# =============================================================================
+
+aws_region = "us-east-1"
+
+# Chave publica SSH — gere com: ssh-keygen -t rsa -b 4096 -f ~/.ssh/moodle_key
+# Depois: cat ~/.ssh/moodle_key.pub
+public_key_material = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAB... seu-usuario@host"
+
+# Credenciais do banco de dados — use valores reais e seguros
+db_username = "moodle"
+db_password = "SenhaForte#2024!"  # Substitua por uma senha real
+db_name     = "moodle"
+
+# CIDR autorizado para SSH — USE SEU IP, nao 0.0.0.0/0
+# Para descobrir seu IP: curl ifconfig.me
+# Formato: x.x.x.x/32
+allowed_ssh_cidr = "SEU_IP_AQUI/32"

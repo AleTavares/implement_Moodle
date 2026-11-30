@@ -23,7 +23,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libzip-dev \
     # Dependência de libicu para a extensão intl (internacionalização)
     libicu-dev \
-    # Dependência de libpq para a extensão pdo_pgsql (PostgreSQL)
+    # Dependência de libpq para as extensões pgsql e pdo_pgsql (PostgreSQL)
     libpq-dev \
     # Dependências de libpng e libjpeg para a extensão gd (imagens)
     libpng-dev \
@@ -67,6 +67,8 @@ RUN docker-php-ext-install \
     simplexml \
     # Internacionalização e formatação de datas/números por locale
     intl \
+    # Driver nativo PostgreSQL (exigido pelo CLI do Moodle)
+    pgsql \
     # Driver PDO para PostgreSQL (conexão com o banco de dados)
     pdo_pgsql \
     # Processamento de imagens (thumbnails, avatares de usuários)
@@ -152,3 +154,13 @@ RUN a2enmod rewrite
 
 # Porta exposta pelo contêiner (mapeada para 8080 no host via docker-compose.yml)
 EXPOSE 80
+
+# -----------------------------------------------------------------------------
+# Copia o entrypoint customizado que gera o config.php automaticamente
+# a partir das variáveis de ambiente (MOODLE_DATABASE_HOST, etc.)
+# -----------------------------------------------------------------------------
+COPY moodle-entrypoint.sh /usr/local/bin/moodle-entrypoint.sh
+RUN chmod +x /usr/local/bin/moodle-entrypoint.sh
+
+ENTRYPOINT ["/usr/local/bin/moodle-entrypoint.sh"]
+CMD ["apache2-foreground"]
