@@ -111,7 +111,8 @@ Estimativa preliminar para `us-east-1`, considerando 730 horas mensais. Os valor
 | RDS PostgreSQL | `db.t3.micro`, 20 GB, 730h | 15.44 |
 | Armazenamento EBS (EC2) | 20 GB gp3 | 1.60 |
 | Transferência de dados | Estimativa de até 10 GB | 0.00 |
-| **Total estimado** | | **47.41** |
+| | IPv4 público | 1 endereço, 730h | 3.65 |
+
 
 Os valores são aproximados e podem variar conforme a utilização, armazenamento, IPv4 público, backups e transferência de dados.
 
