@@ -1,9 +1,9 @@
+﻿# =============================================================================
+# Docker Compose â€” Ambiente local Moodle 4.x + PostgreSQL 15
 # =============================================================================
-# Docker Compose — Ambiente local Moodle 4.x + PostgreSQL 15
-# =============================================================================
-# Pré-requisitos: Docker Engine >= 24 e Docker Compose v2
+# PrÃ©-requisitos: Docker Engine >= 24 e Docker Compose v2
 # Uso:
-#   cp docker/.env.example docker/.env   # configure as variáveis de ambiente
+#   cp docker/.env.example docker/.env   # configure as variÃ¡veis de ambiente
 #   docker compose -f docker/docker-compose.yml up -d
 # Acesso: http://localhost:8080
 # =============================================================================
@@ -11,19 +11,19 @@
 services:
 
   # ---------------------------------------------------------------------------
-  # Serviço: db — Banco de dados PostgreSQL 15
-  # TODO: Ajuste a versão da imagem ou parâmetros de memória conforme necessário
+  # ServiÃ§o: db â€” Banco de dados PostgreSQL 15
+  # TODO: Ajuste a versÃ£o da imagem ou parÃ¢metros de memÃ³ria conforme necessÃ¡rio
   # ---------------------------------------------------------------------------
   db:
     image: postgres:15
     restart: unless-stopped
 
-    # Carrega as variáveis de ambiente a partir do .env.example
-    # TODO: Em produção, use o arquivo .env (sem valores de exemplo)
+    # Carrega as variÃ¡veis de ambiente a partir do .env.example
+    # TODO: Em produÃ§Ã£o, use o arquivo .env (sem valores de exemplo)
     env_file:
       - .env.example
 
-    # Healthcheck: aguarda o PostgreSQL aceitar conexões antes de liberar o Moodle
+    # Healthcheck: aguarda o PostgreSQL aceitar conexÃµes antes de liberar o Moodle
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 30s
@@ -32,12 +32,12 @@ services:
       start_period: 30s
 
     volumes:
-      # TODO: Ajuste o caminho do volume ou use um bind mount externo se necessário
+      # TODO: Ajuste o caminho do volume ou use um bind mount externo se necessÃ¡rio
       - db_data:/var/lib/postgresql/data
 
   # ---------------------------------------------------------------------------
-  # Serviço: moodle — Aplicação Moodle 4.x (build a partir do Dockerfile local)
-  # TODO: Ajuste as variáveis de ambiente ou adicione configurações extras aqui
+  # ServiÃ§o: moodle â€” AplicaÃ§Ã£o Moodle 4.x (build a partir do Dockerfile local)
+  # TODO: Ajuste as variÃ¡veis de ambiente ou adicione configuraÃ§Ãµes extras aqui
   # ---------------------------------------------------------------------------
   moodle:
     build:
@@ -46,20 +46,20 @@ services:
 
     restart: unless-stopped
 
-    # Aguarda o PostgreSQL estar saudável antes de iniciar o Moodle
+    # Aguarda o PostgreSQL estar saudÃ¡vel antes de iniciar o Moodle
     depends_on:
       db:
         condition: service_healthy
 
-    # TODO: Altere a porta do host (8080) caso ela já esteja em uso na sua máquina
+    # TODO: Altere a porta do host (8080) caso ela jÃ¡ esteja em uso na sua mÃ¡quina
     ports:
       - "8080:80"
 
-    # Carrega as variáveis de ambiente a partir do .env.example
+    # Carrega as variÃ¡veis de ambiente a partir do .env.example
     env_file:
       - .env.example
 
-    # Passa as variáveis de conexão ao banco de dados para o contêiner Moodle
+    # Passa as variÃ¡veis de conexÃ£o ao banco de dados para o contÃªiner Moodle
     environment:
       - MOODLE_DATABASE_TYPE=pgsql
       - MOODLE_DATABASE_HOST=${MOODLE_DATABASE_HOST}
@@ -72,15 +72,14 @@ services:
       - MOODLE_SITE_NAME=${MOODLE_SITE_NAME}
 
     volumes:
-      # TODO: Ajuste os caminhos de montagem dos volumes caso necessário
-      - moodle_data:/var/www/html
+      # TODO: Ajuste os caminhos de montagem dos volumes caso necessÃ¡rio
       - moodle_www:/var/moodledata
 
 # =============================================================================
 # Volumes nomeados
-# TODO: Para persistência externa, substitua por bind mounts ou drivers de volume
+# TODO: Para persistÃªncia externa, substitua por bind mounts ou drivers de volume
 # =============================================================================
 volumes:
   db_data:
-  moodle_data:
   moodle_www:
+

@@ -152,3 +152,15 @@ RUN a2enmod rewrite
 
 # Porta exposta pelo contêiner (mapeada para 8080 no host via docker-compose.yml)
 EXPOSE 80
+
+# Inicializador: aguarda o banco e instala o Moodle na primeira execução
+COPY entrypoint.sh /usr/local/bin/moodle-entrypoint
+RUN chmod +x /usr/local/bin/moodle-entrypoint
+
+ENTRYPOINT ["/usr/local/bin/moodle-entrypoint"]
+CMD ["apache2-foreground"]
+
+# TODO: Garantir suporte nativo ao PostgreSQL exigido pelo Moodle
+RUN apt-get update && apt-get install -y libpq-dev \
+    && docker-php-ext-install pgsql \
+    && rm -rf /var/lib/apt/lists/*
