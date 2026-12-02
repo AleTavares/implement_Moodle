@@ -1,4 +1,5 @@
-# TODO: Revise as configuracoes deste arquivo antes de executar o deploy.
+
+# Busca a imagem mais recente do Amazon Linux 2023
 data "aws_ami" "amazon_linux" {
   most_recent = true
   owners      = ["amazon"]
@@ -14,10 +15,12 @@ data "aws_ami" "amazon_linux" {
   }
 }
 
+# Perfil IAM disponibilizado pelo AWS Academy
 data "aws_iam_instance_profile" "lab_role" {
-  name = "LabRole"
+  name = "LabInstanceProfile"
 }
 
+# Criação do par de chaves SSH
 resource "aws_key_pair" "main" {
   key_name   = "${var.project_name}-key"
   public_key = var.ec2_public_key
@@ -27,6 +30,7 @@ resource "aws_key_pair" "main" {
   }
 }
 
+# Instância EC2 do Moodle
 resource "aws_instance" "moodle" {
   ami                         = data.aws_ami.amazon_linux.id
   instance_type               = var.instance_type
@@ -34,7 +38,8 @@ resource "aws_instance" "moodle" {
   vpc_security_group_ids      = [var.security_group_id]
   associate_public_ip_address = true
   key_name                    = aws_key_pair.main.key_name
-  iam_instance_profile        = data.aws_iam_instance_profile.lab_role.name
+
+  iam_instance_profile = data.aws_iam_instance_profile.lab_role.name
 
   user_data = templatefile("${path.module}/user_data.sh", {
     github_repo_url       = var.github_repo_url
@@ -59,4 +64,3 @@ resource "aws_instance" "moodle" {
     Name = "${var.project_name}-ec2"
   }
 }
-
