@@ -4,15 +4,22 @@
 
 ## Visão Geral
 
-Esta solução provisiona uma plataforma Moodle 4.1 acessível via HTTP em uma instância EC2 na AWS, com banco de dados gerenciado pelo RDS. Os serviços AWS provisionados pelo Terraform são: VPC com subnets pública e privadas, Internet Gateway, Route Table, Security Groups para EC2 e RDS, instância EC2, instância RDS PostgreSQL 15 e grupos de subnets para o banco de dados. As credenciais são armazenadas no AWS Systems Manager Parameter Store como SecureString e nunca aparecem em código, logs ou no estado do Terraform.
+Esta solução provisiona uma plataforma Moodle 4.1 acessível via HTTP em uma instância EC2 na AWS, com banco de dados gerenciado pelo RDS. O Terraform provisiona uma VPC com subnets pública e privadas, Internet Gateway, tabela de rotas, security groups, instância EC2, instância RDS PostgreSQL 15 e um grupo de subnets para o banco de dados. O bootstrap obtém as senhas no AWS Systems Manager Parameter Store como `SecureString`.
 
-O Moodle 4.1 com PHP 8.1-apache é executado em um container Docker sobre uma instância EC2 `t3.medium` com Amazon Linux 2023. O `docker-compose.yml` orquestra o serviço Moodle e um container auxiliar de inicialização; o build inicial ocorre automaticamente no boot via `user_data.sh`, que instala Docker 24+ e Compose v2, obtém o DNS público da instância via IMDSv2 e executa `docker compose up -d`. O serviço é configurado para reiniciar automaticamente após reboot, com dados persistidos no volume EBS da instância.
+O Moodle 4.1 com PHP 8.1-apache é executado em um contêiner Docker sobre uma instância EC2 `t3.medium` com Amazon Linux 2023. O `user_data.sh` instala Docker e Compose v2, obtém o DNS público via IMDSv2, gera o `docker-compose.yml` para o serviço Moodle e executa `docker compose up -d --build`. O entrypoint do contêiner instala a aplicação. A política de reinício e os volumes Docker no EBS permitem retomar o serviço após o reboot e preservam os dados locais.
 
-O banco de dados RDS PostgreSQL 15 (`db.t3.micro`) é criado em subnets privadas sem rota de acesso à internet. O acesso ao RDS é restrito ao Security Group da EC2 na porta 5432 — a regra usa referência por ID de Security Group, não por CIDR. As senhas do banco de dados e do administrador do Moodle são obtidas em runtime pela instância EC2 via `aws ssm get-parameter --with-decryption`, autorizado pelo `LabInstanceProfile` vinculado à instância. Dessa forma, nenhuma credencial sensível transita pelo `user_data`, pelo state do Terraform ou pelo histórico do Git.
+O banco de dados RDS PostgreSQL 15 (`db.t3.micro`) usa subnets privadas com rota local na VPC. A regra de ingresso TCP 5432 referencia o security group da EC2. Durante a inicialização, a EC2 obtém as senhas do banco e do administrador do Moodle com `aws ssm get-parameter --with-decryption`, usando a role associada ao `LabInstanceProfile`. O `user_data` contém os nomes dos parâmetros. A senha mestre do RDS também é fornecida ao Terraform na criação do banco e pode ser armazenada no state e em planos locais, que exigem proteção e ficam fora do Git.
 
 O ambiente AWS Learn Lab impõe restrições que modelaram as decisões de arquitetura: não é possível usar Route 53, ACM, CloudFront, NAT Gateway nem criar IAM roles ou usuários adicionais. O backend do Terraform é local (sem S3), o acesso é apenas HTTP (sem TLS), e as credenciais AWS são temporárias (STS, válidas por ~4 horas). O Terraform utilizado é `>=1.5` com o provider `hashicorp/aws ~>5.0`, região `us-east-1`.
 
 ## Diagrama de Arquitetura
+
+![Topologia do Moodle na AWS com VPC, subnets, EC2, RDS, security groups e Parameter Store](img/arquitetura-moodle-aws.png)
+
+Ícones de [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/).
+
+<details>
+<summary>Fluxo em Mermaid</summary>
 
 ```mermaid
 graph TD
@@ -34,13 +41,15 @@ graph TD
     SubPub --> SGEC2
     SGEC2 --> EC2
     EC2 --> SGRDS
-    SGRDS --> SubPrivA
-    SubPrivA --> RDS
-    SubPrivB -.->|DB Subnet Group| RDS
+    SGRDS --> SubPrivB
+    SubPrivB --> RDS
+    SubPrivA -.->|DB Subnet Group| RDS
     VPC -.- SubPub
     VPC -.- SubPrivA
     VPC -.- SubPrivB
 ```
+
+</details>
 
 ## Decisões de Design
 
@@ -69,8 +78,8 @@ A VPC isola toda a infraestrutura do projeto em um espaço de endereçamento pri
 | Nome | Tipo | CIDR | AZ | Recurso hospedado |
 |---|---|---|---|---|
 | `moodle-challenge-subnet-public` | Pública | `10.0.1.0/24` | `us-east-1a` | Instância EC2 (`map_public_ip_on_launch = true`) |
-| `moodle-challenge-subnet-private-a` | Privada | `10.0.2.0/24` | `us-east-1a` | RDS (AZ ativa para instância Single-AZ) |
-| `moodle-challenge-subnet-private-b` | Privada | `10.0.3.0/24` | `us-east-1b` | RDS (segunda AZ exigida pelo `aws_db_subnet_group`) |
+| `moodle-challenge-subnet-private-a` | Privada | `10.0.2.0/24` | `us-east-1a` | Outra AZ do `aws_db_subnet_group` |
+| `moodle-challenge-subnet-private-b` | Privada | `10.0.3.0/24` | `us-east-1b` | AZ escolhida pela AWS para o RDS Single-AZ neste deploy |
 
 As subnets privadas não têm associação explícita de Route Table e herdam a Route Table principal da VPC, que contém apenas a rota local `10.0.0.0/16`. Não há rota para o IGW nas subnets privadas.
 
@@ -166,7 +175,7 @@ Os controles de segurança implementados na configuração Terraform são:
 - **HTTP apenas:** sem TLS possível, pois Route 53 e ACM são bloqueados no Learn Lab.
 - **`moodledata` no EBS da EC2:** os arquivos de curso e uploads dos usuários não são compartilhados entre instâncias e seriam perdidos se a instância fosse substituída.
 - **EC2 em subnet pública:** a EC2 precisa de IP público para acessar a internet (pull de imagens, SSM); em produção, ficaria em subnet privada atrás de um ALB.
-- **Clone do repositório no boot:** se o GitHub estiver inacessível ou o repositório se tornar privado, o bootstrap falhará silenciosamente após a etapa de clone.
+- **Clone do repositório no boot:** se o GitHub estiver inacessível ou o repositório se tornar privado, o clone falha e o `user_data.sh` interrompe a inicialização. O log do cloud-init mostra a falha.
 
 ### O que mudaria em produção
 
@@ -185,10 +194,10 @@ Os controles de segurança implementados na configuração Terraform são:
 | EC2 | `t3.medium`, Linux, On-Demand, 730h | USD 30.37 |
 | RDS PostgreSQL | `db.t3.micro`, Single-AZ, 730h | USD 14.42 |
 | Armazenamento EBS (EC2) | 20 GB gp3 | USD 1.60 |
-| Armazenamento EBS (RDS) | 20 GB gp2 | USD 2.30 |
+| Armazenamento do RDS | 20 GB gp2 | USD 2.30 |
 | Transferência de dados | ~10 GB saída | USD 0.90 |
 | **Total estimado** | | **USD 49.59** |
 
-> Referência: [AWS Pricing Calculator](https://calculator.aws/) — acesse `https://calculator.aws/`, adicione os serviços conforme a tabela acima com os mesmos parâmetros (EC2 `t3.medium` Linux On-Demand 730h, RDS `db.t3.micro` PostgreSQL Single-AZ 730h, EBS gp3 20 GB, EBS gp2 20 GB, Data Transfer Out 10 GB, região `us-east-1`), clique em **Share** → **Save and share estimate** e cole a URL gerada neste documento substituindo o placeholder abaixo.
+> Gere a estimativa na [AWS Pricing Calculator](https://calculator.aws/) com os parâmetros da tabela em `us-east-1`. Inclua os 20 GB de gp3 da EC2, os 20 GB de gp2 dentro do item RDS e a transferência de saída estimada. Inclua um IPv4 público quando a opção estiver disponível. Em **Share**, copie o link público e atualize a tabela com os valores da estimativa.
 
 <!-- TODO: substitua pelo link gerado em calculator.aws -->
