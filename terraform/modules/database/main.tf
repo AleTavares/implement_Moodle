@@ -9,7 +9,7 @@
 resource "aws_db_subnet_group" "main" {
   name        = "${var.project_name}-db-subnet-group"
   subnet_ids  = var.private_subnet_ids
-  description = "Subnet group do RDS — 2 AZs obrigatorias pelo aws_db_subnet_group"
+  description = "Subnet group do RDS com duas zonas de disponibilidade"
 
   tags = {
     Name = "${var.project_name}-db-subnet-group"
