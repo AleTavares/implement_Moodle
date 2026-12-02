@@ -1,0 +1,32 @@
+{
+  "id": "FEAT-002",
+  "type": "docs",
+  "description": "Create docs/architecture-design.md from docs/architecture-design-template.md. This is a new file that must have all seven required section headings verbatim, a Mermaid diagram replacing the img/diagrama.png placeholder, filled-in content for every section, and exactly one remaining <!-- TODO: --> (the calculator.aws link placeholder). Depends on FEAT-001 being committed first so the test baseline is green before this addition.",
+  "status": "pending",
+  "steps": [
+    "Step 1 — Read docs/architecture-design-template.md to confirm the seven required section headings: `## Visão Geral`, `## Diagrama de Arquitetura`, `## Decisões de Design`, `## Componentes`, `## Segurança`, `## Escalabilidade`, `## Custo Estimado`.",
+    "Step 2 — Create docs/architecture-design.md. Write the full file content, keeping all seven section headings verbatim. The file must NOT contain `img/diagrama.png`.",
+    "Step 3 — ## Visão Geral: write four paragraphs — (1) overall solution purpose and AWS services provisioned; (2) Moodle 4.1 + PHP 8.1-apache running in Docker on EC2 t3.medium; (3) RDS PostgreSQL 15 (db.t3.micro) in private subnets, network isolation model, SSM credential flow; (4) Learn Lab constraints (no Route 53/ACM/CloudFront/NAT, local backend, HTTP only, temp credentials) and Terraform tooling (>=1.5, AWS provider ~>5.0).",
+    "Step 4 — ## Diagrama de Arquitetura: replace the `![Diagrama Exemplo](img/diagrama.png)` and surrounding TODO comments with a fenced ```mermaid block containing a `graph TD` diagram with these nodes: Internet, IGW, RT, VPC, SubPub, SubPrivA, SubPrivB, SGEC2, SGRDS, EC2, RDS. Edges: Internet-->IGW-->RT-->SubPub-->SGEC2-->EC2-->SGRDS-->SubPrivA-->RDS, SubPrivB-.->|DB Subnet Group|RDS, VPC-.-SubPub, VPC-.-SubPrivA, VPC-.-SubPrivB. Node labels must include the resource names and CIDRs as specified in the design (e.g., EC2 node label: 'EC2 t3.medium\\nAmazon Linux 2023\\nMoodle 4.1 + PHP 8.1\\nDocker Compose').",
+    "Step 5 — ## Decisões de Design: fill the six-row table with the choices and justifications from the design document. The IAM row choice must read `LabInstanceProfile via data source` (not LabRole).",
+    "Step 6 — ## Componentes: fill each subsection — VPC (10.0.0.0/16, us-east-1, enable_dns_hostnames=true), Subnets (3 entries with CIDRs and AZs), Internet Gateway e Route Table (moodle-challenge-igw + moodle-challenge-rt-public route 0.0.0.0/0 → IGW), Security Group — EC2 (TCP 80 from 0.0.0.0/0, TCP 22 from var.ssh_allowed_cidr, egress all), Security Group — RDS (TCP 5432 source: SG EC2 by ID, egress all), Instância EC2 (all attributes: t3.medium, AL2023 AMI, LabInstanceProfile, IMDSv2, gp3 root, user_data SSM pattern, git clone note), RDS PostgreSQL (postgres 15, db.t3.micro, 20 GB gp2, encrypted, Multi-AZ false, publicly_accessible=false, skip_final_snapshot=true).",
+    "Step 7 — ## Segurança: write the seven numbered controls as specified in the design (RDS private subnet, SG RDS origin by SG ID, IMDSv2, SSM SecureString, ssh_allowed_cidr /32, publicly_accessible=false, encrypted root volume).",
+    "Step 8 — ## Escalabilidade: write the two subsections (current Learn Lab limitations and what would change in production) as specified in the design.",
+    "Step 9 — ## Custo Estimado: write the five-row table (EC2 USD 30.37, RDS USD 14.42, EBS EC2 gp3 USD 1.60, EBS RDS gp2 USD 2.30, Transferência USD 0.90, Total USD 49.59) followed by the single remaining TODO: `<!-- TODO: substitua pelo link gerado em calculator.aws -->` and the human-readable instruction paragraph about generating the link.",
+    "Step 10 — Verify: run `python -m pytest tests/ --tb=short -q`. Confirm 0 failed, >=66 passed. Confirm `grep -c 'TODO' docs/architecture-design.md` returns exactly 1. Confirm `grep 'img/diagrama.png' docs/architecture-design.md` returns no match. Record results in findings."
+  ],
+  "acceptance_criteria": [
+    "docs/architecture-design.md exists and is tracked by git (`git ls-files docs/architecture-design.md` returns a match)",
+    "File contains exactly 1 TODO: `python -c \"assert open('docs/architecture-design.md').read().count('TODO') == 1\"` exits 0",
+    "File does not contain `img/diagrama.png`",
+    "File contains a ```mermaid fenced block",
+    "All seven section headings present as lines: ## Visão Geral, ## Diagrama de Arquitetura, ## Decisões de Design, ## Componentes, ## Segurança, ## Escalabilidade, ## Custo Estimado",
+    "`python -m pytest tests/ --tb=short -q` exits 0 with 0 failed and >=66 passed"
+  ],
+  "verification": [
+    "python -m pytest tests/ --tb=short -q   (from c:\\Users\\nicol\\implement_Moodle — 0 failed, >=66 passed)",
+    "python -c \"content=open('docs/architecture-design.md').read(); assert content.count('TODO') == 1; assert 'img/diagrama.png' not in content; print('OK')\"   (exits 0, prints OK)"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

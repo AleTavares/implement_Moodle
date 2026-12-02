@@ -1,0 +1,70 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "id": "prior-1",
+      "severity": "HIGH",
+      "status": "CLOSED",
+      "title": "terraform-plan.yml missing environment: key; Environment secrets unreachable",
+      "resolution": "Revision 2 adds 'environment: AWS_ACCESS_KEY_ID' to the terraform-plan job and documents the environment name and secrets path in the header comment block."
+    },
+    {
+      "id": "prior-2",
+      "severity": "HIGH",
+      "status": "CLOSED",
+      "title": "Exit code handling logic fragile; steps.plan.outputs.exitcode may not be set for exit code 1",
+      "resolution": "Revision 2 replaces the two-step continue-on-error approach with single-step shell-level exit code capture. $GITHUB_OUTPUT is written before any exit call, making outputs.exitcode reliable for all three exit codes."
+    },
+    {
+      "id": "prior-3",
+      "severity": "MEDIUM",
+      "status": "CLOSED",
+      "title": "Architecture doc describes RDS SG egress as blocked; actual HCL is unrestricted",
+      "resolution": "Revision 2 now states the egress is unrestricted (0.0.0.0/0) and notes that a production setup would remove this rule. Matches actual networking/main.tf lines 151-157."
+    },
+    {
+      "id": "prior-4",
+      "severity": "MEDIUM",
+      "status": "CLOSED",
+      "title": "Verificar resultado step name must be explicit in design YAML block",
+      "resolution": "Moot. Revision 2 eliminates the separate check step entirely by absorbing exit code handling into the single Terraform Plan step."
+    },
+    {
+      "id": "prior-5",
+      "severity": "MEDIUM",
+      "status": "CLOSED",
+      "title": "Extra EBS (RDS) cost table row not documented as an intentional addition",
+      "resolution": "Revision 2 explicitly states: 'The template has four cost rows; FR-5.9 requires five — a second EBS row for RDS storage is an intentional addition required by the requirements, not a template deviation.'"
+    },
+    {
+      "id": "prior-6",
+      "severity": "NIT",
+      "status": "CLOSED",
+      "title": "Internet Gateway and Route Table description imprecise about private subnet routing",
+      "resolution": "Revision 2 now says: 'The private subnets have no explicit route table association and fall back to the VPC main route table, which has only the local (10.0.0.0/16) route — no path to the internet gateway.'"
+    },
+    {
+      "id": "prior-7",
+      "severity": "NIT",
+      "status": "CLOSED",
+      "title": "Preservation constraint mixes total step count with run: step count",
+      "resolution": "Revision 2 now explicitly distinguishes the three run: steps tested by test_workflow_step_comments.py from the two uses: steps that are not tested but must still be preserved."
+    },
+    {
+      "id": "prior-8",
+      "severity": "NIT",
+      "status": "CLOSED",
+      "title": "Architecture document EC2 description omits the git clone dependency",
+      "resolution": "Revision 2 adds to the EC2 description: 'The user_data.sh script clones the repository to obtain Dockerfile and entrypoint.sh. The repository must be publicly accessible at instance boot time.' Also added to Escalabilidade."
+    },
+    {
+      "id": "new-1",
+      "severity": "NIT",
+      "status": "OPEN",
+      "title": "GitHub Environment name AWS_ACCESS_KEY_ID cited as confirmed without independent evidence",
+      "location": "Task 4, Environment declaration section",
+      "problem": "The design presents the environment name as confirmed fact via the prior review, but the prior review itself derived it only from the design — not from any source file. GitHub Environment configuration is in GitHub Settings UI, not tracked in the repo.",
+      "fix": "Add a note: 'The environment name AWS_ACCESS_KEY_ID was stated by the student in project context. Verify the actual name in GitHub Settings → Environments before writing this value.' Or add a validation command: gh api repos/{owner}/{repo}/environments."
+    }
+  ]
+}

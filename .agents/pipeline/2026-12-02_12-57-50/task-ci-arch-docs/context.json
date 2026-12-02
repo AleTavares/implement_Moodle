@@ -1,0 +1,27 @@
+{
+  "project_type": "GitHub Actions CI/CD + Terraform IaC + Moodle Docker on AWS Learn Lab (educational template repo)",
+  "language": "YAML (GitHub Actions), HCL (Terraform), Markdown, Python (tests)",
+  "build_system": "No build system — Python tests run with pytest directly. Terraform uses local backend (no S3). No npm/make.",
+  "test_framework": "pytest + hypothesis (property-based, 100 iterations per property). Config in pyproject.toml: testpaths=[\"tests\"], python_files=[\"test_*.py\"].",
+  "build_command": "N/A (no compilation step)",
+  "test_command": "python -m pytest tests/ -v   (from repo root c:\\Users\\nicol\\implement_Moodle)",
+  "verification_instructions": "1. Run `python -m pytest tests/ --tb=short -q` from repo root — must show 0 failed, >=66 passed. 2. Run `cd terraform && terraform fmt -check -recursive` — must exit 0. 3. For specific workflow checks: `python -c \"import yaml; ...\"` one-liners as described in plan items.",
+  "snapshot_or_generated_files": null,
+  "environment_constraints": "Windows workstation (PowerShell shell, WSL available for Bash). Terraform available locally. Python 3.13 (pytest 8.4.2) confirmed by __pycache__ filenames. AWS credentials valid for ~4 hours from Learn Lab portal. Do NOT run terraform apply. Do NOT push to GitHub. Commit locally on the working branch.",
+  "contribution_requirements": "All run: steps in GitHub Actions workflows must have a name: field (checked by test_workflow_step_comments.py). All .yml/.tf/.sh/.env.example files in docker/ and terraform/ must contain at least one '# TODO:' comment (checked by test_todo_comments.py, excludes terraform/versions.tf). The architecture-design-template.md must have all seven section headings (checked by test_architecture_template_sections.py against the TEMPLATE, not the new file). No private values (secrets, tfvars, .env) in git-tracked files.",
+  "key_patterns": "1. GitHub Actions YAML: steps use 'name:' + 'uses:'/'run:' pattern; inline # comments on steps document purpose. 2. Terraform: modules under terraform/modules/{networking,compute,database}/; root calls them from terraform/main.tf. 3. test_todo_comments.py scans docker/ and terraform/ only — NOT .github/workflows/. 4. test_workflow_step_comments.py scans ALL .github/workflows/*.yml for run: steps missing name:. 5. The terraform-plan.yml must have environment: AWS_ACCESS_KEY_ID at job level for GitHub Environment secrets to surface. 6. architecture-design.md must have exactly 1 TODO (the calculator.aws link placeholder).",
+  "relevant_files": [
+    "terraform/modules/compute/main.tf",
+    ".github/workflows/terraform-validate.yml",
+    ".github/workflows/docker-lint.yml",
+    ".github/workflows/terraform-plan.yml",
+    "docs/architecture-design-template.md",
+    "docs/architecture-design.md (to create)",
+    "README.md",
+    "tests/test_workflow_step_comments.py",
+    "tests/test_todo_comments.py",
+    "tests/test_architecture_template_sections.py",
+    "tests/test_docs_exist.py"
+  ],
+  "directory_structure": "repo root: .github/workflows/ (4 workflow YAMLs + .gitkeep), docker/ (Dockerfile, docker-compose.yml, .env.example, entrypoint.sh), docs/ (template + 6 existing docs + img/), terraform/ (root .tf files + modules/{networking,compute,database}/), tests/ (9 test files + conftest.py), scripts/health-check.sh, README.md, CHALLENGE.md, pyproject.toml"
+}

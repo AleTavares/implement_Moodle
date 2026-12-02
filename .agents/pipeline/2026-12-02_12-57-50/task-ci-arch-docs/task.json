@@ -1,0 +1,7 @@
+{
+  "task_id": "task-ci-arch-docs",
+  "task_description": "Implement six targeted changes from the approved Fase 3 design: verify/fix LabInstanceProfile in compute module, remove hashFiles from terraform-validate.yml, add --env-file to docker-lint.yml, replace terraform-plan.yml stub with full workflow_dispatch implementation, create docs/architecture-design.md from template, and add two targeted additions to README.md.",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}
