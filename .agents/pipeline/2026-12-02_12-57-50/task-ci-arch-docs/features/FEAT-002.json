@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "docs",
   "description": "Create docs/architecture-design.md from docs/architecture-design-template.md. This is a new file that must have all seven required section headings verbatim, a Mermaid diagram replacing the img/diagrama.png placeholder, filled-in content for every section, and exactly one remaining <!-- TODO: --> (the calculator.aws link placeholder). Depends on FEAT-001 being committed first so the test baseline is green before this addition.",
-  "status": "pending",
+  "status": "completed",
   "steps": [
     "Step 1 — Read docs/architecture-design-template.md to confirm the seven required section headings: `## Visão Geral`, `## Diagrama de Arquitetura`, `## Decisões de Design`, `## Componentes`, `## Segurança`, `## Escalabilidade`, `## Custo Estimado`.",
     "Step 2 — Create docs/architecture-design.md. Write the full file content, keeping all seven section headings verbatim. The file must NOT contain `img/diagrama.png`.",
@@ -28,5 +28,5 @@
     "python -c \"content=open('docs/architecture-design.md').read(); assert content.count('TODO') == 1; assert 'img/diagrama.png' not in content; print('OK')\"   (exits 0, prints OK)"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Tests: python -m pytest tests/ --tb=short -q → 66 passed, 0 failed. Verification: python -c content.count('TODO')==1 and 'img/diagrama.png' not in content → OK. All 7 section headings present, mermaid block present. Commit SHA: 426f289144f12b647a79394512b457f7f80bd34e"
 }
