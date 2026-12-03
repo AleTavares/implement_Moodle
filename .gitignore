@@ -166,3 +166,6 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+# Terraform provider cache e estado local
+.terraform/
+.terraform.lock.hcl
