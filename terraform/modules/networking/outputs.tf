@@ -1,4 +1,3 @@
-# TODO: Revise as configuracoes deste arquivo antes de executar o deploy.
 output "vpc_id" {
   value = aws_vpc.main.id
 }

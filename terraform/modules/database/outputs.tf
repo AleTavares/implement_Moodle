@@ -1,4 +1,3 @@
-# TODO: Revise as configuracoes deste arquivo antes de executar o deploy.
 output "rds_address" {
   value = aws_db_instance.main.address
 }

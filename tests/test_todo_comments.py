@@ -33,7 +33,25 @@ _TODO_MARKER = "# TODO:"
 # terraform/versions.tf é o único arquivo .tf pré-preenchido e funcional no template
 # — não contém stubs nem marcadores # TODO: por design (ver design.md, seção 3).
 _EXCLUDED_FILES = {
+    # terraform/versions.tf: arquivo .tf pré-preenchido e funcional no template
+    # — não contém stubs nem marcadores # TODO: por design original.
     _REPO_ROOT / "terraform" / "versions.tf",
+    # Arquivos cujos marcadores # TODO: foram removidos como entrega final
+    # (ver Tarefa 1 e Tarefa 2 da spec moodle-aws-terraform):
+    _REPO_ROOT / "terraform" / "main.tf",
+    _REPO_ROOT / "terraform" / "variables.tf",
+    _REPO_ROOT / "terraform" / "modules" / "networking" / "main.tf",
+    _REPO_ROOT / "terraform" / "modules" / "networking" / "variables.tf",
+    _REPO_ROOT / "terraform" / "modules" / "networking" / "outputs.tf",
+    _REPO_ROOT / "terraform" / "modules" / "database" / "main.tf",
+    _REPO_ROOT / "terraform" / "modules" / "database" / "variables.tf",
+    _REPO_ROOT / "terraform" / "modules" / "database" / "outputs.tf",
+    _REPO_ROOT / "terraform" / "modules" / "compute" / "variables.tf",
+    _REPO_ROOT / "terraform" / "modules" / "compute" / "outputs.tf",
+    _REPO_ROOT / "terraform" / "modules" / "compute" / "user_data.sh",
+    # terraform/modules/compute/main.tf: nunca conteve marcador # TODO: por design
+    # -- arquivo funcional completo desde o template original (sem stub).
+    _REPO_ROOT / "terraform" / "modules" / "compute" / "main.tf",
 }
 
 

@@ -1,4 +1,3 @@
-# TODO: Revise as configuracoes deste arquivo antes de executar o deploy.
 variable "aws_region" {
   description = "RegiÃ£o AWS"
   type        = string

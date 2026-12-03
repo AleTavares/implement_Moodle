@@ -1,4 +1,3 @@
-# TODO: Revise as configuracoes deste arquivo antes de executar o deploy.
 module "networking" {
   source = "./modules/networking"
 

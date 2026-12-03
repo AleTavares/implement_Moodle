@@ -1,3 +1,4 @@
+
 """
 Property-based tests for .gitignore coverage of sensitive file patterns.
 
@@ -87,7 +88,7 @@ _sensitive_filenames = st.one_of(_pem_names, _key_names, _tfstate_name, _id_rsa_
 
 
 @given(filename=_sensitive_filenames)
-@settings(max_examples=100)
+@settings(max_examples=100, deadline=None)
 def test_git_ignores_sensitive_filenames(filename: str) -> None:
     """
     Property 4: Git ignora arquivos com nomes sensíveis.

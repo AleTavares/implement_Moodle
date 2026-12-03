@@ -1,5 +1,4 @@
-﻿# TODO: Revise as configuracoes deste arquivo antes de executar o deploy.
-#!/bin/bash
+﻿#!/bin/bash
 set -euo pipefail
 
 dnf update -y
