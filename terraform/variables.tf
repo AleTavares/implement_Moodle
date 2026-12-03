@@ -1,5 +1,5 @@
 variable "aws_region" {
-  description = "RegiÃ£o AWS"
+  description = "RegiÃƒÂ£o AWS"
   type        = string
   default     = "us-east-1"
 }
@@ -17,13 +17,13 @@ variable "vpc_cidr" {
 }
 
 variable "ec2_instance_type" {
-  description = "Tipo da instÃ¢ncia EC2"
+  description = "Tipo da instÃƒÂ¢ncia EC2"
   type        = string
-  default     = "t3.medium"
+  default     = "t3.micro"
 }
 
 variable "ec2_public_key" {
-  description = "Chave pÃºblica SSH"
+  description = "Chave pÃƒÂºblica SSH"
   type        = string
   sensitive   = true
 }
@@ -40,7 +40,7 @@ variable "db_name" {
 }
 
 variable "db_username" {
-  description = "UsuÃ¡rio do RDS"
+  description = "UsuÃƒÂ¡rio do RDS"
   type        = string
   default     = "moodleadmin"
 }
@@ -58,8 +58,9 @@ variable "moodle_admin_password" {
 }
 
 variable "github_repo_url" {
-  description = "URL pÃºblica do repositÃ³rio do projeto"
+  description = "URL pÃƒÂºblica do repositÃƒÂ³rio do projeto"
   type        = string
   default     = "https://github.com/Pablao02/implement_Moodle.git"
 }
+
 
