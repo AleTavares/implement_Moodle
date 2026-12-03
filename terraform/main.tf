@@ -48,3 +48,12 @@ output "rds_endpoint" {
   value = module.database.rds_endpoint
 }
 
+output "public_ip" {
+  description = "IP publico da instancia EC2"
+  value       = module.compute.public_ip
+}
+
+output "public_dns" {
+  description = "DNS publico da instancia EC2"
+  value       = module.compute.public_dns
+}
