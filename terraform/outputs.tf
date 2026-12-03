@@ -14,3 +14,8 @@ output "vpc_id" {
   description = "ID da VPC provisionada"
   value       = module.networking.vpc_id
 }
+
+output "ec2_public_dns" {
+  description = "DNS publico da EC2 (alias de instance_public_dns) — URL de acesso ao Moodle: http://<dns>"
+  value       = module.compute.instance_public_dns
+}

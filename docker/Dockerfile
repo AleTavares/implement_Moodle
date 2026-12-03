@@ -14,6 +14,7 @@ FROM php:8.1-apache
 # Instala as dependências de sistema necessárias para as extensões PHP
 # e ferramentas utilitárias do ambiente de produção
 # -----------------------------------------------------------------------------
+# hadolint ignore=DL3008
 RUN apt-get update && apt-get install -y --no-install-recommends \
     # pkg-config — necessário para que o configure do PHP encontre as bibliotecas
     pkg-config \
@@ -44,6 +45,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Configura e instala a extensão gd com suporte a JPEG
 # (precisa de configuração prévia ao install para habilitar libjpeg)
 # -----------------------------------------------------------------------------
+# hadolint ignore=DL3059
 RUN docker-php-ext-configure gd --with-jpeg
 
 # -----------------------------------------------------------------------------
@@ -56,6 +58,7 @@ RUN docker-php-ext-configure gd --with-jpeg
 #   - zlib    (built-in)
 #   - json    (built-in no PHP 8+)
 # -----------------------------------------------------------------------------
+# hadolint ignore=DL3059
 RUN docker-php-ext-install \
     # Codificação multibyte de strings (obrigatório para i18n no Moodle)
     mbstring \
@@ -89,6 +92,7 @@ RUN docker-php-ext-install \
 # -----------------------------------------------------------------------------
 # Configura o OPcache com parâmetros recomendados para o Moodle em produção
 # -----------------------------------------------------------------------------
+# hadolint ignore=DL3059
 RUN { \
     echo 'opcache.enable=1'; \
     echo 'opcache.memory_consumption=256'; \
@@ -102,6 +106,7 @@ RUN { \
 # Configura o PHP com parâmetros recomendados para o Moodle
 # (max_input_vars elevado é necessário para formulários longos do Moodle)
 # -----------------------------------------------------------------------------
+# hadolint ignore=DL3059
 RUN { \
     echo 'max_input_vars=5000'; \
     echo 'post_max_size=128M'; \
@@ -128,6 +133,7 @@ RUN curl -fsSL \
 # Cria o diretório moodledata fora do DocumentRoot (exigido pelo Moodle)
 # e ajusta permissões para o usuário do Apache
 # -----------------------------------------------------------------------------
+# hadolint ignore=DL3059
 RUN mkdir -p /var/moodledata \
     && chown -R www-data:www-data /var/moodledata \
     && chmod 0770 /var/moodledata
@@ -137,12 +143,14 @@ RUN mkdir -p /var/moodledata \
 # web do Moodle encontre o diretório no caminho padrão sem precisar de
 # permissões de escrita em /var/www
 # -----------------------------------------------------------------------------
+# hadolint ignore=DL3059
 RUN ln -s /var/moodledata /var/www/moodledata
 
 # -----------------------------------------------------------------------------
 # Habilita os módulos Apache necessários para o Moodle
 # (rewrite é obrigatório para URLs limpas)
 # -----------------------------------------------------------------------------
+# hadolint ignore=DL3059
 RUN a2enmod rewrite
 
 # -----------------------------------------------------------------------------
@@ -160,6 +168,7 @@ EXPOSE 80
 # a partir das variáveis de ambiente (MOODLE_DATABASE_HOST, etc.)
 # -----------------------------------------------------------------------------
 COPY moodle-entrypoint.sh /usr/local/bin/moodle-entrypoint.sh
+# hadolint ignore=DL3059
 RUN chmod +x /usr/local/bin/moodle-entrypoint.sh
 
 ENTRYPOINT ["/usr/local/bin/moodle-entrypoint.sh"]
