@@ -166,12 +166,15 @@ Estimativa para uso contínuo (730 horas/mês) na região `us-east-1`, instânci
 
 | Serviço | Tipo/Configuração | Custo estimado (USD/mês) |
 |---|---|---|
-| EC2 | `t3.medium`, On-Demand, 730h | ~$30,37 |
-| RDS PostgreSQL | `db.t3.micro`, 20 GB gp2, 730h | ~$13,10 |
-| Armazenamento EBS (EC2) | 8 GB gp3 (padrão Ubuntu) | ~$0,64 |
+| EC2 | `t3.medium`, Linux On-Demand, 730h | ~$30,37 |
+| RDS PostgreSQL | `db.t3.micro`, PostgreSQL 15, Single-AZ, 730h | ~$13,14 |
+| Armazenamento EBS (EC2) | 30 GB gp3 (volume raiz Amazon Linux 2023) | ~$2,40 |
+| Armazenamento EBS (RDS) | 20 GB gp2 | ~$2,30 |
 | Transferência de dados | ~10 GB saída/mês (estimado) | ~$0,90 |
-| **Total estimado** | | **~$45,00** |
+| **Total estimado** | | **~$49,11** |
 
-> Referência: [AWS Pricing Calculator](https://calculator.aws/) — valores aproximados para us-east-1, On-Demand, sem desconto de Reserved Instances.
+> Estimativa gerada na AWS Pricing Calculator: [Ver estimativa completa](https://calculator.aws/#/estimate?id=9cdaa1d4099f120af9a90fa5be753b2d4801bbc0)
+>
+> Preços de referência: EC2 $0,0416/h, RDS $0,0180/h, EBS gp3 $0,08/GB-mês, EBS gp2 $0,115/GB-mês, transferência $0,09/GB (us-east-1, On-Demand, dez/2026).
 >
 > No contexto do AWS Academy Learner Lab, os créditos ($100 por aluno) cobrem aproximadamente 2 meses de uso contínuo dessa configuração, ou várias sessões de estudo com destruição da infraestrutura após cada uso (`terraform destroy`).
