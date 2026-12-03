@@ -48,3 +48,10 @@ variable "instance_type" {
   description = "Tipo da instancia EC2"
   default     = "t3.medium"
 }
+
+variable "moodle_admin_password" {
+  type        = string
+  description = "Senha do administrador do Moodle"
+  sensitive   = true
+  default     = "Admin1234!"
+}

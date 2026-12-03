@@ -48,11 +48,12 @@ resource "aws_instance" "moodle" {
 
   # Script de boot: instala Docker e sobe Moodle automaticamente
   user_data = templatefile("${path.module}/user_data.sh", {
-    db_host     = var.db_host
-    db_port     = var.db_port
-    db_name     = var.db_name
-    db_user     = var.db_user
-    db_password = var.db_password
+    db_host               = var.db_host
+    db_port               = var.db_port
+    db_name               = var.db_name
+    db_user               = var.db_user
+    db_password           = var.db_password
+    moodle_admin_password = var.moodle_admin_password
   })
 
   root_block_device {

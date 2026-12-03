@@ -29,7 +29,7 @@ A automação CI/CD é implementada via GitHub Actions (`terraform-plan.yml`), q
   │ Internet │──────────┼──┼──┤                                              │ │  │
   │          │  SSH  22 │  │  │  ┌─────────────────────────────────────────┐ │ │  │
   └──────────┘          │  │  │  │  EC2 t3.medium                          │ │ │  │
-        │               │  │  │  │  AMI: ami-0fc5d935ebf8bc3bc (Ubuntu 22) │ │ │  │
+        │               │  │  │  │  AMI: Amazon Linux 2023 (via data source)│ │ │  │
         │               │  │  │  │  SG: sg-ec2 (IN: 80/tcp, 22/tcp)        │ │ │  │
         ▼               │  │  │  │  LabInstanceProfile (IAM)               │ │ │  │
   ┌──────────┐          │  │  │  │  user_data.sh → Docker + Moodle         │ │ │  │
@@ -65,7 +65,7 @@ Fluxo de acesso:
 | Tipo de instância EC2 | `t3.medium` | O Moodle com contêiner Docker requer pelo menos 2 vCPUs e 2 GB de RAM para inicialização estável. O `t3.medium` oferece 2 vCPUs e 4 GB, compatível com os créditos do Learner Lab e suficiente para uma instância de estudo. |
 | Engine do banco de dados | RDS PostgreSQL 15 | Mesma versão usada no ambiente Docker local (`postgres:15`), eliminando incompatibilidades de driver. O Moodle suporta nativamente PostgreSQL e é a engine padrão exigida pelo desafio. |
 | Classe da instância RDS | `db.t3.micro` | Custo mínimo (~$13/mês) compatível com os créditos do Learner Lab. Para carga de estudo com poucos usuários simultâneos, o `db.t3.micro` (1 vCPU, 1 GB RAM) é suficiente. |
-| AMI da EC2 | Ubuntu 22.04 (`ami-0fc5d935ebf8bc3bc`) | Ubuntu LTS tem suporte oficial ao Docker Engine via repositório apt, facilitando a instalação automatizada no `user_data.sh`. A AMI é mantida pela Canonical na região us-east-1. |
+| AMI da EC2 | Amazon Linux 2023 (data source dinâmico) | Amazon Linux 2023 é a AMI oficial da AWS com suporte nativo ao Docker via gerenciador de pacotes dnf. O Terraform usa data "aws_ami" com filtro al2023-ami-*-x86_64 para selecionar automaticamente a versão mais recente, eliminando hardcode de AMI IDs que mudam por região. |
 | Topologia de rede | 1 subnet pública + 2 privadas | A EC2 precisa estar em subnet pública para receber tráfego HTTP/SSH direto. O RDS fica em subnets privadas por segurança (sem acesso externo). O RDS Subnet Group exige no mínimo 2 AZs diferentes, daí as duas subnets privadas em us-east-1a e us-east-1b. |
 | Acesso IAM na EC2 | LabRole via data source | O AWS Academy Learner Lab proíbe criação de IAM roles e users. O `LabInstanceProfile` já existe no ambiente e concede as permissões necessárias. O Terraform usa `data "aws_iam_instance_profile"` para referenciar o perfil sem criá-lo. |
 
@@ -113,9 +113,8 @@ Essa configuração implementa o princípio do menor privilégio: o RDS é inace
 ### Instância EC2
 
 - **Tipo:** `t3.medium` (2 vCPUs, 4 GB RAM)
-- **AMI:** `ami-0fc5d935ebf8bc3bc` (Ubuntu 22.04 LTS, us-east-1)
+- **AMI:** Amazon Linux 2023 — selecionada dinamicamente via data "aws_ami" (filtro: al2023-ami-*-x86_64, owner: amazon)
 - **Subnet:** pública (`10.0.1.0/24`)
-- **Key pair:** `moodle-challenge-key` (criado manualmente no Learner Lab)
 - **IAM Profile:** `LabInstanceProfile` (referenciado via data source, sem criação)
 - **user_data.sh:** instala Docker Engine 24, configura o arquivo `.env` com as credenciais do banco e executa `docker compose up -d` para subir o contêiner Moodle
 
