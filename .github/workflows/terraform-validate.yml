@@ -1,58 +1,52 @@
-﻿# Este workflow roda automaticamente em pushes e pull requests que modifiquem
-# arquivos dentro do diretÃ³rio terraform/. Ele valida a sintaxe e a formataÃ§Ã£o
-# do cÃ³digo Terraform para garantir qualidade antes do merge.
+﻿
+# Valida automaticamente a configuração Terraform em pushes e pull requests.
 
 name: Terraform Validate
 
 on:
+  workflow_dispatch:
+
   push:
     branches:
       - main
     paths:
       - "terraform/**"
+      - ".github/workflows/terraform-validate.yml"
+
   pull_request:
     branches:
       - main
     paths:
       - "terraform/**"
+      - ".github/workflows/terraform-validate.yml"
+
+permissions:
+  contents: read
 
 jobs:
   terraform-validate:
     name: Validate Terraform
     runs-on: ubuntu-latest
-    # SÃ³ executa se o arquivo terraform/versions.tf existir, pois os alunos
-    # precisam criar o diretÃ³rio terraform/ como parte do desafio.
+
+    defaults:
+      run:
+        working-directory: terraform
+
     steps:
-      # Faz o checkout do repositÃ³rio para que o runner tenha acesso ao cÃ³digo
-      - name: Checkout do repositÃ³rio
+      - name: Checkout do repositorio
         uses: actions/checkout@v4
 
-      # Instala o Terraform CLI no runner usando a action oficial da HashiCorp
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.16.2"
 
-      # Inicializa o diretÃ³rio de trabalho do Terraform sem configurar backend.
-      # Use -backend=false para evitar erros em ambientes sem backend configurado
-      # (como o AWS Learn Lab dos alunos que ainda nÃ£o criaram o bucket S3).
-      # TODO: Quando vocÃª configurar um backend remoto (backend.tf), remova
-      #       a flag -backend=false e ajuste o working-directory abaixo conforme
-      #       a raiz do seu projeto Terraform.
       - name: Terraform Init
         run: terraform init -backend=false
-        working-directory: terraform
-        # TODO: Ajuste o working-directory caso seu cÃ³digo Terraform esteja em
-        #       um subdiretÃ³rio diferente de terraform/
 
-      # Verifica se o cÃ³digo Terraform estÃ¡ formatado corretamente.
-      # Falha com cÃ³digo de saÃ­da diferente de zero e lista os arquivos com
-      # problemas de formataÃ§Ã£o, conforme exigido pelo Requisito 6.3.
       - name: Terraform Format Check
         run: terraform fmt -check -recursive
-        working-directory: terraform
 
-      # Valida a sintaxe e a consistÃªncia interna dos arquivos Terraform.
-      # NÃ£o requer credenciais AWS, pois apenas verifica a configuraÃ§Ã£o local.
       - name: Terraform Validate
         run: terraform validate
-        working-directory: terraform
 
