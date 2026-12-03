@@ -7,6 +7,22 @@
 
 ---
 
+## Capturas de Tela
+
+### Diagrama de arquitetura com recursos reais provisionados
+![Arquitetura AWS Deploy](img/evidencias/11-arquitetura-aws-deploy.png)
+
+### terraform plan — lista de recursos
+![Terraform Plan Output](img/evidencias/10-terraform-plan-output.png)
+
+### Moodle rodando na EC2 — tela de login
+![Moodle AWS — Login](img/evidencias/03-moodle-aws-login.png)
+
+### Moodle rodando na EC2 — dashboard do admin
+![Moodle AWS — Dashboard](img/evidencias/04-moodle-aws-dashboard.png)
+
+---
+
 ## 1. terraform validate
 
 ```bash

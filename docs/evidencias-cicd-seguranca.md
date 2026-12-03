@@ -6,6 +6,25 @@
 
 ---
 
+## Capturas de Tela — GitHub Actions
+
+### Aba Actions do repositório
+![GitHub Actions Overview](img/evidencias/05-github-actions-overview.png)
+
+### terraform-plan.yml — execução com sucesso (Plan: 13 to add)
+![Terraform Plan Success](img/evidencias/06-actions-terraform-plan-success.png)
+
+### terraform-validate.yml — execução com sucesso
+![Terraform Validate Success](img/evidencias/07-actions-terraform-validate-success.png)
+
+### docker-lint.yml — execução com sucesso (hadolint exit 0)
+![Docker Lint Success](img/evidencias/08-actions-docker-lint-success.png)
+
+### health-check.yml — execução com sucesso (HTTP 200 na EC2)
+![Health Check Success](img/evidencias/09-actions-health-check-success.png)
+
+---
+
 ## Categoria 3 — CI/CD (15 pts)
 
 ### Workflows implementados

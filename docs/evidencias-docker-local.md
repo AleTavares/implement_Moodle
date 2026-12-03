@@ -6,6 +6,19 @@
 
 ---
 
+## Capturas de Tela
+
+### Tela de login — Moodle local (localhost:8080)
+![Moodle Local — Login](img/evidencias/01-moodle-local-login.png)
+
+### Dashboard do administrador — após login
+![Moodle Local — Dashboard](img/evidencias/02-moodle-local-dashboard.png)
+
+### docker compose ps + health check HTTP
+![Docker PS e Health Check](img/evidencias/12-docker-ps-health-check.png)
+
+---
+
 ## 1. docker compose up -d
 
 Comando executado a partir do diretório `docker/`:
