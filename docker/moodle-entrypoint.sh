@@ -22,7 +22,7 @@ global \$CFG;
 \$CFG->dbhost    = '${MOODLE_DATABASE_HOST:-db}';
 \$CFG->dbname    = '${MOODLE_DATABASE_NAME:-moodle}';
 \$CFG->dbuser    = '${MOODLE_DATABASE_USER:-moodle}';
-\$CFG->dbpass    = '${MOODLE_DATABASE_PASSWORD:-changeme}';
+\$CFG->dbpass    = '${MOODLE_DATABASE_PASSWORD}';
 \$CFG->prefix    = 'mdl_';
 \$CFG->dboptions = array(
     'dbpersist' => 0,

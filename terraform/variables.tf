@@ -33,3 +33,9 @@ variable "allowed_ssh_cidr" {
   type        = string
   description = "CIDR autorizado para SSH na EC2. Use seu IP: x.x.x.x/32. NUNCA use 0.0.0.0/0 em producao."
 }
+
+variable "moodle_admin_password" {
+  type        = string
+  description = "Senha do administrador do Moodle. Informe via TF_VAR_moodle_admin_password ou terraform.tfvars."
+  sensitive   = true
+}

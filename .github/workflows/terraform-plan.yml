@@ -45,3 +45,4 @@ jobs:
           TF_VAR_db_name: "moodle"
           TF_VAR_public_key_material: ${{ secrets.TF_VAR_PUBLIC_KEY }}
           TF_VAR_allowed_ssh_cidr: "0.0.0.0/0"
+          TF_VAR_moodle_admin_password: ${{ secrets.TF_VAR_MOODLE_ADMIN_PASSWORD }}

@@ -14,10 +14,13 @@ public_key_material = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAB... seu-usuario@host"
 
 # Credenciais do banco de dados — use valores reais e seguros
 db_username = "moodle"
-db_password = "SenhaForte#2024!"  # Substitua por uma senha real
+db_password = "SUBSTITUA_POR_UMA_SENHA_FORTE"  # Nunca use o valor de exemplo em producao
 db_name     = "moodle"
 
 # CIDR autorizado para SSH — USE SEU IP, nao 0.0.0.0/0
 # Para descobrir seu IP: curl ifconfig.me
 # Formato: x.x.x.x/32
 allowed_ssh_cidr = "SEU_IP_AQUI/32"
+
+# Senha do administrador do Moodle
+moodle_admin_password = "SUBSTITUA_POR_UMA_SENHA_FORTE"

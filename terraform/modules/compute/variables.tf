@@ -51,7 +51,6 @@ variable "instance_type" {
 
 variable "moodle_admin_password" {
   type        = string
-  description = "Senha do administrador do Moodle"
+  description = "Senha do administrador do Moodle. Informe via TF_VAR_moodle_admin_password ou terraform.tfvars."
   sensitive   = true
-  default     = "Admin1234!"
 }
