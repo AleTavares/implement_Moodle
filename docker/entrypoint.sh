@@ -107,28 +107,81 @@ wait_for_db
 # Passo 2: verifica se já está instalado
 if [ -f "${INSTALL_MARKER}" ] && [ -f "${CONFIG_PHP}" ]; then
     echo "[entrypoint] Moodle já instalado (marcador encontrado). Pulando instalação."
-elif [ -f "${CONFIG_PHP}" ] && ! [ -f "${INSTALL_MARKER}" ]; then
-    # config.php existe mas marcador não — instalação anterior pode ter sido interrompida
-    echo "[entrypoint] config.php encontrado sem marcador. Verificando estado do banco..."
-    # Tenta contar tabelas do Moodle para saber se o banco tem dados
-    TABLE_COUNT=$(sudo -u www-data php -r "
-        \$pdo = new PDO(
-            'pgsql:host=${MOODLE_DATABASE_HOST};port=${MOODLE_DATABASE_PORT_NUMBER};dbname=${MOODLE_DATABASE_NAME}',
-            '${MOODLE_DATABASE_USER}',
-            getenv('MOODLE_DATABASE_PASSWORD')
-        );
-        echo \$pdo->query(\"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='public' AND table_name LIKE 'mdl_%'\")->fetchColumn();
-    " 2>/dev/null || echo "0")
 
-    if [ "${TABLE_COUNT}" -gt "10" ]; then
-        echo "[entrypoint] Banco já inicializado (${TABLE_COUNT} tabelas). Criando marcador e continuando."
+elif [ -f "${CONFIG_PHP}" ] && ! [ -f "${INSTALL_MARKER}" ]; then
+    # config.php existe mas marcador não — instalação anterior pode ter sido interrompida.
+    # Verificamos o estado do banco passando a senha via -E (env preservado no sudo)
+    # e usando uma variável nomeada para evitar que getenv() receba string vazia.
+    echo "[entrypoint] config.php encontrado sem marcador. Verificando estado do banco..."
+
+    # Escreve script PHP em arquivo temporário para evitar interpolação de shell no -r
+    DB_CHECK_SCRIPT=$(mktemp /tmp/db_check_XXXXXX.php)
+    cat > "${DB_CHECK_SCRIPT}" << 'PHPEOF'
+<?php
+$host = getenv('MOODLE_DATABASE_HOST');
+$port = getenv('MOODLE_DATABASE_PORT_NUMBER') ?: '5432';
+$name = getenv('MOODLE_DATABASE_NAME');
+$user = getenv('MOODLE_DATABASE_USER');
+$pass = getenv('MOODLE_DATABASE_PASSWORD');
+
+try {
+    $pdo = new PDO(
+        "pgsql:host={$host};port={$port};dbname={$name}",
+        $user,
+        $pass,
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]
+    );
+    // Conta tabelas Moodle E verifica que a instalação está completa (mdl_config com version)
+    $tables = (int) $pdo
+        ->query("SELECT COUNT(*) FROM information_schema.tables
+                 WHERE table_schema='public' AND table_name LIKE 'mdl_%'")
+        ->fetchColumn();
+    $version_ok = $pdo
+        ->query("SELECT COUNT(*) FROM mdl_config WHERE name='version'")
+        ->fetchColumn();
+    // Output: "tables=N,version=N" para parse no shell
+    echo "tables={$tables},version={$version_ok}";
+} catch (PDOException $e) {
+    // Distingue erro de conexão (credencial/host) de banco vazio
+    echo "error=" . str_replace(["\n", "\r"], ' ', $e->getMessage());
+}
+PHPEOF
+
+    # -E preserva as variáveis de ambiente no sudo (necessário para getenv() no PHP)
+    DB_RESULT=$(sudo -E -u www-data php "${DB_CHECK_SCRIPT}" 2>/dev/null)
+    rm -f "${DB_CHECK_SCRIPT}"
+
+    echo "[entrypoint] Resultado da verificação do banco: ${DB_RESULT}"
+
+    if echo "${DB_RESULT}" | grep -q "^error="; then
+        # Falha de conexão — credencial errada, host inacessível, etc.
+        echo "[entrypoint] ERRO DE CONEXÃO com o banco: ${DB_RESULT}"
+        echo "[entrypoint] Verifique MOODLE_DATABASE_HOST, MOODLE_DATABASE_USER e MOODLE_DATABASE_PASSWORD."
+        exit 1
+    fi
+
+    TABLE_COUNT=$(echo "${DB_RESULT}" | grep -oP 'tables=\K[0-9]+' || echo "0")
+    VERSION_OK=$(echo "${DB_RESULT}"  | grep -oP 'version=\K[0-9]+'  || echo "0")
+
+    if [ "${TABLE_COUNT}" -gt "10" ] && [ "${VERSION_OK}" -gt "0" ]; then
+        # Banco completo — instalação anterior terminou, apenas faltou criar o marcador
+        echo "[entrypoint] Banco inicializado e completo (${TABLE_COUNT} tabelas, mdl_config.version presente)."
+        echo "[entrypoint] Criando marcador e continuando."
         touch "${INSTALL_MARKER}"
+    elif [ "${TABLE_COUNT}" -gt "10" ] && [ "${VERSION_OK}" -eq "0" ]; then
+        # Tabelas existem mas instalação incompleta (interrompida antes do fim)
+        echo "[entrypoint] DIAGNÓSTICO: ${TABLE_COUNT} tabelas encontradas mas mdl_config.version ausente."
+        echo "[entrypoint] A instalação foi interrompida antes de concluir. Não é possível continuar sem limpar o banco."
+        echo "[entrypoint] Para recuperar: docker compose down -v && docker compose up -d (apaga os dados)"
+        exit 1
     else
-        echo "[entrypoint] Banco incompleto (${TABLE_COUNT} tabelas). Reinstalando..."
+        # Banco vazio ou com poucas tabelas — primeira execução real
+        echo "[entrypoint] Banco vazio (${TABLE_COUNT} tabelas). Iniciando instalação..."
         install_moodle
     fi
+
 else
-    # Primeira execução
+    # Primeira execução — nem config.php nem marcador existem
     install_moodle
 fi
 
