@@ -62,3 +62,4 @@ ssm_moodle_admin_password_name = "/moodle-challenge/moodle_admin_password"
 # -----------------------------------------------------------------------------
 moodle_admin_user = "admin"
 moodle_site_name  = "Moodle Challenge"
+# Credenciais sempre fora do Git — ver security-practices.md
