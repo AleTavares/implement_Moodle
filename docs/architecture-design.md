@@ -192,12 +192,11 @@ Os controles de segurança implementados na configuração Terraform são:
 | Serviço | Tipo/Configuração | Custo estimado (USD/mês) |
 |---|---|---|
 | EC2 | `t3.medium`, Linux, On-Demand, 730h | USD 30.37 |
-| RDS PostgreSQL | `db.t3.micro`, Single-AZ, 730h | USD 14.42 |
+| RDS PostgreSQL | `db.t3.micro`, Single-AZ, 730h | USD 13.14 |
 | Armazenamento EBS (EC2) | 20 GB gp3 | USD 1.60 |
 | Armazenamento do RDS | 20 GB gp2 | USD 2.30 |
-| Transferência de dados | ~10 GB saída | USD 0.90 |
-| **Total estimado** | | **USD 49.59** |
+| **Subtotal de EC2, RDS e armazenamento** | | **USD 47.41** |
 
-> Gere a estimativa na [AWS Pricing Calculator](https://calculator.aws/) com os parâmetros da tabela em `us-east-1`. Inclua os 20 GB de gp3 da EC2, os 20 GB de gp2 dentro do item RDS e a transferência de saída estimada. Inclua um IPv4 público quando a opção estiver disponível. Em **Share**, copie o link público e atualize a tabela com os valores da estimativa.
+O resumo da calculadora para EC2, RDS e armazenamento em `us-east-1` mostra USD 0.00 de custo inicial e USD 568.92 em 12 meses. O cenário considera cerca de 10 GB de tráfego de saída por mês e um IPv4 público. Os custos de rede ficam fora da estimativa apresentada.
 
-<!-- TODO: substitua pelo link gerado em calculator.aws -->
+[Estimativa compartilhada na AWS Pricing Calculator (E15)](https://calculator.aws/#/estimate?id=1b183231654afe07ce7fac4bb8393e45d7b91020)
