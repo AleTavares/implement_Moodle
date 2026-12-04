@@ -1,0 +1,13 @@
+Evidencia - Tarefa 16, etapa 1: terraform validate
+Data/hora (sistema): 2026-12-03 17:46:58 -03:00
+Diretorio de execucao: terraform/
+Comando: terraform validate -no-color
+
+Resultado (saida do comando):
+Success! The configuration is valid.
+
+Codigo de saida: 0
+Mensagens/avisos: nenhum aviso.
+
+Ressalva: validate confere sintaxe e consistencia interna da configuracao. Nao
+confere valores concretos, nao acessa a AWS e nao prova aceitacao pelo Lab.

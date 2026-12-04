@@ -1,0 +1,85 @@
+﻿=== 06-rebuild-up ===
+Inicio: 2026-12-03 15:02:13 -03:00 (UTC 2026-12-03 18:02:13Z)
+Imagem anterior: docker-moodle:latest sha256:91d8669563ad... criada 2026-11-24 17:57:13 -0300 (20:57 UTC)
+Comando: docker compose -f docker/docker-compose.yml up -d --build
+
+docker :  Image docker-moodle Building 
+No linha:1 caractere:384
++ ...  utf8; $r = docker compose -f docker/docker-compose.yml up -d --build ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Image docker-moodle Building :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+#1 [internal] load local bake definitions
+#1 reading from stdin 507B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 7.43kB 0.0s done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/php:8.1-apache
+#3 DONE 1.2s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [ 1/10] FROM docker.io/library/php:8.1-apache@sha256:72f0c0134922985022d55a39b0390d35dc7a10e961aa6c44fa35b4c3102f4268
+#5 resolve docker.io/library/php:8.1-apache@sha256:72f0c0134922985022d55a39b0390d35dc7a10e961aa6c44fa35b4c3102f4268
+#5 resolve docker.io/library/php:8.1-apache@sha256:72f0c0134922985022d55a39b0390d35dc7a10e961aa6c44fa35b4c3102f4268 0.2s done
+#5 DONE 0.2s
+
+#6 [ 9/10] RUN ln -s /var/moodledata /var/www/moodledata
+#6 CACHED
+
+#7 [ 3/10] RUN docker-php-ext-configure gd --with-jpeg
+#7 CACHED
+
+#8 [ 2/10] RUN apt-get update && apt-get install -y --no-install-recommends     pkg-config     libonig-dev     libzip-dev     libicu-dev     libpq-dev     libpng-dev     libjpeg-dev     libsodium-dev     libxml2-dev     libcurl4-openssl-dev     curl     unzip     git     && rm -rf /var/lib/apt/lists/*
+#8 CACHED
+
+#9 [ 6/10] RUN {     echo 'max_input_vars=5000';     echo 'post_max_size=128M';     echo 'upload_max_filesize=128M';     echo 'memory_limit=256M';     echo 'max_execution_time=300'; } > /usr/local/etc/php/conf.d/moodle-recommended.ini
+#9 CACHED
+
+#10 [ 8/10] RUN mkdir -p /var/moodledata     && chown -R www-data:www-data /var/moodledata     && chmod 0770 /var/moodledata
+#10 CACHED
+
+#11 [ 5/10] RUN {     echo 'opcache.enable=1';     echo 'opcache.memory_consumption=256';     echo 'opcache.interned_strings_buffer=16';     echo 'opcache.max_accelerated_files=10000';     echo 'opcache.revalidate_freq=60';     echo 'opcache.use_cwd=1'; } > /usr/local/etc/php/conf.d/opcache-recommended.ini
+#11 CACHED
+
+#12 [ 4/10] RUN docker-php-ext-install     mbstring     curl     zip     simplexml     intl     pdo_pgsql     pgsql     gd     opcache     sodium
+#12 CACHED
+
+#13 [ 7/10] RUN curl -fsSL     "https://download.moodle.org/download.php/direct/stable401/moodle-latest-401.tgz"     -o /tmp/moodle.tgz     && tar -xzf /tmp/moodle.tgz -C /tmp     && cp -r /tmp/moodle/. /var/www/html/     && rm -rf /tmp/moodle.tgz /tmp/moodle     && chown -R www-data:www-data /var/www/html
+#13 CACHED
+
+#14 [10/10] RUN a2enmod rewrite
+#14 CACHED
+
+#15 exporting to image
+#15 exporting layers 0.0s done
+#15 exporting manifest sha256:7d65f034b206b8f2925f047c10e63380a7a7d63ab7c2c534177f064250721222 done
+#15 exporting config sha256:d81ff4f70891824f673225dd9f6513b4eb82280861dba892b6debf3a6640eda3 done
+#15 exporting attestation manifest sha256:70c2dbe5b9898471f44fb1c9fb6dfd9505d5b039de9e0ce0f3f9fa1add605386
+#15 exporting attestation manifest sha256:70c2dbe5b9898471f44fb1c9fb6dfd9505d5b039de9e0ce0f3f9fa1add605386 0.1s done
+#15 exporting manifest list sha256:3e038eaf1c40575800b12e662e9854b5a82b8910a546a6d476703c3d967f91d4
+#15 exporting manifest list sha256:3e038eaf1c40575800b12e662e9854b5a82b8910a546a6d476703c3d967f91d4 0.1s done
+#15 naming to docker.io/library/docker-moodle:latest done
+#15 unpacking to docker.io/library/docker-moodle:latest 0.0s done
+#15 DONE 0.4s
+
+#16 resolving provenance for metadata file
+#16 DONE 0.1s
+ Image docker-moodle Built 
+ Container docker-db-1 Running 
+ Container docker-moodle-1 Recreate 
+ Container docker-moodle-1 Recreated 
+ Container docker-db-1 Waiting 
+ Container docker-db-1 Healthy 
+ Container docker-moodle-1 Starting 
+ Container docker-moodle-1 Started 
+
+
+Fim: 2026-12-03 15:02:20 -03:00
+Exit code: 0

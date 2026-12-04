@@ -1,0 +1,11 @@
+Evidencia - Tarefa 16, etapa 1: terraform fmt
+Data/hora (sistema): 2026-12-03 17:46:44 -03:00
+Diretorio de execucao: terraform/
+Comando: terraform fmt -check -recursive -no-color
+
+Resultado (saida do comando): saida vazia (nenhum arquivo listado).
+Codigo de saida: 0
+Mensagens/avisos: nenhum aviso.
+
+Interpretacao: com -check, saida vazia e codigo 0 indicam que nenhum arquivo .tf
+precisa de reformatacao.

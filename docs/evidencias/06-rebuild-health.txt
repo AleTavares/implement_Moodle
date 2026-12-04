@@ -1,0 +1,10 @@
+﻿=== 06-rebuild-health ===
+Inicio: 2026-12-03 15:02:47 -03:00 (UTC 2026-12-03 18:02:47Z)
+Comando: bash scripts/health-check.sh http://localhost:8080
+
+[1;33m[ÔÇª][0m Tentativa 1/3 ÔÇö verificando http://localhost:8080 ÔÇª
+[0;32m[Ô£ô][0m Moodle est├í respondendo em http://localhost:8080
+
+
+Fim: 2026-12-03 15:02:49 -03:00
+Exit code: 0

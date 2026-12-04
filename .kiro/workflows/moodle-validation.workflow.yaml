@@ -1,0 +1,169 @@
+# Receita do Kiro Workflows: validação local do projeto Moodle na AWS.
+# Esquema: https://kiro.dev/docs/workflows/authoring/ (name, description, steps; cada
+# step tem type, id, agent e prompt). Os passos rodam em sequência, cada um em sessão própria.
+#
+# Regras desta receita (valem para todos os passos):
+#   - somente leitura e validação estática; nenhum arquivo do projeto é editado;
+#   - nenhum recurso AWS é criado ou alterado; sem aws CLI, terraform plan, apply ou destroy;
+#   - nenhum valor de segredo é impresso: só caminho e número de linha;
+#   - sem git add, commit, push, merge ou qualquer comando git que altere estado.
+# O shell é o PowerShell do Windows.
+
+name: moodle-validation
+description: >-
+  Valida o projeto Moodle na AWS sem tocar na AWS: compose do Docker, formatação e
+  validação do Terraform, recursos proibidos no Learner Lab, busca de segredos,
+  revisão somente leitura do módulo networking e relatório final por etapa.
+
+steps:
+  # Etapa 1: valida o docker-compose local (não sobe nenhum contêiner).
+  - type: step
+    id: docker-config
+    agent: wf-planner
+    prompt: |
+      ETAPA 1 DE 6: validar o docker-compose. SOMENTE LEITURA. Não edite arquivos, não faça commit.
+      Na raiz do workspace, rode exatamente este comando e registre o código de saída:
+
+        docker compose -f docker/docker-compose.yml config --quiet; "exit code: $LASTEXITCODE"
+
+      Regras: mantenha o --quiet (a saída completa expandiria o conteúdo de docker/.env). Não rode
+      up, down, build nem qualquer outro comando do Docker. Não leia nem imprima docker/.env.
+      Código de saída diferente de 0 é um achado, não um erro da etapa: registre-o.
+      Resposta final: comando, exit code, mensagens de erro ou aviso (sem valores de variáveis).
+      Encerre com send_message severity success. Use severity error somente se não conseguir rodar o comando.
+
+  # Etapa 2: fmt, depois init, depois validate, nesta ordem, em terraform/.
+  - type: step
+    id: terraform-static
+    agent: wf-planner
+    prompt: |
+      ETAPA 2 DE 6: validação estática do Terraform, na pasta terraform/. Não edite arquivos .tf.
+      Não rode terraform plan, apply, destroy, import, state nem qualquer comando da AWS. Não crie .tfvars.
+      Rode, nesta ordem, cada um a partir de terraform/, registrando o código de saída de cada um:
+
+        terraform fmt -check -recursive -no-color; "exit code: $LASTEXITCODE"
+        terraform init -backend=false -input=false -no-color; "exit code: $LASTEXITCODE"
+        terraform validate -no-color; "exit code: $LASTEXITCODE"
+
+      Rode os três mesmo que o primeiro falhe, e informe qual falhou. O init pode criar terraform/.terraform/
+      (ignorado pelo git) e atualizar o .terraform.lock.hcl: registre se criou ou alterou algum arquivo
+      (confira com "git status --short --ignored terraform", que só lê).
+      Resposta final: tabela com comando, exit code e resumo da saída (sem valores sensíveis), mais a lista
+      de arquivos criados ou alterados. Encerre com send_message severity success; use error somente se
+      um comando não puder ser executado.
+
+  # Etapa 3: recursos proibidos no Learner Lab.
+  - type: step
+    id: forbidden-resources
+    agent: wf-planner
+    prompt: |
+      ETAPA 3 DE 6: recursos proibidos no AWS Learner Lab. SOMENTE LEITURA, sem editar arquivos.
+      Procure em terraform/ (ignore a pasta .terraform e o arquivo .terraform.lock.hcl), em arquivos
+      .tf, .sh e .tftpl, estes padrões, mostrando só caminho:linha, nunca o texto da linha:
+
+        Get-ChildItem terraform -Recurse -File -Include *.tf,*.sh,*.tftpl |
+          Where-Object { $_.FullName -notmatch '\\\.terraform\\' } |
+          Select-String -Pattern 'resource\s+"aws_iam_' |
+          ForEach-Object { "$($_.Path):$($_.LineNumber)" }
+
+      Repita trocando o padrão por cada um destes: 'aws_route53_', 'aws_acm_', 'aws_cloudfront_'.
+      Resultado esperado: nenhuma ocorrência nos quatro padrões.
+      Depois liste, do mesmo jeito, as ocorrências de 'data\s+"aws_iam_': o data "aws_iam_instance_profile"
+      (LabInstanceProfile, somente leitura) é PERMITIDO; qualquer outro data aws_iam_ deve ser sinalizado.
+      Resposta final: quantidade de ocorrências por padrão, com caminho:linha, e a conclusão (conforme ou
+      não conforme). Encerre com send_message severity success.
+
+  # Etapa 4: segredos e arquivos sensíveis, sem imprimir valores.
+  - type: step
+    id: secrets-scan
+    agent: wf-planner
+    prompt: |
+      ETAPA 4 DE 6: busca de segredos e arquivos sensíveis. SOMENTE LEITURA, sem editar arquivos.
+      REGRA CRÍTICA: imprima apenas "caminho:linha" e o nome do padrão. Nunca imprima nem repita o texto
+      de uma linha, o valor de uma variável ou o conteúdo de um arquivo sensível. Não leia o conteúdo de
+      .env, .pem, .tfvars nem terraform.tfstate.
+
+      Parte A, conteúdo. Escopo: todos os arquivos de texto do repositório, exceto as pastas .git,
+      .terraform, .kiro, node_modules, __pycache__, .pytest_cache, .hypothesis e imagens/binários
+      (png, jpg, gif, zip, pdf). Use este formato, trocando o padrão:
+
+        Get-ChildItem . -Recurse -File -Force |
+          Where-Object { $_.FullName -notmatch '\\(\.git|\.terraform|\.kiro|node_modules|__pycache__|\.pytest_cache|\.hypothesis)\\' -and $_.Extension -notin '.png','.jpg','.jpeg','.gif','.zip','.pdf' } |
+          Select-String -CaseSensitive -Pattern '(AKIA|ASIA)[0-9A-Z]{16}' |
+          ForEach-Object { "$($_.Path):$($_.LineNumber)" }
+
+      Padrões (rode um por vez; o primeiro com -CaseSensitive, os demais sem):
+        1. (AKIA|ASIA)[0-9A-Z]{16}
+        2. BEGIN .*PRIVATE KEY
+        3. (aws_secret_access_key|aws_session_token)\s*[:=]\s*["']?[A-Za-z0-9/+=]{16,}
+           (valor literal atribuído; a simples menção ao NOME do secret não conta)
+        4. (password|passwd|secret|token)\s*[:=]\s*["'][^"'\s$]{4,}["']
+           (senha literal entre aspas; referências como var.x ou ${...} não casam)
+      Para cada ocorrência, informe caminho:linha e classifique: "provável exemplo de documentação"
+      (arquivos em docs/ ou README) ou "revisar" (código, scripts, workflows, compose). Não reproduza a linha.
+
+      Parte B, arquivos sensíveis. Liste (sem abrir) os arquivos existentes no disco, fora de .git e
+      .terraform, com nome: .env, .env.* (exceto .env.example), *.tfvars, *.tfvars.json, *.pem, *.key,
+      id_rsa, terraform.tfstate, terraform.tfstate.*. Para cada um, informe o caminho relativo e:
+        - ignorado pelo git? use: git check-ignore -q -- <caminho>; "exit code: $LASTEXITCODE"  (0 = ignorado)
+        - rastreado pelo git? use: git ls-files --error-unmatch -- <caminho> 2>$null; "exit code: $LASTEXITCODE"  (0 = rastreado, ruim)
+      Esperado: nenhum arquivo rastreado; arquivos como docker/.env existem localmente e devem estar ignorados.
+      Marque como achado crítico qualquer arquivo presente que NÃO esteja ignorado ou esteja rastreado.
+      Resposta final: contagem por padrão com caminho:linha, tabela dos arquivos sensíveis e a conclusão.
+      Encerre com send_message severity success; se houver achado crítico, diga isso no texto, sem repetir valores.
+
+  # Etapa 5: revisão do módulo networking com agente, somente leitura.
+  - type: step
+    id: module-review
+    agent: wf-planner
+    prompt: |
+      ETAPA 5 DE 6: revisão somente leitura do módulo Terraform networking. NÃO edite nenhum arquivo,
+      NÃO crie relatório em arquivo, NÃO faça commit. Entregue os achados na resposta final.
+      Leia: terraform/modules/networking/main.tf, variables.tf e outputs.tf; terraform/main.tf;
+      terraform/modules/database/main.tf (só para o item 3); e .kiro/specs/networking/requirements.md.
+      Verifique e cite arquivo:linha como evidência de cada item:
+        1. O Security Group do RDS aceita TCP 5432 somente com origem no Security Group da EC2
+           (referenced_security_group_id), sem nenhum cidr_ipv4 e sem 0.0.0.0/0.
+        2. A variável ssh_allowed_cidr não tem default aberto: sem default, com validação que rejeita
+           0.0.0.0/0 e exige /32.
+        3. O RDS não tem acesso público (publicly_accessible = false) e usa subnets privadas.
+        4. Consistência com .kiro/specs/networking/requirements.md: para cada requisito N1 a N8, diga
+           "conforme", "divergente" ou "não verificável por leitura", com o motivo. Aponte também qualquer
+           afirmação da Spec que o código não sustente, e qualquer comportamento do código que a Spec
+           não descreva.
+      Não considere nada "provisionado": o código nunca passou por plan nem apply.
+      Resposta final: tabela item | resultado | evidência (arquivo:linha) e a lista de achados (vazia se não houver).
+      Encerre com send_message severity success.
+
+  # Etapa 6: relatório final por etapa (não escreve arquivos; o relatório é a resposta do passo).
+  - type: step
+    id: final-report
+    agent: wf-planner
+    prompt: |
+      ETAPA 6 DE 6: relatório final. NÃO edite arquivos e NÃO grave o relatório em arquivo: entregue-o
+      como resposta final. Não repita valores de segredos.
+      Consolide os resultados das etapas anteriores, sem refazer as verificações:
+
+      Etapa 1 (docker compose config):
+      {{docker-config.output}}
+
+      Etapa 2 (terraform fmt, init, validate):
+      {{terraform-static.output}}
+
+      Etapa 3 (recursos proibidos):
+      {{forbidden-resources.output}}
+
+      Etapa 4 (segredos e arquivos sensíveis):
+      {{secrets-scan.output}}
+
+      Etapa 5 (revisão do módulo networking):
+      {{module-review.output}}
+
+      Para arquivos criados ou alterados pela execução, rode somente leitura:
+      git status --short --ignored (e compare com o que as etapas informaram; o terraform init pode ter
+      criado terraform/.terraform/ e um lock file).
+      Formato: uma tabela com as colunas etapa | comando | resultado (exit code) | falhas encontradas |
+      arquivos criados ou alterados; depois a seção "Falhas e achados" e a seção "Não verificado"
+      (o que esta receita não cobre: plan, apply, workflows no GitHub, comportamento na AWS).
+      Termine com o veredito: "aprovado" só se todas as etapas passaram sem achado crítico; caso contrário
+      liste o que bloqueia. Encerre com send_message severity success.

@@ -1,0 +1,31 @@
+# EXEMPLO versionável de valores para as variáveis do módulo raiz.
+# Para uso local, copie este arquivo para terraform.tfvars (ignorado pelo Git, via *.tfvars no .gitignore) e ajuste os valores.
+# Este arquivo não é carregado automaticamente pelo Terraform, por ter o sufixo .example.
+
+# Valores não sensíveis (iguais aos defaults atuais).
+name_prefix        = "moodle-aws"                                         # Prefixo dos nomes dos recursos.
+key_name           = "vockey"                                             # Key pair do Learner Lab.
+root_volume_size   = 20                                                   # Volume raiz gp3 da EC2, em GB (mínimo 16).
+db_name            = "moodle"                                             # Nome do banco criado no RDS.
+db_username        = "moodle"                                             # Usuário administrador do banco.
+moodle_admin_user  = "admin"                                              # Usuário administrador do Moodle.
+moodle_admin_email = "admin@example.com"                                  # E-mail do administrador do Moodle.
+repo_url           = "https://github.com/fehhnovais/implement_Moodle.git" # Repositório público clonado pela EC2.
+repo_ref           = "main"                                               # Branch ou tag clonada pela EC2.
+
+# Obrigatória, sem default.
+# ATENÇÃO: substitua pelo IP público do operador, em /32. NUNCA use 0.0.0.0/0 (a validation rejeita).
+# O valor abaixo é de documentação (RFC 5737) e NÃO é um IP real.
+ssh_allowed_cidr = "203.0.113.10/32"
+
+# Obrigatórias, sem default. Placeholders: troque os valores no terraform.tfvars (nunca neste .example).
+# Enquanto não forem trocados, a validation falha de propósito.
+# A senha do admin do Moodle exige no mínimo 8 caracteres, com maiúscula, minúscula,
+# número e caractere especial.
+# O terraform.tfvars é ignorado pelo Git e NUNCA deve ser versionado nem compartilhado.
+# O state local também guarda esses valores (R15).
+db_password           = "TROQUE_ESTA_SENHA"
+moodle_admin_password = "TROQUE_ESTA_SENHA"
+
+# AVISO: nunca versione terraform.tfvars com valores reais.
+# Nunca coloque valores reais neste arquivo .example.

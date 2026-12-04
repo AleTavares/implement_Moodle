@@ -1,135 +1,191 @@
-# TODO: Complete este workflow para executar o `terraform plan` quando acionado
-# manualmente via GitHub Actions (workflow_dispatch).
+# Executa `terraform plan` (somente leitura: nunca roda apply) em pull requests
+# que alterem terraform/ ou este workflow, e sob demanda via workflow_dispatch.
 #
-# Este arquivo é um stub educacional. Você deve implementar cada seção marcada
-# com # TODO: abaixo antes de usar este workflow no seu projeto.
+# PRÉ-REQUISITO: secrets do repositório (Settings > Secrets and variables > Actions):
+#   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY e AWS_SESSION_TOKEN
+# As credenciais do AWS Learner Lab são temporárias (expiram em poucas horas):
+# atualize os três secrets a partir do botão "AWS Details" antes de cada execução.
 #
-# PRÉ-REQUISITO — Secrets do repositório:
-# Antes de habilitar este workflow, configure os seguintes secrets em:
-#   GitHub → Settings → Secrets and variables → Actions → New repository secret
-#
-#   AWS_ACCESS_KEY_ID      → Access Key ID das credenciais temporárias do Learn Lab
-#   AWS_SECRET_ACCESS_KEY  → Secret Access Key das credenciais temporárias do Learn Lab
-#   AWS_SESSION_TOKEN      → Session Token (obrigatório no AWS Learn Lab, pois usa
-#                            credenciais temporárias via STS/IAM Role)
-#
-# ⚠️  ATENÇÃO: As credenciais do AWS Learn Lab expiram em ~4 horas. Atualize os
-#     secrets no GitHub antes de cada execução do workflow, copiando os valores
-#     do portal AWS Academy (botão "AWS Details").
-#
-# REFERÊNCIA: https://github.com/aws-actions/configure-aws-credentials
+# As variáveis do Terraform sem valor padrão recebem valores descartáveis, gerados
+# ou fixos de documentação, apenas para o plan. Nenhum recurso é criado, então esses
+# valores não afetam o ambiente. O plan do CI usa estado local vazio: ele mostra o que
+# seria criado do zero, não a diferença para uma infraestrutura já provisionada.
 
 name: Terraform Plan
 
-# TODO: Configure o trigger do workflow.
-# Sugestão: use `workflow_dispatch` para execução manual enquanto desenvolve,
-# podendo adicionar `push` para `main` e `pull_request` depois.
-#
-# Exemplo com workflow_dispatch (recomendado para o Learn Lab):
-#
-#   on:
-#     workflow_dispatch:
-#       inputs:
-#         terraform_dir:
-#           description: 'Diretório raiz do Terraform'
-#           required: false
-#           default: 'terraform'
-#
-# Exemplo combinando push + pull_request + dispatch:
-#
-#   on:
-#     push:
-#       branches:
-#         - main
-#       paths:
-#         - "terraform/**"
-#     pull_request:
-#       branches:
-#         - main
-#       paths:
-#         - "terraform/**"
-#     workflow_dispatch:
-on: {}
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "terraform/**"
+      - ".github/workflows/terraform-plan.yml"
+  workflow_dispatch:
+
+# Evita dois plans simultâneos no mesmo PR (ou na mesma ref, no disparo manual).
+concurrency:
+  group: terraform-plan-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+# Permissões mínimas: ler o código e comentar no PR.
+permissions:
+  contents: read
+  pull-requests: write
 
 jobs:
-  # TODO: Renomeie o job abaixo (sugestão: `terraform-plan`) e remova o
-  # `placeholder` quando implementar o workflow completo.
-  placeholder:
+  terraform-plan:
+    name: Terraform Plan
     runs-on: ubuntu-latest
-    if: false  # TODO: Remova esta linha ao implementar o workflow
-    steps:
-      - name: Placeholder
-        run: echo "TODO - implemente este workflow"
 
-  # TODO: Implemente o job `terraform-plan` abaixo, seguindo os steps comentados.
-  # Substitua o job `placeholder` acima pelo conteúdo a seguir (descomentado):
-  #
-  # terraform-plan:
-  #   name: Terraform Plan
-  #   runs-on: ubuntu-latest
-  #
-  #   steps:
-  #
-  #     # TODO: Step 1 — Checkout do repositório
-  #     # Faz o checkout do código para que o runner tenha acesso aos arquivos
-  #     # do Terraform. Use a action oficial:
-  #     #
-  #     # - name: Checkout do repositório
-  #     #   uses: actions/checkout@v4
-  #
-  #     # TODO: Step 2 — Configurar credenciais AWS
-  #     # Use a action oficial da AWS para injetar as credenciais temporárias.
-  #     # Os valores vêm dos secrets configurados no repositório (veja o cabeçalho
-  #     # deste arquivo). O campo `aws-session-token` é obrigatório no Learn Lab.
-  #     #
-  #     # - name: Configurar credenciais AWS
-  #     #   uses: aws-actions/configure-aws-credentials@v4
-  #     #   with:
-  #     #     aws-access-key-id:     ${{ secrets.AWS_ACCESS_KEY_ID }}
-  #     #     aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-  #     #     aws-session-token:     ${{ secrets.AWS_SESSION_TOKEN }}
-  #     #     aws-region:            us-east-1
-  #     #     # TODO: Ajuste a região se necessário
-  #
-  #     # TODO: Step 3 — Instalar o Terraform CLI
-  #     # Instala a versão do Terraform definida no seu versions.tf.
-  #     # Opcionalmente, fixe a versão com o parâmetro `terraform_version`.
-  #     #
-  #     # - name: Setup Terraform
-  #     #   uses: hashicorp/setup-terraform@v3
-  #     #   with:
-  #     #     terraform_version: "~1.7"
-  #     #     # TODO: Ajuste a versão conforme declarado no seu terraform/versions.tf
-  #
-  #     # TODO: Step 4 — Terraform Init
-  #     # Inicializa o backend e baixa os providers. Se você configurou um backend
-  #     # S3 (backend.tf), as credenciais AWS do Step 2 serão usadas aqui.
-  #     # Remova `-backend=false` quando o backend S3/DynamoDB estiver configurado.
-  #     #
-  #     # - name: Terraform Init
-  #     #   run: terraform init -backend=false
-  #     #   working-directory: terraform
-  #     #   # TODO: Remova `-backend=false` após configurar o backend remoto
-  #     #   # TODO: Ajuste o working-directory se necessário
-  #
-  #     # TODO: Step 5 — Terraform Plan
-  #     # Gera o plano de execução e salva em `tfplan` para auditoria.
-  #     # A flag `-out=tfplan` é importante para garantir que o `apply` posterior
-  #     # execute exatamente o que foi planejado (sem surpresas).
-  #     # O exit code 1 indica erro; exit code 2 indica mudanças pendentes (normal).
-  #     #
-  #     # - name: Terraform Plan
-  #     #   run: terraform plan -out=tfplan
-  #     #   working-directory: terraform
-  #     #   # TODO: Adicione variáveis via -var ou -var-file se necessário, ex.:
-  #     #   #   run: terraform plan -out=tfplan -var-file="terraform.tfvars"
-  #
-  #     # TODO: (Opcional) Step 6 — Publicar o resumo do plano como comentário no PR
-  #     # Você pode usar `terraform show -no-color tfplan` para exibir o plano
-  #     # como texto e depois adicionar ao resumo do job com:
-  #     #
-  #     # - name: Exibir resumo do plano
-  #     #   run: |
-  #     #     echo "## Terraform Plan" >> $GITHUB_STEP_SUMMARY
-  #     #     terraform show -no-color tfplan >> $GITHUB_STEP_SUMMARY
-  #     #   working-directory: terraform
+    steps:
+      # Decide se o plan pode rodar. PRs de forks não recebem secrets, e sem os
+      # secrets cadastrados o plan não consegue ler a AWS. Nesses casos o job
+      # termina com sucesso e uma mensagem clara, em vez de falhar de forma confusa.
+      # Os valores dos secrets não são lidos: só se verifica se estão preenchidos.
+      - name: Verificar se o plan pode rodar
+        id: gate
+        env:
+          IS_FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+          HAS_SECRETS: ${{ secrets.AWS_ACCESS_KEY_ID != '' && secrets.AWS_SECRET_ACCESS_KEY != '' && secrets.AWS_SESSION_TOKEN != '' }}
+        run: |
+          if [ "$IS_FORK" = "true" ]; then
+            motivo="PR vindo de fork: o GitHub não entrega secrets a forks. O plan não foi executado."
+          elif [ "$HAS_SECRETS" != "true" ]; then
+            motivo="Os secrets AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY e AWS_SESSION_TOKEN não estão todos cadastrados. O plan não foi executado."
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "run=false" >> "$GITHUB_OUTPUT"
+          echo "::notice title=Terraform Plan ignorado::$motivo"
+          echo "## Terraform Plan ignorado" >> "$GITHUB_STEP_SUMMARY"
+          echo "$motivo" >> "$GITHUB_STEP_SUMMARY"
+
+      # Faz o checkout do repositório para que o runner tenha acesso ao código
+      - name: Checkout do repositório
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/checkout@v4
+
+      # Injeta as credenciais temporárias do Learner Lab. O session token é
+      # obrigatório porque as credenciais do Lab são emitidas via STS.
+      - name: Configurar credenciais AWS
+        if: steps.gate.outputs.run == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: us-east-1
+
+      # Instala o Terraform CLI com a mesma action e versão usadas no terraform-validate.yml
+      - name: Setup Terraform
+        if: steps.gate.outputs.run == 'true'
+        uses: hashicorp/setup-terraform@v3
+
+      # Verifica a formatação do código Terraform (não precisa de init nem de credenciais).
+      # Falha e lista os arquivos fora do padrão.
+      - name: Terraform Format Check
+        if: steps.gate.outputs.run == 'true'
+        run: terraform fmt -check -recursive
+        working-directory: terraform
+
+      # Inicializa o diretório com o backend declarado em versions.tf (local).
+      # Sem -backend=false, para que o plan use a configuração real.
+      - name: Terraform Init
+        if: steps.gate.outputs.run == 'true'
+        run: terraform init -input=false
+        working-directory: terraform
+
+      # Valida a sintaxe e a consistência interna da configuração.
+      - name: Terraform Validate
+        if: steps.gate.outputs.run == 'true'
+        run: terraform validate
+        working-directory: terraform
+
+      # Gera o plano. Variáveis sem default:
+      #   ssh_allowed_cidr      -> 203.0.113.10/32 (faixa de documentação, nunca 0.0.0.0/0)
+      #   db_password           -> gerada em tempo de execução, mascarada nos logs
+      #   moodle_admin_password -> gerada em tempo de execução, mascarada nos logs
+      # As demais variáveis usam os valores padrão do código.
+      # continue-on-error permite publicar o resultado mesmo se o plan falhar;
+      # o último step falha o job nesse caso.
+      - name: Terraform Plan
+        id: plan
+        if: steps.gate.outputs.run == 'true'
+        continue-on-error: true
+        working-directory: terraform
+        run: |
+          set -o pipefail
+          db_pw="$(openssl rand -hex 24)"
+          admin_pw="Aa1-$(openssl rand -hex 16)"
+          # O user_data usa as senhas em base64: mascara e redige também essas formas.
+          db_b64="$(printf '%s' "$db_pw" | base64 -w0)"
+          admin_b64="$(printf '%s' "$admin_pw" | base64 -w0)"
+          echo "::add-mask::$db_pw"
+          echo "::add-mask::$admin_pw"
+          echo "::add-mask::$db_b64"
+          echo "::add-mask::$admin_b64"
+          export TF_VAR_db_password="$db_pw"
+          export TF_VAR_moodle_admin_password="$admin_pw"
+          export TF_VAR_ssh_allowed_cidr="203.0.113.10/32"
+          terraform plan -input=false -no-color 2>&1 \
+            | sed -e "s|$db_pw|***|g" -e "s|$admin_pw|***|g" \
+                  -e "s|$db_b64|***|g" -e "s|$admin_b64|***|g" \
+            | tee "$RUNNER_TEMP/plan.txt"
+
+      # Mostra o plan no resumo do job (limitado a 60 KB). Roda em PR e em disparo manual.
+      - name: Publicar o plan no resumo do job
+        if: always() && steps.gate.outputs.run == 'true'
+        run: |
+          {
+            echo "## Terraform Plan (resultado: ${{ steps.plan.outcome }})"
+            echo '```'
+            head -c 60000 "$RUNNER_TEMP/plan.txt" 2>/dev/null || echo "Sem saída do plan."
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Publica o plan como comentário no PR, atualizando o comentário anterior
+      # (identificado por um marcador) em vez de criar um novo a cada execução.
+      # Não roda em workflow_dispatch, que não tem PR. O texto é truncado.
+      - name: Comentar o plan no PR
+        if: always() && steps.gate.outputs.run == 'true' && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        env:
+          PLAN_OUTCOME: ${{ steps.plan.outcome }}
+        with:
+          script: |
+            const fs = require('fs');
+            const marcador = '<!-- terraform-plan-comment -->';
+            const limite = 30000;
+            let plan = 'Sem saída do plan.';
+            try { plan = fs.readFileSync(`${process.env.RUNNER_TEMP}/plan.txt`, 'utf8'); } catch (e) {}
+            if (plan.length > limite) {
+              plan = plan.slice(0, limite) + '\n\n... saída truncada; veja o log completo na aba Actions.';
+            }
+            const status = process.env.PLAN_OUTCOME === 'success' ? 'sucesso' : 'falha';
+            const corpo = [
+              marcador,
+              `## Terraform Plan: ${status}`,
+              '',
+              'Plan do CI com variáveis descartáveis e estado vazio. Mostra o que seria criado do zero. Nenhum recurso foi criado.',
+              '',
+              '```',
+              plan,
+              '```',
+            ].join('\n');
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comentarios = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const existente = comentarios.find(c => c.user.type === 'Bot' && c.body && c.body.includes(marcador));
+            if (existente) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existente.id, body: corpo });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body: corpo });
+            }
+
+      # Falha o job se o plan falhou (o step do plan usa continue-on-error)
+      - name: Falhar o job se o plan falhou
+        if: steps.plan.outcome == 'failure'
+        run: |
+          echo "::error title=Terraform Plan falhou::Veja o resumo do job e o log do step Terraform Plan."
+          exit 1

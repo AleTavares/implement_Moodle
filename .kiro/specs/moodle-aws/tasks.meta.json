@@ -1,0 +1,270 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "**2. Resolver o conflito de `test_todo_comments.py`** (Req. R22, P6)": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320048712
+      },
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320135149
+      },
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320178995
+      },
+      {
+        "executionId": "a1b9b701-f34b-4b3e-82a4-dff43f24fa3e",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796326886403
+      },
+      {
+        "executionId": "a1b9b701-f34b-4b3e-82a4-dff43f24fa3e",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796326963623
+      },
+      {
+        "executionId": "3d9c3087-6bd1-4f58-aea1-0755772d76db",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796327043984
+      },
+      {
+        "executionId": "3d9c3087-6bd1-4f58-aea1-0755772d76db",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796327160665
+      }
+    ],
+    "**6. Corrigir o Docker somente se houver falha reproduzida** (Req. R12)": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320048939
+      },
+      {
+        "executionId": "941e2af8-0aa3-42a8-96a2-68c1be97dddd",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320248100
+      },
+      {
+        "executionId": "7fcfdb51-e05c-4a56-ae4a-27d701df1795",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796321040018
+      }
+    ],
+    "**7. Obter credenciais do Lab e validar identidade** (Req. R1.1, R14.12, R21) **LAB**": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320049029
+      },
+      {
+        "executionId": "1d6d294c-0de4-40c1-b1d4-19f94404e002",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796321613823
+      }
+    ],
+    "**8. Confirmar o instance profile e a chave** (Req. R4.2, R4.3) **LAB**": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320049181
+      },
+      {
+        "executionId": "dd36b1ba-d63b-440b-b3ce-e7b8cbd92013",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796325834290
+      }
+    ],
+    "**9. Confirmar disponibilidade de AMI, AZs, classes e versão do RDS** (Req. R4.1, R4.4, R4.6, R5) **LAB**": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320049307
+      },
+      {
+        "executionId": "3ba8dab7-a8fe-4d7e-8097-b950635f9785",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796327250161
+      },
+      {
+        "executionId": "af60fd83-ec03-42c4-b60a-7f9a1d9a197d",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796327894724
+      },
+      {
+        "executionId": "af60fd83-ec03-42c4-b60a-7f9a1d9a197d",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796327935766
+      },
+      {
+        "executionId": "cbf461ed-7a3b-4da4-b6d0-e06e20e12486",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796328031188
+      },
+      {
+        "executionId": "cbf461ed-7a3b-4da4-b6d0-e06e20e12486",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796328182861
+      }
+    ],
+    "**10. Decidir a instalação do Docker Compose v2** (Req. R9.1, R10.10)": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320049424
+      },
+      {
+        "executionId": "accb7f2a-744d-4040-b931-73cf3c3d473a",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796328543710
+      },
+      {
+        "executionId": "86c2b936-1984-4e62-8cfe-4ed61a206ac5",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796350006537
+      }
+    ],
+    "**14. Implementar o módulo `compute` e `user_data.sh`** (Req. R4, R9, R10, R14.6 a R14.10)": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320049528
+      }
+    ],
+    "**16. Verificação estática do Terraform** (Req. R1.2, R7.4, R14)": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320049628
+      }
+    ],
+    "**17. Executar `terraform plan` local** (Req. R7.5, R21.1) **LAB**": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320049735
+      },
+      {
+        "executionId": "86c2b936-1984-4e62-8cfe-4ed61a206ac5",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796350006773
+      }
+    ],
+    "**18. Implementar `terraform-plan.yml`** (Req. R16, R18, P4)": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320049835
+      }
+    ],
+    "**19. Configurar os secrets no GitHub** (Req. R16.2, R18.3)": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320049953
+      }
+    ],
+    "**21. Ajustar docs do template e o README** (Req. P1, P2, P3)": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320050117
+      }
+    ],
+    "**22. Executar um Kiro Workflow real** (Req. R20.2, R20.3, R23)": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320050305
+      }
+    ],
+    "**23. Rodar a suíte de testes** (Req. R22, R21.1)": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320050441
+      }
+    ],
+    "**24. Revisão de segurança final** (Req. R14, R21.2)": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320050604
+      }
+    ],
+    "**25. Consolidar evidências e conferir a rubrica** (Req. R21)": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320050734
+      }
+    ],
+    "**26. Commit e push** (Req. R10.9, R24)": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320050856
+      }
+    ],
+    "**27. Abrir o Pull Request e executar os workflows** (Req. R16, R17, R21, P4) **LAB**": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320050971
+      }
+    ],
+    "**28. Merge e conferência do conteúdo publicado** (Req. R10.9, R16, R24)": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320051069
+      }
+    ],
+    "**29. `terraform apply`** (Req. R21.4, R24) **LAB**": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320051186
+      }
+    ],
+    "**30. Health check na AWS** (Req. R9.4, R17, R21.4)": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320051274
+      }
+    ],
+    "**31. Registrar as evidências da implantação** (Req. R21, R23)": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320051360
+      }
+    ],
+    "**32. `terraform destroy`** (Req. R21.4, R24) **LAB**": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320051470
+      }
+    ],
+    "**33. Conferência final e fechamento** (Req. R21, R23, R24)": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320051567
+      }
+    ],
+    "**34. Entrega no repositório da disciplina** (Req. R23, prova: \"Como Entregar\")": [
+      {
+        "executionId": "bf8deb3b-277e-45cb-a173-9a29ff267c32",
+        "chatSessionId": "sess_fa876d4f-6abe-4d72-815b-8adf243bc282",
+        "timestamp": 1796320051657
+      }
+    ]
+  }
+}

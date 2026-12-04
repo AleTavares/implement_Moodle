@@ -1,0 +1,22 @@
+EVIDENCIA 09 - ZONAS DE DISPONIBILIDADE (somente leitura)
+Tarefa: 9 (confirmar AMI, AZs, classes e versao do RDS)
+Data: 03/12/2026 (horario exato nao registrado)
+Regiao: us-east-1
+Comando: aws ec2 describe-availability-zones --region us-east-1 --query <campos abaixo>
+Codigo de saida: 0
+
+ATENCAO: esta e a transcricao estruturada do RESULTADO RELATADO da consulta
+(campos retornados pelo --query), executada pela aluna na sessao PowerShell.
+NAO e a saida bruta literal; a saida bruta nao foi salva.
+Account ID, credenciais, tokens e identificadores sensiveis nao foram incluidos.
+
+Total: 6 AZs (us-east-1a a us-east-1f)
+
+ZoneName   | State     | ZoneType          | OptInStatus
+-----------|-----------|-------------------|--------------------
+us-east-1a | available | availability-zone | opt-in-not-required
+us-east-1b | available | availability-zone | opt-in-not-required
+us-east-1c | available | availability-zone | opt-in-not-required
+us-east-1d | available | availability-zone | opt-in-not-required
+us-east-1e | available | availability-zone | opt-in-not-required
+us-east-1f | available | availability-zone | opt-in-not-required

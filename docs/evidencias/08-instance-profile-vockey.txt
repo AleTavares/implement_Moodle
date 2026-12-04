@@ -1,0 +1,27 @@
+Tarefa 8 - Confirmacao de instance profile e key pair (somente leitura)
+Data/hora (local): 2026-12-03 16:24 -03:00
+Regiao: us-east-1 (AWS_DEFAULT_REGION). Credenciais: variaveis de ambiente da sessao PowerShell (valores omitidos).
+Saida MASCARADA: Account ID (****7041), InstanceProfileId, RoleId, KeyPairId e KeyFingerprint nao foram gravados. A saida bruta nao foi gravada em arquivo.
+A AssumeRolePolicyDocument (lista de ~50 servicos confiaveis) foi resumida; ec2.amazonaws.com consta na lista.
+
+$ aws iam get-instance-profile --instance-profile-name LabInstanceProfile --region us-east-1 --output json
+codigo de saida: 0
+InstanceProfile.InstanceProfileName : LabInstanceProfile
+InstanceProfile.Path                : /
+InstanceProfile.Arn                 : arn:aws:iam::****7041:instance-profile/LabInstanceProfile
+InstanceProfile.Roles               : 1 role
+  RoleName : LabRole
+  Arn      : arn:aws:iam::****7041:role/LabRole
+  AssumeRolePolicyDocument: Principal.Service inclui "ec2.amazonaws.com"; Action sts:AssumeRole
+InstanceProfile.Tags                : []
+
+$ aws ec2 describe-key-pairs --key-names vockey --region us-east-1 --output json
+codigo de saida: 0
+KeyPairs: 1 item
+  KeyName : vockey
+  KeyType : rsa
+  Tags    : []
+
+Resultado: LabInstanceProfile existe e esta associado ao LabRole (nomes exatos); key pair vockey existe, tipo rsa, em us-east-1.
+Nao comprovado por esta consulta: permissao do data source IAM e de iam:PassRole (so se confirma no plan/apply).
+Nenhum recurso AWS foi criado, alterado ou excluido. Nenhum comando de escrita foi executado.

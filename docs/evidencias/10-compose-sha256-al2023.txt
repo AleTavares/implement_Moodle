@@ -1,0 +1,103 @@
+AVISO (leia primeiro)
+=====================
+Este arquivo registra um teste em CONTEINER LOCAL (imagem amazonlinux:2023,
+executada com Docker no computador da aluna). NAO e um teste em EC2.
+O conteudo abaixo e uma TRANSCRICAO ESTRUTURADA dos resultados relatados do
+teste. NAO e a saida bruta literal do terminal.
+Nenhum segredo foi usado ou registrado.
+
+Tarefa relacionada: tarefa 10 (Compose v2), design.md secao 7.1.
+
+1. Data e horario
+-----------------
+Data: 03/12/2026
+Horario: nao registrado
+
+2. Consulta oficial (web, somente leitura)
+------------------------------------------
+Release docker/compose v5.7.2: existe.
+Publicada em: 2026-11-17T09:05:13Z
+Prerelease: nao. Rascunho: nao.
+URL base: https://github.com/docker/compose/releases/download/v5.7.2/
+Assets relevantes:
+  docker-compose-linux-x86_64          34063021 bytes
+    digest informado pelo GitHub: sha256:e14235d9c622c5bd57eb8adeed4a0f7308c7f3862e6812dd843f6fe27f1307cc
+  docker-compose-linux-x86_64.sha256   94 bytes
+Outros assets existentes: checksums.txt, .provenance.json, .sbom.json,
+.sigstore.json.
+Nota: a URL do .sha256 redireciona para outro dominio. A ferramenta de consulta
+nao seguiu o redirecionamento; o conteudo do .sha256 foi lido no teste em
+conteiner (secao 4).
+
+3. Ambiente do teste
+--------------------
+Comando: docker run --rm amazonlinux:2023 bash -c "echo <base64> | base64 -d | bash"
+  (o script foi passado em base64 por limitacao de aspas do PowerShell 5.1)
+Imagem: amazonlinux:2023, baixada nesta rodada
+Digest da imagem: sha256:edd3297df7d444ab9a7896b763d5305d4bab57d2fb3943e831c1713b97d32d9d
+PRETTY_NAME: "Amazon Linux 2023.12.20261120"
+Ferramentas ja presentes na imagem:
+  curl-minimal-8.21.0-5.amzn2023.0.5
+  gawk-5.1.0-3.amzn2023.0.4
+  sha256sum e install presentes
+  (gawk nao precisou ser instalado)
+
+O script reproduz a logica da etapa 3 de terraform/modules/compute/user_data.sh
+(linhas 69 a 89) com COMPOSE_VERSION=v5.7.2:
+  - curl -fsSL --retry 3 --retry-delay 5 (binario e .sha256)
+  - expected: awk '{print $1}' sobre o arquivo .sha256
+  - actual:   sha256sum do binario | awk '{print $1}'
+  - teste:    [ -z "$expected" ] || [ "$expected" != "$actual" ]  -> aborta
+  - instalacao: install -d -m 0755 e install -m 0755 -o root -g root
+
+4. Resultados positivos (v5.7.2 sem adulteracao)
+------------------------------------------------
+curl do binario:   rc=0
+curl do .sha256:   rc=0
+Conteudo do .sha256 (cat -A), 94 bytes:
+  e14235d9c622c5bd57eb8adeed4a0f7308c7f3862e6812dd843f6fe27f1307cc *docker-compose-linux-x86_64$
+  Formato: "<hash> *<nome>" (um espaco e asterisco). O awk '{print $1}'
+  extrai somente o hash.
+Binario baixado: 34063021 bytes
+expected = e14235d9c622c5bd57eb8adeed4a0f7308c7f3862e6812dd843f6fe27f1307cc
+actual   = e14235d9c622c5bd57eb8adeed4a0f7308c7f3862e6812dd843f6fe27f1307cc
+Igual ao digest informado pelo GitHub: SIM
+Mensagem do script: "SHA-256 confere"; rc da comparacao = 0
+install: rc=0
+Resultado em /usr/local/lib/docker/cli-plugins:
+  -rwxr-xr-x 1 root root 34063021 ... docker-compose
+docker-compose version                     -> "Docker Compose version v5.7.2" (rc=0)
+docker-compose docker-cli-plugin-metadata  -> JSON com SchemaVersion "0.1.0",
+                                              Vendor "Docker Inc.", Version "v5.7.2" (rc=0)
+
+5. Resultados negativos
+-----------------------
+expected adulterado (014235d9... em vez de e14235d9...):
+  "SHA-256 nao confere; abortando", rc=1
+expected vazio:
+  rc=1
+
+6. Pacote docker do AL2023
+--------------------------
+Verificado com `dnf -q info docker` em um segundo conteiner efemero (saida 0).
+Version: 25.0.18
+Release: 1.amzn2023.0.4
+Repository: amazonlinux
+25.0.18 >= 24 (minimo de R9.1): ATENDIDO.
+repoquery tambem listou builds 25.0.8 mais antigos; o dnf install escolheria
+a 25.0.18.
+A saida do dnf passou por um arquivo temporario fora do workspace, ja apagado.
+
+7. O que NAO foi testado / limitacoes
+-------------------------------------
+- `docker compose version` em MODO PLUGIN NAO foi testado: nao ha Docker CLI
+  no conteiner. Foi testado apenas o binario como `docker-compose version`.
+- O codigo de saida do `docker run` principal NAO ficou integralmente visivel
+  na captura (cortado). Todas as etapas internas imprimiram seus proprios rc
+  (0, ou 1 nos negativos).
+- Tentativas anteriores com o script por stdin devolveram saida vazia ou
+  cortada na ferramenta, sem erro do script. Uma tentativa com `bash -c`
+  direto deu syntax error (saida 2), sem efeito. Por isso o script foi enviado
+  em base64.
+- O teste foi em conteiner local, NAO em EC2. O script user_data.sh completo
+  e o modo plugin (`docker compose version`) ainda dependem de uma EC2 real.
