@@ -145,7 +145,7 @@ A subnet pública tem `map_public_ip_on_launch = true`, garantindo IP público a
 - **AMI:** buscada via `data "aws_ami"` com filtro `al2023-ami-*`, arquitetura `x86_64`, owner `amazon`, `most_recent = true`
 - **Subnet:** pública (`us-east-1a`), com IP público automático
 - **Key pair:** `moodle-challenge-key`, criado a partir da variável `ec2_public_key`
-- **IAM Instance Profile:** `LabRole`, referenciado via `data "aws_iam_instance_profile"`
+- **IAM Instance Profile:** `LabInstanceProfile`, referenciado via `data "aws_iam_instance_profile"`
 - **User data:** `user_data.sh` executado no primeiro boot — instala Docker 24+, Docker Compose v2, clona o repositório, constrói a imagem Moodle e inicia o contêiner. O `docker-entrypoint.sh` realiza a instalação CLI do Moodle automaticamente.
 
 ### RDS PostgreSQL
@@ -204,15 +204,14 @@ Estimativa para a região `us-east-1`, uso contínuo On-Demand, 730 horas/mês.
 
 | Serviço | Tipo/Configuração | Custo estimado (USD/mês) |
 |---|---|---|
-| EC2 | `t3.medium`, On-Demand, 730h | ~$30,37 |
-| RDS PostgreSQL | `db.t3.micro`, 20 GB gp2, 730h | ~$25,92 |
-| Armazenamento EBS (EC2) | 8 GB gp3 (padrão AMI) | ~$0,64 |
-| Transferência de dados | ~1 GB saída/mês | ~$0,09 |
-| **Total estimado** | | **~$57,02** |
+| Amazon EC2 | `t3.medium`, On-Demand, 730h, 30 GB gp3 | $32,77 |
+| Amazon RDS for PostgreSQL | `db.t3.micro`, 20 GB gp2, 730h | $15,44 |
+| **Total mensal** | | **$48,21** |
+| **Total 12 meses** | | **$578,52** |
 
-> Os valores acima são aproximações baseadas nos preços públicos On-Demand da AWS para us-east-1. Os créditos do AWS Academy Learner Lab podem cobrir parte ou totalidade desse custo, dependendo do saldo disponível e das condições do laboratório — a cobertura integral não é garantida.
+> Valores extraídos diretamente da AWS Pricing Calculator (custo inicial: $0,00). Os créditos do AWS Academy Learner Lab podem cobrir parte ou totalidade desse custo, dependendo do saldo disponível e das condições do laboratório — a cobertura integral não é garantida.
 >
-> Referência: [AWS Pricing Calculator](https://calculator.aws/) — acesse para gerar uma estimativa atualizada e obter um link compartilhável com os valores exatos para a sua configuração.
+> Estimativa completa: [AWS Pricing Calculator — My Estimate](https://calculator.aws/#/estimate?id=c4af79ef2d6da277009ae94348433949e671236f)
 
 ---
 
