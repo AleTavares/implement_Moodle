@@ -1,0 +1,22 @@
+﻿# TODO: Revise as configuracoes deste arquivo antes de executar o deploy.
+services:
+  moodle:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: moodle
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    env_file:
+      - .env
+    environment:
+      MOODLE_DATABASE_TYPE: pgsql
+    volumes:
+      - moodle_data:/var/www/html
+      - moodle_www:/var/moodledata
+
+volumes:
+  moodle_data:
+  moodle_www:
+

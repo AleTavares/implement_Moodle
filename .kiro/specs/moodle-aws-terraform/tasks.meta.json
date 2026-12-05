@@ -1,0 +1,69 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Remover `# TODO:` dos 10 arquivos `.tf`": [
+      {
+        "executionId": "0df50c95-fe20-4d25-987a-7d52674c4711",
+        "chatSessionId": "sess_387a866b-0d13-4e6a-a85a-10cac335f301",
+        "timestamp": 1796260737088
+      },
+      {
+        "executionId": "0df50c95-fe20-4d25-987a-7d52674c4711",
+        "chatSessionId": "sess_387a866b-0d13-4e6a-a85a-10cac335f301",
+        "timestamp": 1796260879312
+      }
+    ],
+    "2. Remover `# TODO:` do `terraform/modules/compute/user_data.sh`": [
+      {
+        "executionId": "0df50c95-fe20-4d25-987a-7d52674c4711",
+        "chatSessionId": "sess_387a866b-0d13-4e6a-a85a-10cac335f301",
+        "timestamp": 1796260883186
+      },
+      {
+        "executionId": "0df50c95-fe20-4d25-987a-7d52674c4711",
+        "chatSessionId": "sess_387a866b-0d13-4e6a-a85a-10cac335f301",
+        "timestamp": 1796260996027
+      }
+    ],
+    "3.1 Ampliar `_EXCLUDED_FILES` com os 11 arquivos modificados nas Tarefas 1 e 2": [
+      {
+        "executionId": "0df50c95-fe20-4d25-987a-7d52674c4711",
+        "chatSessionId": "sess_387a866b-0d13-4e6a-a85a-10cac335f301",
+        "timestamp": 1796261015565
+      },
+      {
+        "executionId": "0df50c95-fe20-4d25-987a-7d52674c4711",
+        "chatSessionId": "sess_387a866b-0d13-4e6a-a85a-10cac335f301",
+        "timestamp": 1796261206202
+      }
+    ],
+    "3.2 Verificar que smoke tests e `@given` continuam cobrindo arquivos `docker/` e `.github/workflows/`": [
+      {
+        "executionId": "29932770-1ad6-4da8-8e2c-21bfd7251bd7",
+        "chatSessionId": "sess_387a866b-0d13-4e6a-a85a-10cac335f301",
+        "timestamp": 1796261461004
+      }
+    ],
+    "4. Corrigir referência `LabRole` → `LabInstanceProfile` em `docs/architecture-design.md`": [
+      {
+        "executionId": "bb3d5238-a3b1-43e7-be32-9b62d6592fa4",
+        "chatSessionId": "sess_387a866b-0d13-4e6a-a85a-10cac335f301",
+        "timestamp": 1796262109159
+      }
+    ],
+    "5. Preencher célula vazia de transferência de dados na tabela de Custo Estimado em `docs/architecture-design.md`": [
+      {
+        "executionId": "bb3d5238-a3b1-43e7-be32-9b62d6592fa4",
+        "chatSessionId": "sess_387a866b-0d13-4e6a-a85a-10cac335f301",
+        "timestamp": 1796262112469
+      }
+    ],
+    "6. Adicionar `github_repo_url` ao `terraform/terraform.tfvars.example`": [
+      {
+        "executionId": "bb3d5238-a3b1-43e7-be32-9b62d6592fa4",
+        "chatSessionId": "sess_387a866b-0d13-4e6a-a85a-10cac335f301",
+        "timestamp": 1796262116023
+      }
+    ]
+  }
+}
