@@ -1,6 +1,7 @@
 name: Docker Lint
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - 'docker/**'
