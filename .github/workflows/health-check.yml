@@ -8,7 +8,7 @@ on:
         #       (ex: http://ec2-XX-XX-XX-XX.compute-1.amazonaws.com)
         description: "URL do Moodle a verificar (ex: http://<EC2_DNS>)"
         required: true
-        default: "http://localhost:8080"
+        # Informe o DNS publico da EC2 apos o deploy
 
 jobs:
   health-check:
