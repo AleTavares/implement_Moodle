@@ -1,28 +1,45 @@
-name: Moodle Health Check
+﻿name: Moodle Health Check
 
 on:
   workflow_dispatch:
-    inputs:
-      moodle_url:
-        # TODO: Após o deploy na AWS, substitua o valor padrão pelo DNS público da sua instância EC2
-        #       (ex: http://ec2-XX-XX-XX-XX.compute-1.amazonaws.com)
-        description: "URL do Moodle a verificar (ex: http://<EC2_DNS>)"
-        required: true
-        # Informe o DNS publico da EC2 apos o deploy
+  push:
+    paths:
+      - 'docker/**'
+      - 'scripts/health-check.sh'
+      - '.github/workflows/health-check.yml'
+
+permissions:
+  contents: read
 
 jobs:
   health-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
-      # Faz checkout do repositório para que o script esteja disponível no runner
-      - name: Checkout do repositório
+      - name: Checkout do repositorio
         uses: actions/checkout@v4
 
-      # Garante permissão de execução no script de health check antes de invocá-lo
-      - name: Tornar o script de health check executável
-        run: chmod +x scripts/health-check.sh
+      - name: Iniciar Moodle e PostgreSQL
+        run: docker compose --env-file docker/.env.example -f docker/docker-compose.yml up -d --build
 
-      # Executa o health check apontando para a URL informada via input do workflow
-      - name: Executar health check na URL fornecida
-        run: scripts/health-check.sh "${{ github.event.inputs.moodle_url }}"
+      - name: Aguardar Moodle ficar disponivel
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/login/index.php > /dev/null; then
+              echo "Moodle esta respondendo."
+              exit 0
+            fi
+            echo "Aguardando Moodle... tentativa $attempt/60"
+            sleep 10
+          done
+          echo "Moodle nao ficou disponivel no prazo esperado."
+          docker compose --env-file docker/.env.example -f docker/docker-compose.yml logs
+          exit 1
+
+      - name: Executar verificacao de integridade
+        run: bash scripts/health-check.sh http://localhost:8080
+
+      - name: Encerrar containers
+        if: always()
+        run: docker compose --env-file docker/.env.example -f docker/docker-compose.yml down -v
