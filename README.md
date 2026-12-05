@@ -1,4 +1,4 @@
-# Moodle na AWS — Docker, Terraform e CI/CD
+﻿# Moodle na AWS — Docker, Terraform e CI/CD
 
 Projeto acadêmico de implementação e automação da plataforma Moodle utilizando Docker, Terraform e AWS Academy Learner Lab.
 
@@ -85,47 +85,38 @@ Consulte [`docs/aws-learn-lab-setup.md`](docs/aws-learn-lab-setup.md) para orien
 
 O ambiente local executa o Moodle com PostgreSQL 15 utilizando Docker Compose.
 
-### 1. Configurar as variáveis
+### 1. Iniciar os contêineres
 
-No PowerShell:
+Na raiz do repositório, execute:
 
 ```powershell
-cd docker
-Copy-Item .env.example .env
+docker compose --env-file docker/.env.example -f docker/docker-compose.yml up -d --build
 ```
 
-Edite o arquivo `.env` e configure as senhas e demais variáveis necessárias. Não publique esse arquivo no GitHub.
-
-### 2. Iniciar os contêineres
+### 2. Verificar os serviços
 
 ```powershell
-docker compose up -d --build
-```
-
-### 3. Verificar os serviços
-
-```powershell
-docker compose ps
+docker compose --env-file docker/.env.example -f docker/docker-compose.yml ps
 ```
 
 Para consultar os logs:
 
 ```powershell
-docker compose logs -f moodle
+docker compose --env-file docker/.env.example -f docker/docker-compose.yml logs -f moodle
 ```
 
-### 4. Acessar o Moodle
+### 3. Acessar o Moodle
 
 Abra no navegador:
 
 http://localhost:8080
 
-### 5. Verificar a aplicação
+### 4. Verificar a aplicação
 
-Na raiz do repositório:
+Com Git Bash ou outro ambiente que disponibilize Bash, execute na raiz do repositório:
 
-```powershell
-.\scripts\health-check.sh http://localhost:8080
+```bash
+bash scripts/health-check.sh http://localhost:8080
 ```
 
 O script verifica a resposta HTTP, a página de login e a presença do conteúdo Moodle.
@@ -136,7 +127,7 @@ A infraestrutura foi organizada em três módulos Terraform.
 
 | Módulo | Responsabilidade |
 |---|---|
-| `networking` | VPC, subnets, Internet Gateway, route table e Security Groups |
+| `networking` | VPC, sub-redes, Internet Gateway, tabela de rotas e Security Groups |
 | `compute` | Instância EC2, Key Pair, instance profile e inicialização da aplicação |
 | `database` | RDS PostgreSQL e DB Subnet Group |
 
@@ -144,16 +135,15 @@ A infraestrutura foi organizada em três módulos Terraform.
 
 - Região AWS: `us-east-1`.
 - VPC: `10.0.0.0/16`.
-- Duas subnets públicas em zonas de disponibilidade distintas.
-- Duas subnets privadas em zonas de disponibilidade distintas.
+- Uma sub-rede pública.
+- Duas sub-redes privadas em zonas de disponibilidade distintas.
 - Internet Gateway e rota pública.
-- EC2 `t3.micro` com Amazon Linux 2023.
+- EC2 `t3.medium` com Amazon Linux 2023.
 - RDS PostgreSQL 15 `db.t3.micro`.
 - RDS sem acesso público.
 - Security Group do RDS permitindo TCP 5432 somente a partir do Security Group da EC2.
 - Instance profile existente `LabInstanceProfile`.
-
-A EC2 executa Docker e inicia o Moodle por meio do script `user_data.sh`.
+- A EC2 executa Docker e inicia o Moodle por meio do script `user_data.sh`.
 
 ### Validar o Terraform
 
@@ -183,12 +173,12 @@ Consulte [`docs/terraform-guide.md`](docs/terraform-guide.md) para mais detalhes
 
 O projeto possui workflows para automatizar verificações.
 
-| Workflow | Gatilho | Responsabilidade |
-|---|---|---|
-| `terraform-validate.yml` | Push, pull request e execução manual | Executa `terraform fmt -check` e `terraform validate` |
-| `terraform-plan.yml` | Pull request e execução manual | Configura credenciais AWS, valida e executa `terraform plan`; publica o resultado no PR |
-| `docker-lint.yml` | Push e pull request com alterações em `docker/` | Executa Hadolint e valida o Docker Compose |
-| `health-check.yml` | Execução manual | Executa o health check para a URL informada |
+| Workflow | Responsabilidade |
+|---|---|
+| `terraform-validate.yml` | Formatação e validação da configuração Terraform |
+| `terraform-plan.yml` | Configuração das credenciais AWS e execução do planejamento Terraform |
+| `docker-lint.yml` | Análise do Dockerfile com Hadolint e validação do Docker Compose |
+| `health-check.yml` | Inicialização do Moodle e verificação de integridade HTTP |
 
 O workflow Terraform Plan utiliza secrets do GitHub para receber as credenciais temporárias da AWS e as variáveis sensíveis necessárias ao planejamento.
 
@@ -257,7 +247,7 @@ As especificações do projeto estão organizadas em `.kiro/specs/moodle-aws-ter
 - Arquivos de estado do Terraform devem permanecer protegidos.
 - Credenciais temporárias da AWS não devem ser publicadas.
 - O acesso SSH deve ser restrito ao CIDR autorizado.
-- O banco RDS permanece em subnets privadas.
+- O banco RDS permanece em sub-redes privadas.
 - O Security Group do banco permite acesso somente pela EC2.
 
 Variáveis Terraform marcadas como `sensitive` não deixam de ser armazenadas no estado. O estado e os dados de inicialização da EC2 também devem ser protegidos.
@@ -271,6 +261,8 @@ Variáveis Terraform marcadas como `sensitive` não deixam de ser armazenadas no
 | Formatação e validação Terraform | Aprovadas |
 | GitHub Actions Terraform Validate | Validado |
 | GitHub Actions Terraform Plan | Executado com sucesso anteriormente |
+| GitHub Actions Docker Lint | Aprovado |
+| GitHub Actions Moodle Health Check | Aprovado |
 | Documentação de arquitetura | Atualizada |
 | Testes automatizados | 53 aprovados |
 | Provisionamento AWS com `terraform apply` | Não executado |
