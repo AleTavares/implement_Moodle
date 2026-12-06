@@ -36,9 +36,11 @@ jobs:
       TF_VAR_moodle_admin_password: ${{ secrets.TF_MOODLE_ADMIN_PASSWORD }}
 
     steps:
+      # Faz o checkout do código-fonte do repositório para o runner
       - name: Checkout do repositório
         uses: actions/checkout@v4
 
+      # Configura as credenciais temporárias do AWS Learn Lab no ambiente do runner
       - name: Configurar credenciais AWS
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -47,21 +49,26 @@ jobs:
           aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
           aws-region: us-east-1
 
+      # Instala a CLI do Terraform na versão ~1.7 sem o wrapper de saída
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: "~1.7"
           terraform_wrapper: false
 
+      # Inicializa o diretório Terraform sem configurar backend remoto
       - name: Terraform Init
         run: terraform init -backend=false -input=false
 
+      # Valida a sintaxe e consistência dos arquivos de configuração Terraform
       - name: Terraform Validate
         run: terraform validate
 
+      # Gera o plano de execução e salva em arquivo para exibição posterior
       - name: Terraform Plan
         run: terraform plan -input=false -no-color -out=tfplan
 
+      # Anexa o conteúdo do plano ao resumo do workflow no GitHub Actions
       - name: Exibir resumo do plano
         run: |
           echo '## Terraform Plan' >> "$GITHUB_STEP_SUMMARY"

@@ -16,13 +16,13 @@
 - [x] 6. `docs/architecture-design.md` completo, com diagrama, custo e link da calculadora
   - _Requirements: 5.1–5.6_
 
-- [ ] 7. Corrigir `.github/workflows/terraform-validate.yml` (workflow inválido)
+- [x] 7. Corrigir `.github/workflows/terraform-validate.yml` (workflow inválido)
   - Abrir só esse arquivo. Apagar a linha `if: ${{ hashFiles('terraform/versions.tf') != '' }}` e as 2 linhas de comentário logo acima dela (`# Só executa se...` / `# precisam criar...`).
   - Não mexer em mais nada.
   - Verificar: `docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:latest -shellcheck=` sem saída.
   - _Requirements: 4.1_
 
-- [ ] 8. Corrigir `.github/workflows/docker-lint.yml` (hadolint e compose config)
+- [x] 8. Corrigir `.github/workflows/docker-lint.yml` (hadolint e compose config)
   - Step "Lint do Dockerfile com hadolint": trocar o `run` por
     `docker run --rm -i hadolint/hadolint hadolint --ignore DL3008 --ignore DL3059 - < docker/Dockerfile`
     e trocar o comentário `# TODO:` acima por um comentário explicando por que DL3008/DL3059 são ignoradas
@@ -30,15 +30,24 @@
   - Antes do step "Validar docker-compose.yml", inserir um step com comentário:
     `# Cria o .env a partir do exemplo, porque o compose referencia env_file: .env`
     `- name: Criar .env a partir do .env.example` / `run: cp docker/.env.example docker/.env`
+  - No bloco `on:`: em `push.paths` e em `pull_request.paths`, acrescentar `- '.github/workflows/docker-lint.yml'`
+    abaixo de `- 'docker/**'`; e acrescentar `workflow_dispatch:` como último gatilho do `on:`.
   - Verificar: o mesmo comando do hadolint retorna exit 0; actionlint sem saída.
   - _Requirements: 4.2, 4.6_
 
-- [ ] 9. Comentar os steps de `.github/workflows/terraform-plan.yml`
+- [x] 8.1 Gatilhos de `.github/workflows/terraform-validate.yml`
+  - Abrir só esse arquivo. No bloco `on:`: em `push.paths` e em `pull_request.paths`, acrescentar
+    `- ".github/workflows/terraform-validate.yml"` abaixo de `- "terraform/**"`; e acrescentar `workflow_dispatch:` como último gatilho do `on:`.
+  - Motivo: o push das tasks 7–9 só altera `.github/`, e sem isso o workflow não dispara.
+  - Verificar: actionlint sem saída.
+  - _Requirements: 4.1_
+
+- [x] 9. Comentar os steps de `.github/workflows/terraform-plan.yml`
   - Adicionar 1 linha `# ...` acima de cada um dos 7 steps, descrevendo o que ele faz. Não alterar comandos.
   - Verificar: actionlint sem saída; `pytest tests/test_workflow_step_comments.py -q`.
   - _Requirements: 4.6_
 
-- [ ] 10. Verificação local completa
+- [x] 10. Verificação local completa
   - Rodar os 4 comandos de "Verificação padrão" da steering; todos devem passar.
   - Em `docker/`: `cp .env.example .env && docker compose up -d`, esperar ~3 min,
     `../scripts/health-check.sh http://localhost:8080` → exit 0; `docker compose restart` e conferir que os volumes continuam; `docker compose down`.
