@@ -12,7 +12,7 @@
 |-----------|--------------|------------------|-------------|
 | **1. Docker Local** | ✅ Completo | **20/20** | Validado e funcionando |
 | **2. Terraform** | ⚠️ 95% completo | **32-35/35** | Provisionado mas sem `plan` prévio e sem `destroy` |
-| **3. CI/CD** | ✅ Executado | **13-15/15** | `terraform-validate` e `terraform-plan` com sucesso em 07/12/2026 |
+| **3. CI/CD** | ✅ Executado | **15/15** | Os quatro workflows com execução de sucesso em 07/12/2026 |
 | **4. Documentação** | ✅ Completo | **20/20** | Preenchido com validação real |
 | **5. Segurança** | ⚠️ Parcial | **6-8/10** | Incidente SSH aberto: rotação e revogação não comprovadas |
 | **TOTAL ESTIMADO** | | **87-94/100** | |
@@ -170,7 +170,7 @@ sed -i "s|http://.*|http://$PUBLIC_DNS'|" /var/www/html/config.php
 
 ### ⚠️ Entregável 5: Workflows de CI/CD Funcionando (15 pts)
 
-**Status (07/12/2026):** ✅ **EXECUTADO**. `terraform-validate` (#3 e #4) e `terraform-plan` (#2) e `docker-lint` (#2) passaram no fork; o `health-check` falhou por falta de uma URL pública do Moodle. Evidência: `docs/evidencias/ci-github-actions-2026-12-07.txt`. O texto abaixo é o plano original, mantido como histórico.
+**Status (07/12/2026):** ✅ **EXECUTADO**. `terraform-validate` (#3 e #4) e `terraform-plan` (#2) `docker-lint` (#6 e #7) e `health-check` (#2) passaram no fork. Evidência: `docs/evidencias/ci-github-actions-2026-12-07.txt`. O texto abaixo é o plano original, mantido como histórico.
 
 **O que foi feito:**
 - ✅ `terraform-validate.yml` implementado
@@ -287,14 +287,14 @@ docker run --rm -i hadolint/hadolint < docker/Dockerfile
 - [x] **Executar workflows no GitHub Actions** (concluído em 07/12/2026 para `terraform-validate` e `terraform-plan`)
   - [x] Configurar secrets AWS no GitHub
   - [x] Fazer push/PR para disparar workflows
-  - [x] Executar `terraform-plan` manualmente (`health-check` não executado)
+  - [x] Executar `terraform-plan` e `health-check` manualmente
   - **Tempo:** 30 minutos
 
 - [ ] **Incidente SSH `vockey`: rotação e revogação pendentes** (auditoria somente leitura feita em 06/12/2026)
   - [x] Auditar Key Pair, recursos da conta atual e estado Terraform
   - [x] Documentar a divergência entre a conta do estado (`********7041`) e a conta autenticada (`********8531`)
   - [ ] Localizar a instância original (conta ou região não consultada) e revisar logs SSH
-  - [ ] Gerar nova chave, atualizar o Terraform e revogar a chave exposta
+  - [x] Gerar nova chave e usá-la na infraestrutura (`moodle-new`, reimplantação de 07/12/2026)
   - **Resultado parcial:** PARCIALMENTE MITIGADO. Risco residual INDETERMINADO.
 
 - [ ] **Situação dos recursos AWS e `terraform destroy`**
@@ -314,8 +314,8 @@ docker run --rm -i hadolint/hadolint < docker/Dockerfile
   - [ ] Baixar para `docs/evidencias/`
   - **Tempo:** 5 minutos
 
-- [ ] **Executar health-check.sh no DNS público**
-  - [ ] `bash scripts/health-check.sh http://<EC2_DNS>`
+- [x] **Executar health-check.sh no DNS público** (07/12/2026, reimplantação)
+  - [x] `bash scripts/health-check.sh http://<EC2_DNS>` (exit 0)
   - [ ] Salvar saída em `docs/evidencias/`
   - **Tempo:** 2 minutos
 
@@ -402,7 +402,7 @@ docker run --rm -i hadolint/hadolint < docker/Dockerfile
 - Documentação honesta sobre lacunas
 
 **O que fica pendente:**
-- `health-check` sem execução bem-sucedida (precisa de URL pública do Moodle)
+- Situação dos recursos da primeira implantação, na conta original, não confirmada
 - Incidente SSH aberto (rotação e revogação não comprovadas)
 - Nenhum `terraform destroy` registrado; situação dos recursos não verificável
 

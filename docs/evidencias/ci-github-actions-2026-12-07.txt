@@ -49,4 +49,10 @@ Ressalvas:
 - O plan do CI usa estado local vazio: mostra o que seria criado do zero, não a diferença para
   recursos existentes. Nenhum recurso foi criado (o workflow nunca roda apply).
 - O conteúdo do plan está no resumo do job, visível só com login no GitHub; não foi transcrito aqui.
-- health-check: a execução manual de 07/12/2026 (03:39 UTC) falhou. O workflow precisa de uma URL pública do Moodle; a EC2 não foi localizada na conta atual.
+- health-check: a execução #1 (03:39 UTC) falhou por falta de uma URL pública do Moodle.
+  A execução #2 (workflow_dispatch, 2026-12-07T18:30:27Z), com a EC2 da reimplantação, teve success.
+  URL: https://github.com/fehhnovais/implement_Moodle/actions/runs/47891427124
+- Docker Lint #6 (pull_request) e #7 (push na main), depois do merge da correção: success.
+  URLs: https://github.com/fehhnovais/implement_Moodle/actions/runs/47881510415
+        https://github.com/fehhnovais/implement_Moodle/actions/runs/47881547762
+- Capturas da aba Actions: terraform-validate-git.png, terraform-plan-git.png, Docker-Lint-git.png

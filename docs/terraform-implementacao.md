@@ -11,9 +11,9 @@ Documenta o que existe em `terraform/`. Para os comandos genéricos, veja [`terr
 | `terraform init -backend=false` | **Validado**, exit 0 (26/11/2026). A 1ª execução, que baixou o provider, não foi capturada | `evidencias/terraform-init.txt`, `terraform-validate.png` |
 | `terraform validate` | **Validado**, exit 0 (26/11/2026), após corrigir o erro do nome `sg-` | `evidencias/terraform-validate.txt`, `terraform-validate.png`, `terraform-user-data.txt` |
 | Buscas por recursos proibidos no Lab | Sem `aws_iam_*`, Route 53, ACM nem CloudFront. Só o `data "aws_iam_instance_profile"` | `evidencias/terraform-buscas.txt` |
-| `terraform plan` | **Não executado** antes do `apply` | Sem evidência |
+| `terraform plan` | Não executado antes do primeiro `apply`. **Executado** em 07/12/2026 antes da reimplantação (21 a criar) | `evidencias/reimplantacao-aws-2026-12-07.txt` |
 | `terraform apply` | **Executado** em dezembro de 2026 (estado local de 04/12/2026 com 21 recursos). Saída completa não capturada | `terraform/terraform.tfstate` (local, ignorado pelo Git), `evidencias/15-moodle-admin-dashboard.png` |
-| `terraform destroy` | **Nenhuma execução registrada.** Em 06/12/2026 os recursos do estado não foram localizados na conta AWS autenticada, que difere da conta do estado; a situação na conta original não pôde ser confirmada | `evidencias/auditoria-recursos-aws-2026-12-06.txt` |
+| `terraform destroy` | **Executado em 07/12/2026** para a reimplantação (21 destruídos). A situação da primeira implantação, em outra conta, continua não confirmada | `evidencias/reimplantacao-aws-2026-12-07.txt`, `evidencias/terraform-destroy.png` |
 | `user_data.sh` numa EC2 | **Executado** no boot da EC2, segundo a validação por SSH registrada em `docs/architecture-design.md`. Logs não capturados | Sem captura |
 | Workflow `terraform-plan.yml` | **Executado com sucesso** no fork em 07/12/2026 (`workflow_dispatch`, execução #2), com init, validate e plan. O `terraform-validate.yml` também passou (#3 e #4) | `evidencias/ci-github-actions-2026-12-07.txt` |
 

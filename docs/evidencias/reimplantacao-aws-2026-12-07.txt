@@ -1,0 +1,44 @@
+EVIDÊNCIA - REIMPLANTAÇÃO NA AWS, HEALTH CHECK E DESTRUIÇÃO (07/12/2026)
+Conta: ********8531 (AWS Academy Learner Lab) | Região: us-east-1
+Horários em UTC quando indicados.
+
+1. Preparação
+   - Estado antigo (conta ********7041) guardado localmente como terraform.tfstate.conta-7041.bak
+     e terraform.tfstate.backup.conta-7041.bak (ignorados pelo Git). O novo estado começou vazio.
+   - Chave SSH nova gerada localmente (ed25519) e importada na AWS como Key Pair "moodle-new".
+     A chave privada não foi lida nem copiada para o repositório.
+   - terraform.tfvars local (ignorado pelo Git): key_name = "moodle-new"; ssh_allowed_cidr com /32.
+
+2. terraform plan (local)
+   Resultado: "Plan: 21 to add, 0 to change, 0 to destroy."
+   Conferido no plano: instance_type = "t3.micro", key_name = "moodle-new",
+   engine_version = "15.19", instance_class = "db.t3.micro", publicly_accessible = false.
+
+3. terraform apply (executado pela aluna no terminal)
+   Resultado: "Apply complete! Resources: 21 added, 0 changed, 0 destroyed."
+   RDS criado em 5m27s; EC2 em 20s. Captura: terraform-apply.png
+   Plan seguinte: "No changes. Your infrastructure matches the configuration."
+   Captura: terraform-plan-sem-mudancas.png
+   Outputs: ec2_public_dns = ec2-3-88-48-83.compute-1.amazonaws.com (recurso já destruído)
+
+4. Moodle na EC2
+   - GET / -> HTTP 200; GET /login/index.php -> HTTP 200, sem redirecionamento para endereço antigo.
+     Não foi necessário corrigir o wwwroot.
+   - bash scripts/health-check.sh http://ec2-3-88-48-83.compute-1.amazonaws.com -> exit 0
+     ("Moodle está respondendo").
+   - GitHub Actions, Moodle Health Check #2 (workflow_dispatch, 2026-12-07T18:30:27Z): success
+     URL: https://github.com/fehhnovais/implement_Moodle/actions/runs/47891427124
+
+5. terraform destroy (executado pela aluna no terminal)
+   Resultado: "Destroy complete! Resources: 21 destroyed." Captura: terraform-destroy.png
+   Conferência posterior (somente leitura):
+   - terraform state list: vazio
+   - EC2 i-0249559a2a051f281: terminated
+   - RDS: nenhuma instância
+   - VPCs: só a padrão (172.31.0.0/16)
+   - Key Pairs: vockey e moodle-new (nenhum foi excluído)
+
+Ressalvas:
+- Esta implantação comprova o código atual. Ela não informa nada sobre os recursos da conta
+  ********7041, cuja situação continua não confirmada.
+- O valor padrão de key_name no código continua "vockey"; a chave nova foi definida só no tfvars local.

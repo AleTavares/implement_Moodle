@@ -22,7 +22,8 @@ Cada linha liga uma atividade a um arquivo desta pasta. O conteúdo dos registro
 
 | Atividade | Resultado | Arquivo | Tarefa |
 |---|---|---|---|
-| Execuções do GitHub Actions: `terraform-validate` #3 e #4 e `terraform-plan` #2, todas com sucesso | Passos e links das execuções, obtidos pela API pública do GitHub | `ci-github-actions-2026-12-07.txt` | (CI) |
+| Reimplantação de 07/12/2026: `plan` (21 a criar), `apply`, Moodle com HTTP 200, health check local e no GitHub, `destroy` (21 destruídos) e conferência na AWS | Chave nova `moodle-new`; estado da conta antiga guardado à parte | `reimplantacao-aws-2026-12-07.txt`, `terraform-apply.png`, `terraform-plan-sem-mudancas.png`, `terraform-destroy.png` | (AWS) |
+| Execuções do GitHub Actions: `terraform-validate` #3 e #4 e `terraform-plan` #2, todas com sucesso | Passos e links das execuções, obtidos pela API pública do GitHub. Inclui também `docker-lint` (#6 e #7) e `health-check` (#2) | `ci-github-actions-2026-12-07.txt`, `terraform-validate-git.png`, `terraform-plan-git.png`, `Docker-Lint-git.png` | (CI) |
 | Execução do workflow `moodle-validation` | Captura da execução e relatório técnico. O relatório (`kiro-workflow.md`) cita caminhos locais com o nome de usuário do Windows; revisar antes de publicar | `kiro-workflow.png`, `kiro-workflow.md` | 22 |
 
 ## Terraform (somente verificação estática)
@@ -60,7 +61,7 @@ Os arquivos `09-*.txt` são transcrições estruturadas dos resultados relatados
 
 | Situação no Git | Qtde | Arquivos |
 |---|---|---|
-| Rastreados e publicados no GitHub (commits `2fa88bf` e `063a4a4`) | 23 | Todas as imagens não ignoradas desta pasta |
+| Rastreados e publicados no GitHub (commits `2fa88bf`, `063a4a4` e o commit desta atualização) | 29 | Todas as imagens não ignoradas desta pasta |
 | Ignorados pelo `.gitignore` (**não são evidências versionadas**) | 3 | `ec2-key-pair.png`, `ebs-gp3-service-quota.png`, `moodle-local.png` |
 
 As imagens foram publicadas na branch `feat/terraform-moodle-aws` e mescladas na `main` do fork. A antiga `07-aws-identify.png`, que mostra os últimos quatro dígitos da conta, continua no histórico do commit `2fa88bf`.
@@ -114,12 +115,12 @@ Registros de dezembro de 2026, sem reverificação em 06/12/2026. Nessa data, os
 | Item | Situação |
 |---|---|
 | `terraform plan` | **Não foi executado previamente ao apply**. Sem evidência textual |
-| `terraform destroy` | **Nenhuma execução registrada.** Em 06/12/2026 os recursos do estado não foram localizados na conta autenticada, que difere da conta do estado. A situação na conta original não pôde ser confirmada |
+| `terraform destroy` | **Executado em 07/12/2026** para a reimplantação (21 destruídos, conferido na AWS). A situação da primeira implantação, na conta original, continua não confirmada |
 | Logs completos do `terraform apply` | **Não salvos**. Apenas resultados observados |
 | Logs do `user_data.sh` | **Não capturados**. Verificação feita por SSH após boot |
 | `user_data.sh` | **Executado na EC2** durante o boot. Container Moodle validado rodando |
 | Evidências textuais do `apply` | **Não capturadas**. Apenas observações visuais registradas |
-| Health check externo (`health-check.sh`) na EC2 | **Não executado**. Validação manual via navegador |
+| Health check externo (`health-check.sh`) na EC2 | **Executado em 07/12/2026** na reimplantação: exit 0 localmente e `Moodle Health Check` #2 com sucesso no GitHub |
 | Chave SSH RSA exposta | Segundo o registro do incidente, a chave deve ser considerada comprometida. Rotação e revogação **não comprovadas**; logs SSH e situação da instância original **não verificáveis**; risco residual indeterminado. Ver `../SECURITY-INCIDENT.md`. Não há evidência de acesso não autorizado |
 | `aws-cli-identity.png` (antiga, tarefa 7) | Captura antiga **sensível** (ID da conta, nome, possível fragmento de token), segundo o registro da Spec. Não existe mais e não aparece no histórico Git. Não deve voltar nem ser commitada. Foi substituída por `07-aws-identify.png` (conta com últimos dígitos visíveis, hoje removida do diretório) e depois pelas capturas mascaradas `07-aws-identify-mascarada.png` e `aws-identity-mascarada-v2.png` |
 | `07-aws-identify-mascarada.png` e `aws-identity-mascarada-v2.png` | **Aprovadas para publicação.** `07-aws-identify-mascarada.png` mostra a validação (AWS CLI, role `voclabs`) com a conta coberta. `aws-identity-mascarada-v2.png` mostra a checagem do arquivo de credenciais (valores `<oculto>`) e a validação com a conta coberta; não mostra região nem role. Inspecionadas: não apresentam Access Key, Secret Access Key, Session Token, senha ou chave privada visíveis |
@@ -134,5 +135,5 @@ Registros de dezembro de 2026, sem reverificação em 06/12/2026. Nessa data, os
 | Build Docker | Usou cache; não prova build do zero |
 | Health check | Anterior à recriação do contêiner; não repetido |
 | `.txt` do Docker | Codificação de `docker-local.txt` e dos `06-*.txt` corrigida em 06/12/2026, sem mudança de conteúdo. Os logs textuais de `build` e `up -d` de 25/11/2026 foram descartados por corrupção; restam as capturas `docker-build-image.png` e `docker-compose-up.png`. O ruído `NativeCommandError` do PowerShell foi mantido |
-| Workflows no GitHub Actions | `terraform-validate` (#3 e #4) e `terraform-plan` (#2) executados com sucesso no fork em 07/12/2026 (`ci-github-actions-2026-12-07.txt`). O plan usa estado vazio e não cria recursos. `docker-lint` passou (#2). O `health-check` falhou por falta de uma URL pública do Moodle |
+| Workflows no GitHub Actions | `terraform-validate` (#3 e #4) e `terraform-plan` (#2) executados com sucesso no fork em 07/12/2026 (`ci-github-actions-2026-12-07.txt`). O plan usa estado vazio e não cria recursos. `docker-lint` passou (#2). O `health-check` passou na execução #2, com a EC2 da reimplantação |
 | Estimativa de custo | Link da calculadora é a evidência; não há captura da tela de resumo |

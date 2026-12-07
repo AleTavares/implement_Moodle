@@ -153,6 +153,15 @@ O incidente não está resolvido. Os itens abaixo continuam sem comprovação:
 - situação da instância original;
 - ausência de acessos não autorizados.
 
+## Atualização de 07/12/2026: reimplantação com chave nova
+
+- Uma chave SSH nova (ed25519) foi gerada localmente e importada na conta `********8531` como Key Pair `moodle-new`. A chave privada não foi lida nem copiada para o repositório.
+- A reimplantação de 07/12/2026 usou essa chave (`key_name = "moodle-new"` no `terraform.tfvars` local) e foi destruída no mesmo dia com `terraform destroy`. Ver `docs/evidencias/reimplantacao-aws-2026-12-07.txt`.
+- A `vockey` **não foi revogada**: continua existindo na conta `********8531`. O valor padrão de `key_name` no código também continua `"vockey"`.
+- A situação da instância original, na conta `********7041`, **continua não verificável**.
+
+A classificação não muda: PARCIALMENTE MITIGADO, risco residual INDETERMINADO. A troca de chave vale para a infraestrutura nova; a revogação da chave exposta e a verificação da conta original seguem pendentes.
+
 ## Referências
 
 - [AWS: Amazon EC2 key pairs](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-key-pairs.html)
