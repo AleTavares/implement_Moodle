@@ -120,7 +120,7 @@ Os itens abaixo não podem ser capturados por este documento — requerem navega
 | P9 | Aba Actions: workflows de CI aprovados | GitHub → repo → Actions |
 | P10 | Terminal: `terraform output` com os endpoints | WSL, no diretório terraform/ |
 
-**Sugestão de nomenclatura:** `print-01-terraform-apply.png`, `print-02-vpc.png`, etc., salvos em `docs/evidencias/prints/`.
+**Onde salvar:** os prints ficam em `evidencias/prints/`, na raiz do repositório, com os nomes `C1-...`, `C2-...` etc. definidos em `evidencias/CAPTURAS-PENDENTES.md`.
 
 ---
 
