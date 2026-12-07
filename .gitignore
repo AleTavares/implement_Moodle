@@ -71,9 +71,17 @@ web_modules/
 !.env.example
 
 # Terraform — arquivos sensíveis e de estado
-*.tfvars
+.terraform/
+*.tfstate
+*.tfstate.*
 terraform.tfstate
 terraform.tfstate.backup
+tfplan
+*.tfplan
+crash.log
+terraform.tfvars
+*.tfvars
+!terraform.tfvars.example
 
 # Credenciais e chaves privadas
 *.pem

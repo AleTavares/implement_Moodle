@@ -1,0 +1,23 @@
+# Arquivo de exemplo para terraform.tfvars
+# Copie este arquivo para terraform.tfvars e preencha os valores antes de executar
+# `terraform apply`. O arquivo terraform.tfvars NÃO deve ser versionado (já está no .gitignore).
+
+aws_region       = "<região AWS, ex: us-east-1>"
+project_name     = "<nome do projeto, ex: moodle-ads>"
+ec2_instance_type = "<tipo da instância EC2, ex: t3.medium>"
+
+# TODO: Preencha com sua chave pública SSH no formato OpenSSH antes do `terraform apply`
+ec2_public_key = "<chave pública SSH no formato OpenSSH>"
+
+ssh_allowed_cidr = "<CIDR autorizado para acesso SSH, ex: 203.0.113.10/32>"
+
+# TODO: Preencha com o nome de usuário master do banco de dados antes do `terraform apply`
+db_username = "<nome de usuário master do RDS>"
+
+# TODO: Preencha com uma senha forte para o banco de dados antes do `terraform apply`
+db_password = "<senha master do RDS>"
+
+db_name = "<nome do banco de dados inicial, ex: moodle>"
+
+# TODO: Preencha com a senha do administrador do Moodle antes do `terraform apply`
+moodle_admin_password = "<senha do administrador do Moodle>"
