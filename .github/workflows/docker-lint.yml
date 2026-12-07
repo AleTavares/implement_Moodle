@@ -28,7 +28,8 @@ jobs:
       # --failure-threshold warning: avisos e erros falham o job; sugestões de nível
       #   info (ex.: DL3059, RUNs consecutivos) continuam aparecendo no log sem falhar.
       - name: Lint do Dockerfile com hadolint
-        run: docker run --rm -i hadolint/hadolint hadolint --ignore DL3008 --failure-threshold warning - < docker/Dockerfile
+      # Versão fixa do hadolint: a tag latest muda as regras sem aviso (a v2.16.1 trouxe a SC2336).
+        run: docker run --rm -i hadolint/hadolint:v2.16.1 hadolint --ignore DL3008 --failure-threshold warning - < docker/Dockerfile
 
       # Valida a sintaxe e a integridade do docker-compose.yml sem subir os serviços
       # TODO: se você tiver um ambiente de testes disponível, pode estender este step
