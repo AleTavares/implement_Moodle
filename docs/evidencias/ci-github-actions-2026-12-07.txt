@@ -33,6 +33,11 @@ Horários em UTC.
              As sugestões DL3059 de nível info continuam no log.
    URL: https://github.com/fehhnovais/implement_Moodle/actions/runs/47744467784
    Execução anterior #1 (commit f9f3bd1): falha, só por DL3008 (warning) e DL3059 (info).
+   Execuções #3 (pull_request) e #4 (push na main), 07/12/2026 17:34 UTC: falha. A imagem latest
+   do hadolint passou para a v2.16.1 às 12:33 UTC e trouxe a regra SC2336 (cp -r na linha 119).
+   Correção no commit c221372: cp -R no Dockerfile e hadolint fixado em v2.16.1.
+   Execução #5 (push, commit c221372): success
+   URL: https://github.com/fehhnovais/implement_Moodle/actions/runs/47880892347
 
 Execuções anteriores sem valor de evidência:
 - Terraform Plan #1 (2026-12-07T02:54:14Z): concluída como success, mas todos os passos depois da
