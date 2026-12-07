@@ -24,6 +24,7 @@ Cada linha liga uma atividade a um arquivo desta pasta. O conteúdo dos registro
 |---|---|---|---|
 | Reimplantação de 07/12/2026: `plan` (21 a criar), `apply`, Moodle com HTTP 200, health check local e no GitHub, `destroy` (21 destruídos) e conferência na AWS | Chave nova `moodle-new`; estado da conta antiga guardado à parte | `reimplantacao-aws-2026-12-07.txt`, `terraform-apply.png`, `terraform-plan-sem-mudancas.png`, `terraform-destroy.png` | (AWS) |
 | Execuções do GitHub Actions: `terraform-validate` #3 e #4 e `terraform-plan` #2, todas com sucesso | Passos e links das execuções, obtidos pela API pública do GitHub. Inclui também `docker-lint` (#6 e #7) e `health-check` (#2) | `ci-github-actions-2026-12-07.txt`, `terraform-validate-git.png`, `terraform-plan-git.png`, `Docker-Lint-git.png` | (CI) |
+| Histórico resumido das sessões com o Kiro (pedidos, ações e resultados), sem dados sensíveis | Resumo, não transcrição literal | `historico-conversa-kiro.md` | (todas) |
 | Execução do workflow `moodle-validation` | Captura da execução e relatório técnico. O relatório (`kiro-workflow.md`) cita caminhos locais com o nome de usuário do Windows; revisar antes de publicar | `kiro-workflow.png`, `kiro-workflow.md` | 22 |
 
 ## Terraform (somente verificação estática)
