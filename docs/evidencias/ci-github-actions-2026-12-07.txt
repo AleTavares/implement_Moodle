@@ -25,6 +25,15 @@ Horários em UTC.
            (disparo manual e plan sem falha).
    URL: https://github.com/fehhnovais/implement_Moodle/actions/runs/47741853216
 
+4. Docker Lint, execução #2
+   Data: 2026-12-07 | Evento: push | Branch: feat/terraform-moodle-aws (commit aa1759a)
+   Resultado: success
+   Passos: Checkout, Lint do Dockerfile com hadolint e Validar docker-compose.yml, todos success
+   Configuração: hadolint com --ignore DL3008 e --failure-threshold warning (motivo no próprio workflow).
+             As sugestões DL3059 de nível info continuam no log.
+   URL: https://github.com/fehhnovais/implement_Moodle/actions/runs/47744467784
+   Execução anterior #1 (commit f9f3bd1): falha, só por DL3008 (warning) e DL3059 (info).
+
 Execuções anteriores sem valor de evidência:
 - Terraform Plan #1 (2026-12-07T02:54:14Z): concluída como success, mas todos os passos depois da
   verificação foram pulados porque as secrets ainda não estavam disponíveis.
@@ -35,4 +44,4 @@ Ressalvas:
 - O plan do CI usa estado local vazio: mostra o que seria criado do zero, não a diferença para
   recursos existentes. Nenhum recurso foi criado (o workflow nunca roda apply).
 - O conteúdo do plan está no resumo do job, visível só com login no GitHub; não foi transcrito aqui.
-- docker-lint e health-check não foram executados.
+- health-check: a execução manual de 07/12/2026 (03:39 UTC) falhou. O workflow precisa de uma URL pública do Moodle; a EC2 não foi localizada na conta atual.

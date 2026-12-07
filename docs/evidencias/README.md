@@ -134,5 +134,5 @@ Registros de dezembro de 2026, sem reverificação em 06/12/2026. Nessa data, os
 | Build Docker | Usou cache; não prova build do zero |
 | Health check | Anterior à recriação do contêiner; não repetido |
 | `.txt` do Docker | Codificação de `docker-local.txt` e dos `06-*.txt` corrigida em 06/12/2026, sem mudança de conteúdo. Os logs textuais de `build` e `up -d` de 25/11/2026 foram descartados por corrupção; restam as capturas `docker-build-image.png` e `docker-compose-up.png`. O ruído `NativeCommandError` do PowerShell foi mantido |
-| Workflows no GitHub Actions | `terraform-validate` (#3 e #4) e `terraform-plan` (#2) executados com sucesso no fork em 07/12/2026 (`ci-github-actions-2026-12-07.txt`). O plan usa estado vazio e não cria recursos. `docker-lint` e `health-check` não foram executados |
+| Workflows no GitHub Actions | `terraform-validate` (#3 e #4) e `terraform-plan` (#2) executados com sucesso no fork em 07/12/2026 (`ci-github-actions-2026-12-07.txt`). O plan usa estado vazio e não cria recursos. `docker-lint` passou (#2). O `health-check` falhou por falta de uma URL pública do Moodle |
 | Estimativa de custo | Link da calculadora é a evidência; não há captura da tela de resumo |
