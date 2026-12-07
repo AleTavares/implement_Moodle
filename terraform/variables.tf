@@ -52,3 +52,9 @@ variable "db_password" {
   description = "Senha do usuário administrador do banco de dados RDS."
   sensitive   = true
 }
+
+variable "moodle_admin_pass" {
+  type        = string
+  description = "Senha do administrador do Moodle (admin/cli/install.php --adminpass)."
+  sensitive   = true
+}

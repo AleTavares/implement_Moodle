@@ -62,3 +62,9 @@ variable "db_password" {
   description = "Senha do banco de dados PostgreSQL."
   sensitive   = true
 }
+
+variable "moodle_admin_pass" {
+  type        = string
+  description = "Senha do administrador do Moodle. Nunca use valor padrão em produção."
+  sensitive   = true
+}

@@ -1,0 +1,14 @@
+=== health-check local === 2026-12-07
+
+$ curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/
+200
+
+$ curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/login/index.php
+200
+
+$ curl -sL http://localhost:8080/ | grep -i '<title>'
+<title>Pagina inicial | moodle</title>
+
+Moodle respondendo: HTTP 200 raiz e login
+Titulo da pagina contem "moodle": TRUE
+Instalacao CLI concluida: "Instalacao terminada com sucesso."

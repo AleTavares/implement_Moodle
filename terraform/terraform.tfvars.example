@@ -19,3 +19,6 @@ ssh_allowed_cidr = "0.0.0.0/0" # AVISO: aberto para a internet; restrinja ao seu
 db_name     = "moodle"
 db_username = "moodle_admin"        # substitua por um usuário real
 db_password = "TROQUE_POR_SENHA_FORTE_AQUI!" # substitua por uma senha forte
+
+# TODO: Senha do administrador do Moodle — nunca use valor padrão em produção
+moodle_admin_pass = "TROQUE_POR_SENHA_ADMIN_AQUI!"

@@ -73,11 +73,12 @@ resource "aws_instance" "moodle" {
   key_name                    = aws_key_pair.moodle.key_name
 
   user_data = templatefile("${path.module}/user_data.sh", {
-    db_host     = var.db_host
-    db_port     = var.db_port
-    db_name     = var.db_name
-    db_user     = var.db_user
-    db_password = var.db_password
+    db_host           = var.db_host
+    db_port           = var.db_port
+    db_name           = var.db_name
+    db_user           = var.db_user
+    db_password       = var.db_password
+    moodle_admin_pass = var.moodle_admin_pass
   })
 
   root_block_device {

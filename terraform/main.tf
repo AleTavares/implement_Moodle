@@ -39,4 +39,5 @@ module "compute" {
   db_name               = var.db_name
   db_user               = var.db_username
   db_password           = var.db_password
+  moodle_admin_pass     = var.moodle_admin_pass
 }

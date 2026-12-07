@@ -7,6 +7,7 @@
 #   AWS_SESSION_TOKEN      — Session Token (obrigatório no Learn Lab — credenciais STS)
 #   TF_DB_PASSWORD         — Senha do banco de dados RDS (var.db_password)
 #   TF_EC2_PUBLIC_KEY      — Chave pública SSH para o key pair da EC2 (var.ec2_public_key)
+#   TF_MOODLE_ADMIN_PASS   — Senha do administrador do Moodle (var.moodle_admin_pass)
 #
 # TODO: Atualize os secrets AWS_* a cada nova sessão do Learner Lab (~4 h de validade).
 
@@ -53,13 +54,14 @@ jobs:
         run: terraform plan
         working-directory: ${{ github.event.inputs.terraform_dir }}
         env:
-          AWS_ACCESS_KEY_ID:        ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY:    ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          AWS_SESSION_TOKEN:        ${{ secrets.AWS_SESSION_TOKEN }}
-          TF_VAR_db_password:       ${{ secrets.TF_DB_PASSWORD }}
-          TF_VAR_db_username:       "moodle_admin"
-          TF_VAR_ec2_public_key:    ${{ secrets.TF_EC2_PUBLIC_KEY }}
-          TF_VAR_ssh_allowed_cidr:  "0.0.0.0/0"
+          AWS_ACCESS_KEY_ID:          ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY:      ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_SESSION_TOKEN:          ${{ secrets.AWS_SESSION_TOKEN }}
+          TF_VAR_db_password:         ${{ secrets.TF_DB_PASSWORD }}
+          TF_VAR_db_username:         "moodle_admin"
+          TF_VAR_ec2_public_key:      ${{ secrets.TF_EC2_PUBLIC_KEY }}
+          TF_VAR_ssh_allowed_cidr:    "0.0.0.0/0"
+          TF_VAR_moodle_admin_pass:   ${{ secrets.TF_MOODLE_ADMIN_PASS }}
 
       # Exibe o resumo do plano no painel do workflow para facilitar a revisão
       - name: Exibir resumo do plano no GitHub
