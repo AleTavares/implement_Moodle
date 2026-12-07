@@ -170,7 +170,7 @@ sed -i "s|http://.*|http://$PUBLIC_DNS'|" /var/www/html/config.php
 
 ### ⚠️ Entregável 5: Workflows de CI/CD Funcionando (15 pts)
 
-**Status (07/12/2026):** ✅ **EXECUTADO**. `terraform-validate` (#3 e #4) e `terraform-plan` (#2) passaram no fork; `docker-lint` e `health-check` não foram executados. Evidência: `docs/evidencias/ci-github-actions-2026-12-07.txt`. O texto abaixo é o plano original, mantido como histórico.
+**Status (07/12/2026):** ✅ **EXECUTADO**. `terraform-validate` (#3 e #4) e `terraform-plan` (#2) e `docker-lint` (#2) passaram no fork; o `health-check` falhou por falta de uma URL pública do Moodle. Evidência: `docs/evidencias/ci-github-actions-2026-12-07.txt`. O texto abaixo é o plano original, mantido como histórico.
 
 **O que foi feito:**
 - ✅ `terraform-validate.yml` implementado
@@ -402,7 +402,7 @@ docker run --rm -i hadolint/hadolint < docker/Dockerfile
 - Documentação honesta sobre lacunas
 
 **O que fica pendente:**
-- `docker-lint` e `health-check` não executados no GitHub
+- `health-check` sem execução bem-sucedida (precisa de URL pública do Moodle)
 - Incidente SSH aberto (rotação e revogação não comprovadas)
 - Nenhum `terraform destroy` registrado; situação dos recursos não verificável
 
