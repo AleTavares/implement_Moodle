@@ -5,6 +5,32 @@ Este repositório é um **template educacional** para um desafio que combina con
 → **[Leia o desafio completo](CHALLENGE.md)**
 
 
+## Status desta entrega
+
+| Item | Situação |
+|---|---|
+| Design de arquitetura | [`docs/architecture-design.md`](docs/architecture-design.md), com diagrama em [`docs/img/arquitetura-moodle-aws.png`](docs/img/arquitetura-moodle-aws.png) |
+| Docker local (Moodle 4.1 + PostgreSQL 15) | Executado e validado localmente. Ver [`docs/docker-moodle.md`](docs/docker-moodle.md) |
+| Terraform (`terraform/`: networking, database, compute) | **Implementado, validado estaticamente** (`fmt`, `init -backend=false`, `validate`) **e provisionado na AWS**. Ver [`docs/terraform-implementacao.md`](docs/terraform-implementacao.md) |
+| `terraform apply` | **Executado em dezembro de 2026.** Recursos provisionados em `us-east-1` (EC2 `t3.micro` running, RDS PostgreSQL, VPC, subnets, security groups). Não reverificado em 06/12/2026 |
+| `terraform plan` | **Não executado** antes do `apply` |
+| `terraform destroy` | **Nenhuma execução registrada.** Em 06/12/2026, os recursos do estado Terraform não foram localizados na conta AWS atualmente autenticada, que difere da conta registrada no estado. A situação na conta original não pôde ser confirmada |
+| Moodle na AWS | **Validado funcionando em dezembro de 2026** (não reverificado em 06/12/2026). Container rodando na EC2, acessível via DNS público, login administrativo bem-sucedido. Ver evidência [`docs/evidencias/15-moodle-admin-dashboard.png`](docs/evidencias/15-moodle-admin-dashboard.png) |
+| Workflow `terraform-plan.yml` | Implementado, mas não executado no GitHub Actions (secrets não configurados) |
+| Custo estimado | [AWS Pricing Calculator](https://calculator.aws/#/estimate?id=c46affcccbe4239d2ca172a8d3e1d98ed7676990): US$ 28,78/mês (US$ 345,36 em 12 meses; EC2 `t3.micro` e RDS `db.t3.micro`, ambos com `gp3` de 20 GB; valores da calculadora, us-east-1, On-Demand) |
+| Evidências | Índice em [`docs/evidencias/README.md`](docs/evidencias/README.md), incluindo validação do Moodle na AWS |
+| Questão de segurança | **Chave SSH exposta (registro do incidente).** Rotação e revogação **não comprovadas**, risco residual indeterminado. Ver [`docs/SECURITY-INCIDENT.md`](docs/SECURITY-INCIDENT.md) e a seção de segurança em [`docs/architecture-design.md`](docs/architecture-design.md) |
+
+Comandos verificados nesta entrega (a partir da raiz do repositório):
+
+```bash
+docker compose -f docker/docker-compose.yml up -d     # requer docker/.env (cp docker/.env.example docker/.env)
+bash scripts/health-check.sh http://localhost:8080
+cd terraform && terraform fmt -check -recursive && terraform init -backend=false && terraform validate
+pytest tests/ -v
+```
+
+
 ## Pré-requisitos
 
 Antes de começar, verifique se você tem as seguintes ferramentas instaladas e configuradas:
@@ -65,7 +91,7 @@ Antes de começar, verifique se você tem as seguintes ferramentas instaladas e 
 └── README.md                            # Este arquivo (ponto de entrada)
 ```
 
-> **Nota:** o diretório `terraform/` **não** faz parte do template — você o cria como parte do desafio, instanciando os módulos `networking`, `compute` e `database`. Veja a seção [Infraestrutura AWS com Terraform](#infraestrutura-aws-com-terraform) e o [`CHALLENGE.md`](CHALLENGE.md).
+> **Nota:** o diretório `terraform/` **não** fazia parte do template; nesta entrega ele contém os módulos `networking`, `compute` e `database` (ver [`docs/terraform-implementacao.md`](docs/terraform-implementacao.md)). Também foram adicionados `docs/architecture-design.md`, `docs/docker-moodle.md`, `docs/terraform-implementacao.md`, `docs/evidencias/` e `docs/img/arquitetura-moodle-aws.png`. Veja a seção [Infraestrutura AWS com Terraform](#infraestrutura-aws-com-terraform) e o [`CHALLENGE.md`](CHALLENGE.md).
 
 
 
@@ -130,9 +156,9 @@ O template **não** entrega os módulos Terraform funcionais — eles são sua t
 
 | Módulo | Recursos a provisionar |
 |---|---|
-| **`networking`** | VPC, 1 subnet pública + 2 subnets privadas (AZs distintas), Internet Gateway, route tables, Security Group do EC2 (portas 80 e 22) e Security Group do RDS (porta 5432 a partir do SG do EC2) |
-| **`compute`** | Instância EC2 `t3.medium` (Amazon Linux 2023), IAM instance profile `LabRole` via **data source** (não criar `aws_iam_role`), `aws_key_pair`, e `user_data.sh` injetado via `templatefile()` |
-| **`database`** | `aws_db_subnet_group` (2 AZs privadas), `aws_db_instance` PostgreSQL 15 classe `db.t3.micro`, 20 GB, `publicly_accessible = false` |
+| **`networking`** | VPC, 2 subnets públicas + 2 subnets privadas (us-east-1a e us-east-1b), Internet Gateway, route tables, Security Group do EC2 (portas 80 e 22) e Security Group do RDS (porta 5432 a partir do SG do EC2) |
+| **`compute`** | Instância EC2 `t3.micro` (Amazon Linux 2023, volume gp3 de 20 GB), IAM instance profile `LabInstanceProfile` (associado ao `LabRole`) via **data source** (não criar `aws_iam_role`), `aws_key_pair`, e `user_data.sh` injetado via `templatefile()` |
+| **`database`** | `aws_db_subnet_group` (2 AZs privadas), `aws_db_instance` PostgreSQL `15.19` classe `db.t3.micro`, `gp3` de 20 GB, Single-AZ, `publicly_accessible = false` |
 
 Restrições importantes do AWS Learn Lab: não use `aws_route53_*`, `aws_acm_*`, `aws_cloudfront_*` nem `aws_iam_user`. O DNS público do EC2 substitui o Route 53. Veja os detalhes em [`docs/aws-learn-lab-setup.md`](docs/aws-learn-lab-setup.md).
 
@@ -161,6 +187,10 @@ Toda a documentação de apoio está em `docs/`:
 
 | Documento | Descrição |
 |---|---|
+| [`docs/architecture-design.md`](docs/architecture-design.md) | **Entrega obrigatória:** design da arquitetura desta solução |
+| [`docs/docker-moodle.md`](docs/docker-moodle.md) | Ambiente Docker local: arquivos, comandos e evidências |
+| [`docs/terraform-implementacao.md`](docs/terraform-implementacao.md) | Implementação Terraform e status (implementado, validado, não provisionado) |
+| [`docs/evidencias/README.md`](docs/evidencias/README.md) | Índice de evidências e lacunas |
 | [`docs/architecture-design-template.md`](docs/architecture-design-template.md) | Template para você preencher e entregar como `docs/architecture-design.md` (entrega obrigatória) |
 | [`docs/architecture.md`](docs/architecture.md) | Arquitetura de referência da solução AWS (gabarito para professores/monitores) |
 | [`docs/aws-learn-lab-setup.md`](docs/aws-learn-lab-setup.md) | Como obter credenciais temporárias do AWS Academy e as limitações do Learn Lab |

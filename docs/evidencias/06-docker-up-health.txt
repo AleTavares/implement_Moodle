@@ -1,0 +1,33 @@
+Data/hora: 03/12/2026 14:58:36
+Comando: docker compose -f docker/docker-compose.yml up -d
+docker :  Container docker-db-1 Running 
+No linha:1 caractere:1
++ docker compose -f docker/docker-compose.yml up -d 2>&1
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container docker-db-1 Running :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Container docker-moodle-1 Running 
+ Container docker-db-1 Waiting 
+ Container docker-db-1 Healthy
+Exit code: 0
+
+Data/hora: 03/12/2026 14:58:37
+Comando: docker compose -f docker/docker-compose.yml ps
+NAME              IMAGE           COMMAND                  SERVICE   CREATED      STATUS                PORTS
+docker-db-1       postgres:15     "docker-entrypoint.s…"   db        8 days ago   Up 8 days (healthy)   5432/tcp
+docker-moodle-1   docker-moodle   "docker-php-entrypoi…"   moodle    8 days ago   Up 8 days             0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+Exit code: 0
+
+Data/hora: 03/12/2026 14:58:37
+Comando: docker image inspect docker-moodle --format "{{.Id}} created={{.Created}}"
+sha256:91d8669563ade7dcecaa520e340e293446b57e595eb06329dbde2d1549101727 created=2026-11-24T20:57:13.838337765Z
+Exit code: 0
+
+Data/hora: 03/12/2026 14:58:38
+Comando: docker run --rm docker-moodle php -m | Select-String -Pattern pgsql
+
+pdo_pgsql
+pgsql
+Exit code: 0
+

@@ -1,0 +1,8 @@
+=== DOCKER COMPOSE CONFIG ===
+Exit code: 0
+=== DOCKER COMPOSE PS ===
+NAME              IMAGE           COMMAND                  SERVICE   CREATED       STATUS                 PORTS
+docker-db-1       postgres:15     "docker-entrypoint.s…"   db        3 hours ago   Up 3 hours (healthy)   5432/tcp
+docker-moodle-1   docker-moodle   "docker-php-entrypoi…"   moodle    3 hours ago   Up 3 hours             0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+Exit code: 0
+Health check exit code: 0

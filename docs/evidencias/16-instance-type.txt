@@ -1,0 +1,60 @@
+Evidencia - Tarefa 16, etapa 1: tipo de instancia e volume raiz (inspecao estatica)
+Data/hora (sistema): 2026-12-03 17:47:01 -03:00
+Metodo: leitura somente de texto do codigo atual (Get-Content e Select-String),
+sem executar Terraform. Numeros de linha referem-se aos arquivos como estao agora.
+
+(a) Padrao de instance_type no modulo compute
+terraform/modules/compute/variables.tf:26-30
+  variable "instance_type" {
+    description = "Tipo da instancia EC2."
+    type        = string
+    default     = "t3.micro"
+  }
+Confirmado: padrao t3.micro.
+
+(b) Ausencia de sobrescrita no modulo raiz
+Busca: Select-String -Path terraform/*.tf -Pattern 'instance_type'
+(somente arquivos .tf da raiz de terraform/, sem modules/)
+Resultado exato: 0 ocorrencias.
+- terraform/main.tf, bloco module "compute" (linhas 22-40): argumentos passados =
+  name_prefix, subnet_id, security_group_id, key_name, root_volume_size, db_host,
+  db_port, db_name, db_username, db_password, moodle_admin_user, moodle_admin_email,
+  moodle_admin_password, repo_url, repo_ref. Nao inclui instance_type.
+- terraform/variables.tf nao define variable "instance_type".
+Confirmado: nada sobrescreve o padrao t3.micro pelo modulo raiz.
+
+(c) aws_instance usa var.instance_type
+terraform/modules/compute/main.tf:30  resource "aws_instance" "moodle" {
+terraform/modules/compute/main.tf:32    instance_type               = var.instance_type
+Confirmado.
+
+(d) Volume raiz
+terraform/modules/compute/main.tf:44-48
+  root_block_device {
+    volume_type = "gp3"
+    volume_size = var.root_volume_size
+    encrypted   = true
+  }
+Confirmado: gp3, criptografado (encrypted = true), tamanho vindo de var.root_volume_size.
+
+Padrao de root_volume_size:
+- Modulo raiz, terraform/variables.tf:21-25: type = number, default = 20 (linha 24).
+  Sem bloco validation neste arquivo.
+- Modulo compute, terraform/modules/compute/variables.tf:38-47: type = number,
+  default = 20 (linha 41), com
+    validation {
+      condition     = var.root_volume_size >= 16
+      ...
+  (condicao na linha 44: var.root_volume_size >= 16)
+- terraform/main.tf:29 repassa root_volume_size = var.root_volume_size ao modulo compute.
+Confirmado: padrao 20 GB nos dois niveis e validation >= 16 no modulo compute.
+
+Divergencias com o esperado (t3.micro, gp3, 20 GB, criptografado): nenhuma.
+
+Observacao: terraform/modules/compute/variables.tf:2 contem um TODO pedindo confirmar
+no plan/apply a aceitacao do volume gp3 de 20 GB criptografado (L2). Segue pendente.
+
+Ressalvas: e inspecao estatica de texto. Nao prova aceitacao do tipo t3.micro nem do
+volume gp3 de 20 GB criptografado pelo Lab, nem o valor final calculado no plan
+(variaveis podem ser alteradas por TF_VAR_* ou -var). terraform validate nao confere
+valores.

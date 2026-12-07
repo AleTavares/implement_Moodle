@@ -1,0 +1,25 @@
+EVIDENCIA 09 - AMI (somente leitura)
+Tarefa: 9 (confirmar AMI, AZs, classes e versao do RDS)
+Data: 03/12/2026 (horario exato nao registrado)
+Regiao: us-east-1
+Comando: aws ec2 describe-images --image-ids ami-062caee4b7b602eb0 --region us-east-1 --query <campos abaixo>
+Codigo de saida: 0
+
+ATENCAO: esta e a transcricao estruturada do RESULTADO RELATADO da consulta
+(campos retornados pelo --query), executada pela aluna na sessao PowerShell.
+NAO e a saida bruta literal; a saida bruta nao foi salva.
+Account ID, credenciais, tokens e identificadores sensiveis nao foram incluidos.
+
+Campo                          | Valor
+-------------------------------|-----------------------------------------------
+ImageId                        | ami-062caee4b7b602eb0
+Name                           | al2023-ami-2023.12.20261120.0-kernel-6.1-x86_64
+CreationDate                   | 2026-11-20T00:35:06.000Z
+State                          | available
+Architecture                   | x86_64
+RootDeviceType                 | ebs
+RootDeviceName                 | /dev/xvda
+Volume raiz - DeviceName       | /dev/xvda
+Volume raiz - VolumeSize       | 8 GiB
+Volume raiz - VolumeType       | gp3
+Volume raiz - DeleteOnTermination | true

@@ -1,0 +1,72 @@
+AVISO: validação ESTÁTICA com valores FICTÍCIOS. NÃO representa execução na EC2.
+Este arquivo é um registro redigido a partir dos resultados obtidos, não é a saída bruta literal dos comandos.
+Evidência relacionada à tarefa 14 (que permanece PARCIAL).
+
+Data/hora da validação (sistema): 2026-12-03 17:33 -03:00
+Arquivo analisado: c:\implement_Moodle\terraform\modules\compute\user_data.sh
+Ambiente: Windows, PowerShell; bash do WSL (GNU bash 5.3.9(1)-release, x86_64-pc-linux-gnu)
+
+1. Placeholders do template
+- Padrão procurado: ${nome}
+- Placeholders distintos: 11
+- Ocorrências totais: 11 (uma de cada)
+- Lista: repo_url, repo_ref, db_host, db_port, db_name, db_username,
+  moodle_admin_user, moodle_admin_email, compose_version,
+  db_password_b64, moodle_admin_password_b64
+- Ocorrências de "$${": 0
+- Ocorrências de diretivas "%{": 0
+- Ocorrências de "${" que não sejam variável do template: 0 (todas as 11 correspondem à lista acima)
+
+2. Valores fictícios usados (sem credenciais reais)
+repo_url                  = https://example.invalid/repo.git
+repo_ref                  = main
+db_host                   = db.example.invalid
+db_port                   = 5432
+db_name                   = moodle
+db_username               = moodleuser
+moodle_admin_user         = admin
+moodle_admin_email        = admin@example.invalid
+compose_version           = v5.7.2
+db_password_b64           = ZHVtbXk=   (base64 de "dummy")
+moodle_admin_password_b64 = ZHVtbXk=   (base64 de "dummy")
+
+3. Geração do script renderizado
+- Substituição por expressão regular \$\{([^}]*)\} sobre o texto decodificado do arquivo original.
+- Gravado em arquivo temporário fora do workspace (diretório TEMP do usuário,
+  nome user_data_render_<guid>.sh), via bytes UTF-8 sem BOM, em LF.
+- O script renderizado NÃO foi executado.
+
+4. Medições do ARQUIVO ORIGINAL (leitura de bytes)
+- Tamanho: 7901 bytes
+- Caracteres (decodificação UTF-8): 7852
+- CR: 0
+- LF: 216
+- CRLF: 0
+- LF isolado: 216
+- BOM UTF-8: ausente
+- Fim de linha: somente LF
+- Conferência com a medição anterior (7901 bytes, 7852 caracteres, CR=0, LF=216, sem BOM, só LF): BATEU, sem divergência.
+
+5. Medições do script RENDERIZADO
+- Tamanho: 7852 bytes
+- Caracteres: 7803
+- CR: 0
+- Ocorrências restantes de "${": 0 (nenhum placeholder sem substituição)
+
+6. Comandos e códigos de saída (somente verificação de sintaxe)
+- bash -n <renderizado, caminho /mnt/c/.../Temp/user_data_render_<guid>.sh> -> código de saída 0, sem mensagens
+- bash -n /mnt/c/implement_Moodle/terraform/modules/compute/user_data.sh (template) -> código de saída 0, sem mensagens
+
+Resultado: a sintaxe bash do template e do renderizado é válida (bash -n).
+
+7. Temporários
+- O arquivo temporário do renderizado foi removido; Test-Path após a remoção retornou False.
+- Nenhum arquivo user_data_render_* restou no diretório TEMP.
+
+8. Limitações
+- O script não foi executado; bash -n valida apenas a sintaxe.
+- Não valida Docker, dnf, rede, RDS, IMDSv2 nem Compose em EC2.
+- O arquivo não está no HEAD, portanto não há histórico de diff.
+- A diferença de 61 bytes em relação aos 7840 bytes de terraform-user-data.txt (26/11)
+  (7901 - 7840 = 61) não tem causa comprovada por esta validação.
+- Os 7767 caracteres de 26/11 eram do script renderizado, e não do arquivo original.

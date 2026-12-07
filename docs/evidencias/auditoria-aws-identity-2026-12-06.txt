@@ -1,0 +1,17 @@
+AUDITORIA AWS - IDENTIDADE
+Data: 06/12/2026
+Região: us-east-1
+Comando (somente leitura): aws sts get-caller-identity --region us-east-1
+Valores sensíveis mascarados manualmente neste arquivo.
+
+Saída (mascarada):
+{
+    "UserId": "AROA****:user****",
+    "Account": "********8531",
+    "Arn": "arn:aws:sts::********8531:assumed-role/voclabs/user****"
+}
+
+Observações:
+- Role: voclabs (sessão temporária do AWS Academy Learner Lab).
+- Os ARNs dos recursos no estado Terraform local indicam a conta ********7041, diferente desta.
+  Fonte: terraform state show (ARN da VPC e das chaves KMS).

@@ -1,0 +1,29 @@
+=== 06-rebuild-verificacoes ===
+Data: 2026-12-03 15:02:32 -03:00 (UTC 2026-12-03 18:02:32Z)
+
+--- 1. docker compose -f docker/docker-compose.yml ps ---
+NAME              IMAGE           COMMAND                  SERVICE   CREATED          STATUS                PORTS
+docker-db-1       postgres:15     "docker-entrypoint.s…"   db        8 days ago       Up 8 days (healthy)   5432/tcp
+docker-moodle-1   docker-moodle   "docker-php-entrypoi…"   moodle    15 seconds ago   Up 12 seconds         0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+
+Exit code: 0
+
+--- 2. Inspecao da imagem ---
+Comando: docker image inspect docker-moodle:latest --format '{{.Id}} Created={{.Created}}'
+sha256:3e038eaf1c40575800b12e662e9854b5a82b8910a546a6d476703c3d967f91d4 Created=2026-11-24T20:57:13.838337765Z
+
+Exit code: 0
+Comando: docker inspect docker-moodle-1 --format '{{.Image}} Created={{.Created}} Started={{.State.StartedAt}}'
+sha256:3e038eaf1c40575800b12e662e9854b5a82b8910a546a6d476703c3d967f91d4 Created=2026-12-03T18:02:17.227473785Z Started=2026-12-03T18:02:20.044252696Z
+
+Exit code: 0
+Referencia anterior (observada antes do rebuild): sha256:91d8669563ad..., criada 2026-11-24 17:57:13 -0300 (20:57 UTC)
+
+--- 3. php -m no conteiner (docker compose exec -T moodle php -m, filtrado por pgsql) ---
+
+pdo_pgsql
+pgsql
+
+
+
+Exit code do php -m: 0

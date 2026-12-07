@@ -1,0 +1,20 @@
+EVIDENCIA 09 - OFERTA DE t3.micro POR AZ (somente leitura)
+Tarefa: 9 (confirmar AMI, AZs, classes e versao do RDS)
+Data: 03/12/2026 (horario exato nao registrado)
+Regiao: us-east-1
+Comando: aws ec2 describe-instance-type-offerings --location-type availability-zone --filters Name=instance-type,Values=t3.micro --region us-east-1 --query <campos abaixo>
+Codigo de saida: 0
+
+ATENCAO: esta e a transcricao estruturada do RESULTADO RELATADO da consulta
+(campos retornados pelo --query), executada pela aluna na sessao PowerShell.
+NAO e a saida bruta literal; a saida bruta nao foi salva.
+Account ID, credenciais, tokens e identificadores sensiveis nao foram incluidos.
+
+Nota: na primeira execucao combinada o comando nao imprimiu saida; foi repetido
+isoladamente e retornou o resultado abaixo.
+
+Tipo de instancia: t3.micro
+AZs em que foi ofertado: us-east-1a, us-east-1b, us-east-1c, us-east-1d, us-east-1f
+us-east-1e: NAO apareceu na resposta.
+
+Observacao: a consulta mostra apenas o que e ofertado, nao a capacidade real no momento da criacao.

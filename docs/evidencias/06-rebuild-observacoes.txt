@@ -1,0 +1,7 @@
+
+=== 06-rebuild-observacoes ===
+Data: 2026-12-03 15:02:59 -03:00
+- 'up -d --build' (exit 0) reconstruiu com o Dockerfile atual (revertido, so com pgsql). Todas as camadas vieram de CACHE (#6..#14 CACHED); o cache do BuildKit e chaveado pela instrucao, nao por comentarios/espacos, portanto o resultado e equivalente.
+- Data de criacao da imagem docker-moodle:latest: 2026-11-24T20:57:13Z (igual a anterior). Nao ha data posterior a reversao; a data NAO prova reconstrucao com camadas novas.
+- ID mudou: antes sha256:91d8669563ad... ; depois sha256:3e038eaf1c40... (manifest list gerado pelo novo build). O conteiner docker-moodle-1 foi RECRIADO (Created 2026-12-03T18:02:17Z) usando a imagem nova.
+- Banco (docker-db-1) nao foi tocado: continuou Up/healthy, sem 'down -v', sem remocao de volumes.

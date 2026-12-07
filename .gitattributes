@@ -1,0 +1,4 @@
+# Fim de linha LF para scripts e templates executados em Linux (EC2, GitHub Actions).
+# Evita \r (CRLF) quebrando "set -euo pipefail" e o user_data.sh renderizado por templatefile().
+*.sh text eol=lf
+*.tftpl text eol=lf

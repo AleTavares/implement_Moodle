@@ -125,7 +125,7 @@ Ao revisar o repositório do aluno, verifique os seguintes pontos:
 ## Referências
 
 - [Moodle 4.x System Requirements](https://moodledev.io/docs/gettingstarted/requirements)
-- [AWS Learn Lab — Restrições de permissão](docs/aws-learn-lab-setup.md)
+- [AWS Learn Lab — Restrições de permissão](aws-learn-lab-setup.md)
 - [Terraform AWS Provider ~> 5.0](https://registry.terraform.io/providers/hashicorp/aws/latest)
 - [Template de Arquitetura do Aluno](architecture-design-template.md)
 - [Rubrica de Avaliação](evaluation-rubric.md)

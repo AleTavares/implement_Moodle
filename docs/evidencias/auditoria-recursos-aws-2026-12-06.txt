@@ -1,0 +1,34 @@
+AUDITORIA AWS - RECURSOS
+Data: 06/12/2026
+Região: us-east-1 (única região consultada)
+Conta: ********8531
+Todos os comandos foram somente leitura. A saída foi reduzida a contagens e dados não sensíveis.
+
+Consultas e resultados:
+1. aws ec2 describe-instances --region us-east-1 (contagem de Reservations via ConvertFrom-Json)
+   Resultado: 0
+   Nota: duas tentativas anteriores com filtro --query não geraram saída útil por erro de aspas
+   no PowerShell. Somente a contagem acima produziu resultado. Não houve consulta direta por
+   ID de instância.
+2. aws rds describe-db-instances --region us-east-1 (contagem de DBInstances)
+   Resultado: 0
+3. aws ec2 describe-vpcs --region us-east-1
+   Resultado: 1 VPC, CIDR 172.31.0.0/16, IsDefault = True
+4. aws ec2 describe-security-groups --region us-east-1 --filters Name=group-name,Values=moodle-*
+   Resultado: 0 (contagem)
+
+Comparação com o estado Terraform local (conta ********7041):
+- EC2 i-0c15a02ded4d32455: não localizada nesta conta.
+- RDS moodle-aws-db: não localizado nesta conta.
+- VPC vpc-0105602a01e42163d (10.0.0.0/16): não localizada nesta conta.
+- Security Groups moodle-*: não localizados nesta conta.
+
+Conclusão:
+A infraestrutura registrada no estado Terraform não foi localizada na conta AWS atualmente
+autenticada. Como a conta original registrada no estado é diferente, não foi possível confirmar
+se os recursos foram destruídos, encerrados ou permanecem em outra conta.
+
+Não verificado:
+- Outras regiões.
+- Conta ********7041.
+- Situação da instância original, logs SSH, rotação ou revogação da chave vockey.

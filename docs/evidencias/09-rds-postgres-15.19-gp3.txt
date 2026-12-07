@@ -1,0 +1,25 @@
+EVIDENCIA 09 - OPCOES ORDENAVEIS DO RDS: PostgreSQL 15.19, db.t3.micro (somente leitura)
+Tarefa: 9 (confirmar AMI, AZs, classes e versao do RDS)
+Data: 03/12/2026 (horario exato nao registrado)
+Regiao: us-east-1
+Comando: aws rds describe-orderable-db-instance-options --engine postgres --engine-version 15.19 --db-instance-class db.t3.micro --region us-east-1 --query <campos abaixo>
+Codigo de saida: 0
+
+ATENCAO: esta e a transcricao estruturada do RESULTADO RELATADO da consulta
+(campos retornados pelo --query), executada pela aluna na sessao PowerShell.
+NAO e a saida bruta literal; a saida bruta nao foi salva.
+Account ID, credenciais, tokens e identificadores sensiveis nao foram incluidos.
+
+Nota: na primeira execucao combinada o comando nao imprimiu saida; foi repetido
+isoladamente e retornou o resultado abaixo.
+
+StorageType | Autoscaling | MinGiB | MaxGiB | Multi-AZ | AZs
+------------|-------------|--------|--------|----------|-----------------------------------------------
+gp2         | sim         | 5      | 6144   | sim      | us-east-1a, 1b, 1c, 1d, 1f
+gp3  <==    | sim         | 20     | 6144   | sim      | us-east-1a, 1b, 1c, 1d, 1f   (DESTAQUE: minimo 20 GiB)
+io1         | sim         | 100    | 6144   | sim      | us-east-1a, 1b, 1c, 1d, 1f
+io2         | sim         | 100    | 6144   | sim      | us-east-1a, 1b, 1c, 1d, 1f
+
+us-east-1e: NAO apareceu nas AZs ofertadas.
+
+Observacao: a consulta mostra apenas o que e ofertado, nao a capacidade real no momento da criacao.

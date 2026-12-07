@@ -1,0 +1,130 @@
+AVISO: esta é uma busca ESTÁTICA de texto. Ela não prova segurança absoluta. Não cobre o histórico Git, o state do Terraform, variáveis de ambiente nem nada fora de terraform/.
+Evidência relacionada à tarefa 14 (que permanece PARCIAL). Atualiza docs/evidencias/terraform-buscas.txt (26/11/2026).
+
+Data/hora: 03/12/2026 17:35:13 (UTC-03:00, relógio do sistema)
+
+## Escopo
+Arquivos .tf, .tfvars, .tftpl e .sh sob terraform/ (incluindo modules/), exceto terraform/.terraform/ e .terraform.lock.hcl.
+Arquivos pesquisados (14, caminho relativo a terraform/):
+  main.tf
+  outputs.tf
+  variables.tf
+  versions.tf
+  modules\compute\main.tf
+  modules\compute\outputs.tf
+  modules\compute\user_data.sh
+  modules\compute\variables.tf
+  modules\database\main.tf
+  modules\database\outputs.tf
+  modules\database\variables.tf
+  modules\networking\main.tf
+  modules\networking\outputs.tf
+  modules\networking\variables.tf
+Arquivos *.tfvars, *.tfstate, *.tfstate.backup e *.pem sob terraform/ (fora de .terraform/): nenhum encontrado.
+Nenhum arquivo .tfvars e nenhum .tftpl existe no escopo.
+
+## Método
+PowerShell somente leitura (Get-ChildItem, Get-Content, Select-String, leitura de bytes para contar CR). Casamento por regex linha a linha. Registra só caminho:linha.
+Trechos das linhas foram lidos apenas para classificar; nenhum valor sensível é copiado aqui.
+Padrões descritos em forma que não casa consigo mesma (ex.: "AKIA + 16").
+
+## 1. IAM
+resource "aws_iam_*" (proibido):
+  nenhuma ocorrência -> LEGÍTIMO (conforme esperado)
+data "aws_iam_*" (permitido só para ler o instance profile):
+  modules\compute\main.tf:26 -> LEGÍTIMO (data source de leitura do instance profile existente)
+
+## 2. Recursos proibidos
+aws_route53_ (prefixo): nenhuma ocorrência -> LEGÍTIMO
+aws_acm_ (prefixo): nenhuma ocorrência -> LEGÍTIMO
+aws_cloudfront_ (prefixo): nenhuma ocorrência -> LEGÍTIMO
+
+## 3. Chaves e credenciais AWS
+Padrão "AKIA ou ASIA + 16 caracteres alfanuméricos maiúsculos" (case-sensitive): nenhuma ocorrência -> LEGÍTIMO
+Nomes de secret access key, session token, prefixos AWS_SECRET e AWS_SESSION: nenhuma ocorrência -> LEGÍTIMO
+
+## 4. Chave privada
+Cabeçalho "BEGIN + qualquer texto + PRIVATE KEY": nenhuma ocorrência -> LEGÍTIMO
+
+## 5. Senhas literais / credenciais embutidas
+Busca ampla (password com "=", db_password/admin_password, DBPASS, ADMINPASS, DB_PASSWORD, ADMIN_PASSWORD, --dbpass=, --adminpass=). Todas as linhas abaixo foram lidas e classificadas.
+Nenhuma atribuição com valor literal entre aspas foi encontrada. Nenhum "default" em variável de senha.
+  main.tf:19, 34, 37 -> LEGÍTIMO (repasse de var.db_password / var.moodle_admin_password aos módulos)
+  variables.tf:39, 40, 57, 58 -> LEGÍTIMO (declaração e descrição das variáveis de senha, sem valor)
+  variables.tf:2 -> FALSO POSITIVO (comentário que cita a palavra)
+  modules\compute\main.tf:59, 62 -> LEGÍTIMO (base64encode(var.*) enviado ao templatefile; sem literal)
+  modules\compute\variables.tf:69, 108, 109, 114, 120-123 -> LEGÍTIMO (declaração, descrição e validation da senha do admin; sem literal)
+  modules\database\main.tf:26 -> LEGÍTIMO (password = var.db_password; referência, não literal)
+  modules\database\outputs.tf:2 -> FALSO POSITIVO (comentário)
+  modules\database\outputs.tf:29, 31 -> LEGÍTIMO (output db_password referencia var.db_password e é sensitive = true, linha 32)
+  modules\database\variables.tf:37, 38 -> LEGÍTIMO (declaração/descrição, sem valor)
+  modules\compute\user_data.sh:39, 40 -> LEGÍTIMO (DB_PASSWORD e ADMIN_PASSWORD vêm de "base64 -d" dos placeholders do templatefile)
+  modules\compute\user_data.sh:189, 193 -> LEGÍTIMO (MOODLE_DBPASS e MOODLE_ADMINPASS recebem "$DB_PASSWORD"/"$ADMIN_PASSWORD" para um env-file 0600 temporário, removido por trap)
+  modules\compute\user_data.sh:197 -> LEGÍTIMO (comentário TODO registrando o risco aceito R15)
+  modules\compute\user_data.sh:198 -> LEGÍTIMO (--dbpass/--adminpass recebem "$MOODLE_DBPASS"/"$MOODLE_ADMINPASS", variáveis de ambiente; sem literal)
+  modules\compute\user_data.sh:214 -> LEGÍTIMO (unset das variáveis de senha)
+Observação (não é achado de busca): a linha 198 passa a senha como argumento de processo dentro do contêiner durante o install.php. É o risco aceito R15, já documentado no TODO da linha 197.
+
+## 6. 0.0.0.0/0
+  modules\networking\main.tf:47 -> FALSO POSITIVO (comentário da route table pública)
+  modules\networking\main.tf:52 -> LEGÍTIMO (rota pública para o Internet Gateway)
+  modules\networking\main.tf:99 -> LEGÍTIMO (ingress HTTP 80 do SG da EC2, conforme design: "TCP 80 de 0.0.0.0/0")
+  modules\networking\main.tf:117 -> LEGÍTIMO (egress, todo o tráfego de saída)
+  modules\networking\variables.tf:44 -> LEGÍTIMO (validation que REJEITA 0.0.0.0/0 em ssh_allowed_cidr)
+  modules\networking\variables.tf:45 -> FALSO POSITIVO (texto da mensagem de erro da validation)
+Verificações associadas:
+  SSH (modules\networking\main.tf:105-112): cidr_ipv4 = var.ssh_allowed_cidr, porta 22. Não está aberto para o mundo -> LEGÍTIMO
+  RDS (modules\networking\main.tf:133-): ingress db_postgres usa referenced_security_group_id = SG da EC2, sem CIDR -> LEGÍTIMO
+  Nenhum 0.0.0.0/0 em ingress do RDS.
+
+## 7. Variáveis sensíveis
+  variables.tf (raiz): db_password -> sensitive = true, sem default -> LEGÍTIMO
+  variables.tf (raiz): moodle_admin_password -> sensitive = true, sem default -> LEGÍTIMO
+  modules\compute\variables.tf: db_password -> sensitive = true, sem default -> LEGÍTIMO
+  modules\compute\variables.tf: moodle_admin_password -> sensitive = true, sem default (tem validation de complexidade) -> LEGÍTIMO
+  modules\database\variables.tf: db_password -> sensitive = true, sem default -> LEGÍTIMO
+  Não há variável de senha em modules\networking.
+  modules\database\outputs.tf:29: output db_password com sensitive = true -> LEGÍTIMO. outputs.tf da raiz não contém "password" nem "sensitive".
+ssh_allowed_cidr:
+  variables.tf (raiz), linha 10: sem default -> LEGÍTIMO
+  modules\networking\variables.tf, linha 39: sem default, com validation que rejeita 0.0.0.0/0 -> LEGÍTIMO
+Design (.kiro/specs/moodle-aws/design.md, só consulta, linhas 61 e 89): ssh_allowed_cidr sem valor padrão, deve ser /32 e a validation rejeita 0.0.0.0/0.
+  O código atende "sem default" e "rejeita 0.0.0.0/0". A validation lida em networking\variables.tf:43-46 não verifica o sufixo /32 (apenas a comparação com 0.0.0.0/0). Isso é uma observação sobre aderência ao design, não um segredo. Classificação: observação; não é POSSÍVEL PROBLEMA de segurança de credenciais. Se o /32 for exigência verificável, convém confirmar em outra tarefa.
+
+## 8. Extras
+  user_data.sh: "set -x" ativo -> ausência confirmada. Linha 5 é comentário que cita "set -x" (FALSO POSITIVO). "set +x" presente na linha 7 -> LEGÍTIMO
+  Logs/echo/printf que incluam DB_PASSWORD, ADMIN_PASSWORD, MOODLE_DBPASS ou MOODLE_ADMINPASS: 0 comandos de impressão. A busca casou apenas user_data.sh:39 e :40, que são atribuições com printf do placeholder para base64 -d (não imprimem a variável) -> FALSO POSITIVO
+  Caractere CR (\r) e linhas com TODO por arquivo:
+    main.tf: CR=0, TODO=1
+    outputs.tf: CR=0, TODO=1
+    variables.tf: CR=0, TODO=1
+    versions.tf: CR=0, TODO=0 (isento, como no modelo)
+    modules\compute\main.tf: CR=0, TODO=1
+    modules\compute\outputs.tf: CR=0, TODO=1
+    modules\compute\user_data.sh: CR=0, TODO=2
+    modules\compute\variables.tf: CR=0, TODO=1
+    modules\database\main.tf: CR=0, TODO=1
+    modules\database\outputs.tf: CR=0, TODO=1
+    modules\database\variables.tf: CR=0, TODO=1
+    modules\networking\main.tf: CR=0, TODO=2
+    modules\networking\outputs.tf: CR=0, TODO=1
+    modules\networking\variables.tf: CR=0, TODO=1
+  TODO aqui é a contagem de linhas com a palavra TODO (modelo registrava só presença).
+
+## POSSÍVEL PROBLEMA
+  Nenhum.
+
+## Resumo
+  LEGÍTIMO: todos os achados de recurso, variável, rota, SG e user_data acima.
+  FALSO POSITIVO: comentários e mensagens que citam os termos (variables.tf:2; database\outputs.tf:2; networking\main.tf:47; networking\variables.tf:45; user_data.sh:5, 39, 40 na busca de log).
+  POSSÍVEL PROBLEMA: 0.
+  resource aws_iam_*: 0 | data aws_iam_*: 1 (permitido) | route53: 0 | acm: 0 | cloudfront: 0 | chaves AWS: 0 | credenciais por nome: 0 | chave privada: 0 | senha literal: 0 | variáveis sensíveis com erro: 0 | logs com senha: 0 | arquivos com CR: 0
+  Nenhum *.tfvars, *.tfstate ou *.pem sob terraform/.
+
+## Limitações
+  - O terraform-buscas.txt de 26/11/2026 é anterior às edições de 03/12/2026; esta busca o atualiza com os arquivos atuais.
+  - Busca textual por regex: não entende a semântica do Terraform nem do shell.
+  - Não foram feitas buscas em docs/, .github/ nem .kiro/ (o design.md foi lido só para consulta).
+  - Não cobre o histórico Git, state, variáveis de ambiente, nem o que existe fora de terraform/.
+  - Não foi executado Terraform (sem validate nem plan), AWS, Docker nem testes. Git não foi usado como método de busca; um `git status --short` de conferência foi executado.
+  - Não prova segurança absoluta.

@@ -1,0 +1,5 @@
+Data/hora: 03/12/2026 14:58:45
+Comando: bash scripts/health-check.sh http://localhost:8080
+[…] Tentativa 1/3 — verificando http://localhost:8080 …
+[✓] Moodle está respondendo em http://localhost:8080
+Health check exit code: 0

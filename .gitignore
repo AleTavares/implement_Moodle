@@ -46,7 +46,9 @@ web_modules/
 
 # TypeScript cache
 *.tsbuildinfo
-.kiro/
+
+# Kiro: configuração local não é versionada; .kiro/specs/ (e demais pastas) são versionadas
+.kiro/settings/
 
 # Optional npm cache directory
 .npm
@@ -72,11 +74,21 @@ web_modules/
 !.env.example
 
 # Terraform — arquivos sensíveis e de estado
+.terraform/
 *.tfvars
+*.tfvars.json
 terraform.tfstate
 terraform.tfstate.backup
+.terraform.tfstate.lock.info
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+# O lock de providers DEVE ser versionado
+!.terraform.lock.hcl
 
 # Credenciais e chaves privadas
+.aws/credentials
 *.pem
 *.key
 id_rsa
@@ -164,3 +176,14 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Arquivos de trabalho locais dos agentes
+.agents/
+
+# Evidência local com dados pessoais do Windows
+docs/evidencias/16-terraform-estatica.txt
+
+# Evidências AWS não aprovadas para publicação
+docs/evidencias/ec2-key-pair.png
+docs/evidencias/ebs-gp3-service-quota.png
+docs/evidencias/moodle-local.png

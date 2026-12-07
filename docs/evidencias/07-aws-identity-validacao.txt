@@ -1,0 +1,25 @@
+Tarefa 7 - Validacao de identidade AWS (somente leitura)
+Data/hora (local): 2026-12-03 15:14 -03:00
+Saida MASCARADA: Account ID, UserId, nome de sessao, chaves e token nao foram gravados.
+Credenciais: variaveis de ambiente da sessao PowerShell (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN definidas = True; valores omitidos).
+
+$ aws --version
+aws-cli/2.35.4 Python/3.14.5 Windows/11 exe/AMD64
+codigo de saida: 0
+
+$ aws configure list
+NAME       : VALUE            : TYPE  : LOCATION
+profile    : <not set>        : None  : None
+access_key : <mascarado>      : env   :
+secret_key : <mascarado>      : env   :
+region     : us-east-1        : env   : ['AWS_REGION', 'AWS_DEFAULT_REGION']
+codigo de saida: 0
+(AWS_DEFAULT_REGION=us-east-1; AWS_REGION nao definida; AWS_PROFILE nao definido.)
+
+$ aws sts get-caller-identity --output json
+codigo de saida: 0
+Account : ****7041 (mascarado)
+Arn     : arn:aws:sts::************:assumed-role/voclabs/<sessao-mascarada>
+UserId  : <mascarado>
+
+Resultado: regiao us-east-1 confirmada; role voclabs autenticada (assumed-role).
