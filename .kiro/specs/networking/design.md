@@ -1,6 +1,6 @@
 # Design: módulo `networking`
 
-Descreve o módulo `terraform/modules/networking/` **como está implementado**. Os requisitos estão em `requirements.md` (N1 a N8). Nada foi provisionado.
+Descreve o módulo `terraform/modules/networking/` **como está implementado**. Os requisitos estão em `requirements.md` (N1 a N8). Nada foi provisionado até a redação desta Spec; o `terraform apply` posterior e a situação atual dos recursos estão em `docs/architecture-design.md` e `docs/SECURITY-INCIDENT.md`.
 
 ## 1. Visão geral
 

@@ -129,7 +129,7 @@ O Sistema deve usar backend local. O uso de S3 e DynamoDB fica fora do escopo po
 
 ### R13. Problemas conhecidos a validar
 Estado dos itens:
-1. A extensão PHP `pgsql` ausente: **tratado** (R12.4). Evidência: o log de `build` de 25/11/2026 (`03-docker-build-image.txt`) lista `pgsql` no `docker-php-ext-install`.
+1. A extensão PHP `pgsql` ausente: **tratado** (R12.4). Evidência: `docker/Dockerfile` lista `pgsql` no `docker-php-ext-install`, e o build de 25/11/2026 concluiu (`docker-build-image.png`). O log textual desse build, que também listava `pgsql`, foi descartado por corrupção de codificação.
 2. As variáveis `MOODLE_DATABASE_*` do compose não são lidas pela imagem `php:8.1-apache`: **confirmado pela leitura dos arquivos**, que não têm `ENTRYPOINT`, `CMD` nem script que as leia. O Moodle local foi instalado pelo instalador web, que gerou o `config.php`. Isso é inofensivo localmente e **relevante para a EC2**: lá a instalação deve ser não interativa, por CLI (R10.4), com os parâmetros de conexão com o RDS informados **explicitamente** ao `install.php`, e não por variáveis `MOODLE_DATABASE_*`.
 3. **`.env` versus `env_file`: confirmado.** Os dois mecanismos são distintos. O arquivo `docker/.env` (diretório do projeto Compose) alimenta **apenas a interpolação** `${...}` do `docker-compose.yml` (o healthcheck do `db` e o bloco `environment:` do `moodle`). Já o `env_file: .env.example` injeta suas variáveis nos contêineres, independentemente de `docker/.env`. Onde o `environment:` interpolado e o `env_file` definem a mesma variável, o `environment:` prevalece. Sem o `.env`, o `docker compose config` emitia 10 avisos. Com `docker/.env` presente (cópia do `.env.example`, ignorada pelo git), o comando termina com exit 0, como mostra `docker-local.txt`. **Alterar `docker/.env` não altera as variáveis carregadas pelo `env_file`**, que aponta para `.env.example`. Em particular, mudar a senha só no `.env` não altera o `POSTGRES_PASSWORD` do banco.
 4. O `hadolint` pode reportar avisos no Dockerfile: **não verificado**. Será verificado no `docker-lint.yml` (tarefa 27).
@@ -161,7 +161,7 @@ Resultados observados em consultas de análise em 24/11/2026 (Moodle `4.1.22+`, 
     - Nenhum recurso IAM criado. Uso de `LabInstanceProfile` por data source.
     - Nenhuma credencial fixa no código. Variáveis sensíveis sem valor padrão.
     - Nenhum segredo em logs, evidências ou Git. Evidências são revisadas antes de qualquer commit (R21.2).
-12. **Evidência com dado sensível.** A captura `docs/evidencias/aws-cli-identity.png` mostra o Account ID, o nome da aluna e um fragmento no topo que parece parte de um valor longo (possivelmente o token). Ela é sensível, não existe mais no workspace e **não deve voltar nem ser commitada**. A recaptura foi feita e aprovada: `docs/evidencias/07-aws-identify.png` (o nome real do arquivo usa "identify"), com o registro textual mascarado `07-aws-identity-validacao.txt`.
+12. **Evidência com dado sensível.** A captura `docs/evidencias/aws-cli-identity.png` mostra o Account ID, o nome da aluna e um fragmento no topo que parece parte de um valor longo (possivelmente o token). Ela é sensível, não existe mais no workspace e **não deve voltar nem ser commitada**. A recaptura foi feita e aprovada: `docs/evidencias/07-aws-identify-mascarada.png` (o nome real do arquivo usa "identify"), com o registro textual mascarado `07-aws-identity-validacao.txt`.
 
 ### R15. Riscos aceitos [DECISÃO]
 Os riscos abaixo **não são eliminados** pela arquitetura. Ficam aceitos no escopo educacional e devem ser descritos em `docs/architecture-design.md`:
@@ -270,8 +270,8 @@ Origem: consultas somente leitura feitas pela aluna. Nenhuma criou, alterou ou e
 
 | Item | Resultado | Evidência | Observação |
 |---|---|---|---|
-| Região | `us-east-1` | `07-aws-identify.png`, `07-aws-identity-validacao.txt` | Captura aprovada. A antiga `aws-cli-identity.png` era sensível, não existe mais e não deve ser commitada |
-| Identidade STS | Role `voclabs` autenticada | `07-aws-identify.png`, `07-aws-identity-validacao.txt` | Idem |
+| Região | `us-east-1` | `07-aws-identify-mascarada.png`, `07-aws-identity-validacao.txt` | Captura aprovada. A antiga `aws-cli-identity.png` era sensível, não existe mais e não deve ser commitada |
+| Identidade STS | Role `voclabs` autenticada | `07-aws-identify-mascarada.png`, `07-aws-identity-validacao.txt` | Idem |
 | `LabInstanceProfile` ↔ `LabRole` | Existe e contém a `LabRole` | `08-instance-profile.png`, `08-instance-profile-vockey.txt` | Captura aprovada. Data source e `iam:PassRole` seguem para o `plan`/`apply` |
 | Key pair | `vockey`, `rsa` | `08-key-pair-vockey.png` | Captura aprovada. `ec2-key-pair.png` **não aprovada** (exibe KeyPairId), substituída; arquivo preservado, não recomendado para commit |
 | AMI AL2023 | `ami-062caee4b7b602eb0`, kernel 6.1, x86_64, `available` | `ec2-available-amis.png`, `ec2-ami-details.png` | Existem variantes 6.12 e 6.18 |
@@ -288,7 +288,7 @@ Origem: consultas somente leitura feitas pela aluna. Nenhuma criou, alterou ou e
 | VPC padrão, 6 subnets, IGW, rota padrão | Existem | `ec2-default-vpc-subnets.png`, `ec2-default-vpc-route-table.png` | Informativo: o design cria uma VPC nova |
 | IP público para `/32` | Identificado | Nenhum arquivo, de propósito | Dado pessoal: entra só por `TF_VAR_ssh_allowed_cidr` |
 
-**Comprovados e retirados das pendências:** identidade (`07-aws-identify.png`), `LabInstanceProfile` (`08-instance-profile.png`, `08-instance-profile-vockey.txt`), volume raiz padrão da AMI (8 GiB gp3, `09-ami.txt`) e oferta da `t3.micro` por AZ (`09-t3micro-azs.txt`). A oferta não garante capacidade.
+**Comprovados e retirados das pendências:** identidade (`07-aws-identify-mascarada.png`), `LabInstanceProfile` (`08-instance-profile.png`, `08-instance-profile-vockey.txt`), volume raiz padrão da AMI (8 GiB gp3, `09-ami.txt`) e oferta da `t3.micro` por AZ (`09-t3micro-azs.txt`). A oferta não garante capacidade.
 
 **Continuam pendentes:** aceitação de gp3 de 20 GB e da criptografia para a EC2 pelo Lab; permissões `iam:GetInstanceProfile` (data source, no `plan`), `ec2:DescribeImages` (no `plan`) e `iam:PassRole` (no `apply`); validação posterior do `most_recent = true` e do volume raiz de 20 GB; e a confirmação de que o Lab permite criar VPC, subnets, IGW, Security Groups, EC2 e RDS, que só aparece no `plan`/`apply`.
 
@@ -308,7 +308,7 @@ Origem: consultas somente leitura feitas pela aluna. Nenhuma criou, alterou ou e
 | P8 | Backend | S3 + DynamoDB sugerido | Backend local | Decisão registrada em R8 |
 | P9 | Fim de linha (CRLF) | Sem `.gitattributes`. Com `core.autocrlf=true` os `.sh` ficam em CRLF no Windows e o `scripts/health-check.sh` falhava localmente (`set: pipefail: invalid option name`) | LF para `*.sh` e `*.tftpl` | `.gitattributes` criado e `scripts/health-check.sh` convertido para LF. O health check passou em 24/11/2026 (`bash scripts/health-check.sh http://localhost:8080`, exit 0). O contêiner `moodle` foi recriado em 25/11/2026, **depois** dessa execução. Uma nova execução é opcional e está pendente (E15) |
 | P10 | `pgsql` e deploy | O Dockerfile original não tinha `pgsql` | `pgsql` incluído e validado localmente | A alteração está só no disco. Deve ser publicada antes do `apply` (R10.9, R24) |
-| P11 | Evidência sensível | n/a | `aws-cli-identity.png` com Account ID e possível fragmento de token | Arquivo antigo, sensível e inexistente hoje: **não voltar nem commitar** (R14.12). Substituído pela captura aprovada `07-aws-identify.png` |
-| P12 | Nomes das evidências AWS | Planejados arquivos numerados de `05` a `20` | Existem 26 PNGs (3 aprovadas: `07-aws-identify.png`, `08-instance-profile.png`, `08-key-pair-vockey.png`; 2 não aprovadas: `ec2-key-pair.png` e `ebs-gp3-service-quota.png`; 21 sem revisão registrada), com nomes mistos: as aprovadas seguem numeração e as demais têm nomes descritivos | **[DECISÃO DA ALUNA]**: manter os nomes descritivos ou renomear (renomear exige autorização) |
+| P11 | Evidência sensível | n/a | `aws-cli-identity.png` com Account ID e possível fragmento de token | Arquivo antigo, sensível e inexistente hoje: **não voltar nem commitar** (R14.12). Substituído pela captura aprovada `07-aws-identify-mascarada.png` |
+| P12 | Nomes das evidências AWS | Planejados arquivos numerados de `05` a `20` | Existem 26 PNGs (5 aprovadas, sendo 4 sem ressalva (`07-aws-identify-mascarada.png`, conta coberta por tarja, sem dígitos visíveis; `aws-identity-mascarada-v2.png`, verificação do arquivo de credenciais com valores ocultos e validação da conta mascarada; `08-instance-profile.png`; `15-moodle-admin-dashboard.png`) e 1 com ressalva (`08-key-pair-vockey.png`); 3 fora da entrega e ignoradas pelo Git (`ec2-key-pair.png`, KeyPairId exposto; `ebs-gp3-service-quota.png`, truncada e não conclusiva; `moodle-local.png`, nome pessoal); 18 revisadas visualmente em 06/12/2026 sem dado sensível encontrado, sem aprovação formal registrada; detalhe em `docs/evidencias/README.md`), com nomes mistos: as aprovadas seguem numeração, exceto `aws-identity-mascarada-v2.png`, e as demais têm nomes descritivos | **[DECISÃO DA ALUNA]**: manter os nomes descritivos ou renomear (renomear exige autorização) |
 | P13 | Ordem commit, push e apply | A versão anterior da Spec colocava commit e push depois do `destroy` | Publicar antes do `apply` (R24) | Corrigido nesta revisão |
 | P14 | Comentário do plan no PR | n/a | Atualizar ou criar a cada execução | **[AGUARDANDO RESPOSTA DO PROFESSOR]** (R16.13) |

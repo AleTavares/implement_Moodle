@@ -1,4 +1,4 @@
-﻿
+
 === 06-rebuild-observacoes ===
 Data: 2026-12-03 15:02:59 -03:00
 - 'up -d --build' (exit 0) reconstruiu com o Dockerfile atual (revertido, so com pgsql). Todas as camadas vieram de CACHE (#6..#14 CACHED); o cache do BuildKit e chaveado pela instrucao, nao por comentarios/espacos, portanto o resultado e equivalente.

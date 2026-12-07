@@ -1,4 +1,4 @@
-﻿=== 06-rebuild-up ===
+=== 06-rebuild-up ===
 Inicio: 2026-12-03 15:02:13 -03:00 (UTC 2026-12-03 18:02:13Z)
 Imagem anterior: docker-moodle:latest sha256:91d8669563ad... criada 2026-11-24 17:57:13 -0300 (20:57 UTC)
 Comando: docker compose -f docker/docker-compose.yml up -d --build

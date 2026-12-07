@@ -2,6 +2,8 @@
 
 Este documento descreve a solução **proposta** para atender `requirements.md`. Nada aqui foi provisionado: até hoje só foram feitas consultas somente leitura ao Learner Lab, e a disponibilidade consultada não prova que um recurso será criado ou aceito. Itens marcados **[CONFIRMAR]** dependem de verificação, e o responsável e o momento estão em `tasks.md`. O código Terraform e o `user_data.sh` existem e passaram em `fmt`, `init -backend=false` e `validate`, mas nunca foram planejados nem aplicados. O `terraform-plan.yml` está implementado e nunca foi executado no GitHub.
 
+> **Atualização de 06/12/2026:** este texto foi escrito antes da implantação. Depois dele, foi executado `terraform apply` (o estado local de 04/12/2026 registra 21 recursos) e o Moodle foi validado na AWS, conforme `docs/architecture-design.md`. Em 06/12/2026, esses recursos não foram localizados na conta AWS atualmente autenticada, que é diferente da conta registrada no estado; não foi possível confirmar se foram destruídos, encerrados ou permanecem em outra conta. A chave `vockey` segue com rotação e revogação não comprovadas (`docs/SECURITY-INCIDENT.md`).
+
 ## 1. Visão geral
 
 Uma instância EC2 `t3.micro` (Amazon Linux 2023) em subnet pública executa o Moodle em contêiner Docker. O Moodle usa um RDS PostgreSQL 15.19 `db.t3.micro` em subnets privadas. O usuário acessa o Moodle por HTTP na porta 80, pelo DNS público da EC2. Não há HTTPS, domínio, CDN nem IAM próprio, porque o Learner Lab não oferece esses serviços.
@@ -211,9 +213,9 @@ O ambiente de `docker/` é preservado. A validação local segue esta ordem: `do
 
 Evidências salvas em `docs/evidencias/`:
 - `docker-local.txt`: `config` com exit 0, `ps` com exit 0 e `Health check exit code: 0`.
-- `03-docker-build-image.txt` e `docker-build-image.png`: `build` em 25/11/2026 11:39:39, exit 0, usando cache. O log lista `pgsql` no `docker-php-ext-install`.
-- `04-docker-compose-up.txt` e `docker-compose-up.png`: `up -d` em 25/11/2026 11:43:52, exit 0. O contêiner `docker-moodle-1` foi **recriado**.
-- `moodle-local.png`: Moodle em `localhost:8080/my/`.
+- `docker-build-image.png`: `build` de 25/11/2026 (11:39:39 segundo o log textual, depois descartado por corrupção de codificação), concluído com "Image docker-moodle Built", usando cache. A captura mostra só o final do build; a extensão `pgsql` no `docker-php-ext-install` é verificável em `docker/Dockerfile`.
+- `docker-compose-up.png`: `up -d` de 25/11/2026 (11:43:52 segundo o log textual descartado). O contêiner `docker-moodle-1` foi **recriado** e iniciado.
+- `moodle-local.png`: Moodle em `localhost:8080/my/`. Mantida só localmente e ignorada pelo Git, por exibir um nome pessoal.
 - `health-check.png`: health check em 24/11/2026 (`Tentativa 1/3`, "Moodle está respondendo", exit 0). **Essa execução é anterior à recriação do contêiner de 25/11/2026.** Uma nova execução, opcional, está pendente (E15).
 
 Observações de análise de 24/11/2026 **sem evidência salva** (executadas, mas não registradas em arquivo): Moodle `4.1.22+`, `config.php` presente, 470 tabelas, PostgreSQL 15.20 local, extensões PHP carregadas. A extensão `pgsql` é a única mudança funcional do Dockerfile. As demais alterações do arquivo são comentários e espaçamento (R12.4 a R12.6).
@@ -321,7 +323,7 @@ O design **não afirma** que o `tfstate`, o `user_data` ou o ambiente Docker sej
 
 ## 11. Custo e limitações do Learner Lab
 
-- Custo: `t3.micro`, volume EBS gp3 de 20 GB, `db.t3.micro` e 20 GB de armazenamento gp3 do RDS, sem NAT Gateway nem Elastic IP. A estimativa da AWS Pricing Calculator (US$ 28,78/mês, com o link) está registrada em `docs/architecture-design.md`. É uma estimativa, não uma fatura: nada foi provisionado.
+- Custo: `t3.micro`, volume EBS gp3 de 20 GB, `db.t3.micro` e 20 GB de armazenamento gp3 do RDS, sem NAT Gateway nem Elastic IP. A estimativa da AWS Pricing Calculator (US$ 28,78/mês, com o link) está registrada em `docs/architecture-design.md`. É uma estimativa, não uma fatura; não foi comparada com o consumo real.
 - O Lab tem orçamento e sessão limitados (credenciais de cerca de 4 horas). Recursos devem ser destruídos após a validação, com autorização.
 - Sem IAM, Route 53, ACM e CloudFront, conforme `CHALLENGE.md`.
 - Sem HA: uma EC2 e um RDS sem Multi-AZ. A escalabilidade será discutida no documento de arquitetura.
@@ -345,7 +347,7 @@ O arquivo **ainda não existe** e será criado na tarefa 20, a partir de `docs/a
 | Compose válido | `docker compose -f docker/docker-compose.yml config --quiet` | `docker-local.txt` | Comprovada |
 | Build e up local | `docker compose -f docker/docker-compose.yml build` e `up -d` | `03-…txt`, `04-…txt` e capturas | Comprovada (build com cache) |
 | Moodle local | `scripts/health-check.sh http://localhost:8080` | `health-check.png`, `docker-local.txt` | Comprovada em 24/11/2026 |
-| Consultas AWS somente leitura | `aws ... describe-*` | 26 PNGs em `docs/evidencias/` (3 aprovadas: `07-aws-identify.png`, `08-instance-profile.png`, `08-key-pair-vockey.png`; 2 não aprovadas: `ec2-key-pair.png` e `ebs-gp3-service-quota.png`; 21 sem revisão registrada) e transcrições `07-*.txt`, `08-*.txt` e `09-*.txt` | Parcial (seção 10 de `requirements.md`) |
+| Consultas AWS somente leitura | `aws ... describe-*` | 26 PNGs em `docs/evidencias/` (5 aprovadas, sendo 4 sem ressalva (`07-aws-identify-mascarada.png`, conta coberta por tarja, sem dígitos visíveis; `aws-identity-mascarada-v2.png`, verificação do arquivo de credenciais com valores ocultos e validação da conta mascarada; `08-instance-profile.png`; `15-moodle-admin-dashboard.png`) e 1 com ressalva (`08-key-pair-vockey.png`); 3 fora da entrega e ignoradas pelo Git (`ec2-key-pair.png`, KeyPairId exposto; `ebs-gp3-service-quota.png`, truncada e não conclusiva; `moodle-local.png`, nome pessoal); 18 revisadas visualmente em 06/12/2026 sem dado sensível encontrado, sem aprovação formal registrada; detalhe em `docs/evidencias/README.md`) e transcrições `07-*.txt`, `08-*.txt` e `09-*.txt` | Parcial (seção 10 de `requirements.md`) |
 | Terraform | `terraform fmt -check -recursive`, `init -backend=false`, `validate` | Saída registrada | Pendente |
 | Plan | `terraform plan` local e no GitHub Actions | Saída, link da execução e do PR, captura do comentário | Pendente |
 | Testes do repositório | `pytest tests/` | Saída registrada | Pendente |

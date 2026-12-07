@@ -179,3 +179,11 @@ vite.config.ts.timestamp-*
 
 # Arquivos de trabalho locais dos agentes
 .agents/
+
+# Evidência local com dados pessoais do Windows
+docs/evidencias/16-terraform-estatica.txt
+
+# Evidências AWS não aprovadas para publicação
+docs/evidencias/ec2-key-pair.png
+docs/evidencias/ebs-gp3-service-quota.png
+docs/evidencias/moodle-local.png

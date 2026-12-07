@@ -75,4 +75,4 @@ Esta Spec cobre somente o módulo Terraform `terraform/modules/networking/`. O p
 
 - Que a conta do Learner Lab permita criar VPC, subnets, IGW, route tables e Security Groups (só se confirma no `plan`/`apply`).
 - Que as zonas `us-east-1a` e `us-east-1b` aceitem os tipos de instância usados pelos outros módulos.
-- Qualquer comportamento em execução: o módulo nunca foi planejado nem aplicado.
+- Qualquer comportamento em execução: o módulo não foi planejado nem aplicado até a redação desta Spec. O `terraform apply` posterior está em `docs/architecture-design.md`.

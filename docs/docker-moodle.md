@@ -50,10 +50,10 @@ Acesso: <http://localhost:8080>. Para parar: `docker compose -f docker/docker-co
 | Etapa | Situação | Evidência |
 |---|---|---|
 | `compose config` | Exit code 0 registrado. O arquivo guarda só o título da seção e o código de saída, sem o texto do comando | `docs/evidencias/docker-local.txt` |
-| Build da imagem | Executado em 25/11/2026. **Usou cache** (o build do zero original não foi capturado) | `03-docker-build-image.txt`, `docker-build-image.png` |
-| `compose up -d` | Executado em 25/11/2026 (recriou o contêiner `moodle`) | `04-docker-compose-up.txt`, `docker-compose-up.png` |
-| `docker compose ps` | `db` saudável e `moodle` ativo (`docker-db-1`, `docker-moodle-1`), 26/11/2026 16:55; também em `docker-local.txt` | `print-docker-ps.png` |
-| Moodle local | Página do Moodle acessível em `localhost:8080` | `moodle-local.png` |
+| Build da imagem | Executado em 25/11/2026. **Usou cache** (o build do zero original não foi capturado) | `docker-build-image.png` (o log textual do build foi descartado por corrupção de codificação) |
+| `compose up -d` | Executado em 25/11/2026 (recriou o contêiner `moodle`) | `docker-compose-up.png` (o log textual foi descartado por corrupção de codificação) |
+| `docker compose ps` | `db` saudável e `moodle` ativo (`docker-db-1`, `docker-moodle-1`) | `docs/evidencias/docker-local.txt` (a captura de tela citada antes não existe na pasta) |
+| Moodle local | Página do Moodle acessível em `localhost:8080` | Captura mantida só localmente e ignorada pelo Git, por exibir um nome pessoal. A resposta do Moodle local está comprovada em `health-check.png` |
 | Health check | Executado em **24/11/2026**, antes da recriação do contêiner de 25/11. Não foi repetido depois | `health-check.png` |
 | Testes `pytest` | 64 passed (captura) | `pytest-resumo.png` |
 

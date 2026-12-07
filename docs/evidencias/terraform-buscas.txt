@@ -1,0 +1,67 @@
+Data/hora: 26/11/2026 16:20:55
+Escopo: arquivos de terraform/ (exceto .terraform/ e o lock file). Somente caminho e número da linha; nenhum valor é registrado.
+
+## resource "aws_iam_*" (proibido)
+  nenhuma ocorrência
+
+## data "aws_iam_*" (permitido: somente leitura do instance profile)
+  terraform\modules\compute\main.tf:26
+
+## aws_route53_ (proibido)
+  nenhuma ocorrência
+
+## aws_acm_ (proibido)
+  nenhuma ocorrência
+
+## aws_cloudfront_ (proibido)
+  nenhuma ocorrência
+
+## Chaves AWS (AKIA/ASIA + 16 caracteres)
+  nenhuma ocorrência
+
+## aws_secret_access_key / aws_session_token
+  nenhuma ocorrência
+
+## Chave privada (BEGIN ... PRIVATE KEY)
+  nenhuma ocorrência
+
+## Atribuição literal de senha (password = "...")
+  nenhuma ocorrência
+
+## 0.0.0.0/0 (esperado apenas no SG da EC2 e na rota pública)
+  terraform\modules\networking\main.tf:47
+  terraform\modules\networking\main.tf:52
+  terraform\modules\networking\main.tf:99
+  terraform\modules\networking\main.tf:117
+  terraform\modules\networking\variables.tf:44
+  terraform\modules\networking\variables.tf:45
+
+## Variáveis sensíveis (sensitive = true e sem default)
+  terraform\variables.tf: db_password -> sensitive=True, default=False (ok)
+  terraform\variables.tf: moodle_admin_password -> sensitive=True, default=False (ok)
+  terraform\modules\compute\variables.tf: db_password -> sensitive=True, default=False (ok)
+  terraform\modules\compute\variables.tf: moodle_admin_password -> sensitive=True, default=False (ok)
+  terraform\modules\database\variables.tf: db_password -> sensitive=True, default=False (ok)
+
+## ssh_allowed_cidr sem default
+  terraform\variables.tf: default=False
+  terraform\modules\networking\variables.tf: default=False
+
+## Fim de linha e TODO
+  terraform\main.tf: CR=0, TODO=True
+  terraform\outputs.tf: CR=0, TODO=True
+  terraform\variables.tf: CR=0, TODO=True
+  terraform\versions.tf: CR=0, TODO=False (isento)
+  terraform\modules\compute\main.tf: CR=0, TODO=True
+  terraform\modules\compute\outputs.tf: CR=0, TODO=True
+  terraform\modules\compute\user_data.sh: CR=0, TODO=True
+  terraform\modules\compute\variables.tf: CR=0, TODO=True
+  terraform\modules\database\main.tf: CR=0, TODO=True
+  terraform\modules\database\outputs.tf: CR=0, TODO=True
+  terraform\modules\database\variables.tf: CR=0, TODO=True
+  terraform\modules\networking\main.tf: CR=0, TODO=True
+  terraform\modules\networking\outputs.tf: CR=0, TODO=True
+  terraform\modules\networking\variables.tf: CR=0, TODO=True
+
+## Resumo
+  resource aws_iam_*: 0 | aws_route53_: 0 | aws_acm_: 0 | aws_cloudfront_: 0 | chaves AKIA/ASIA: 0 | credenciais por nome: 0 | chave privada: 0 | senha literal: 0 | variáveis sensíveis com erro: 0

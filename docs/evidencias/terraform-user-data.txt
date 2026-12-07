@@ -1,0 +1,33 @@
+Data/hora: 26/11/2026 17:44:45
+Tarefa 14: user_data.sh e módulo compute. Nenhuma senha real foi usada nestas verificações.
+Nota: a primeira execução do validate falhou porque um comentário do user_data.sh continha a sintaxe de variável do Terraform (cifrão e chaves) e o templatefile() tentou interpretá-la. Erro de código, corrigido ao reescrever o comentário. Estas são as execuções após a correção.
+
+## terraform fmt -check -recursive -no-color
+
+Exit code: 0
+
+## terraform init -backend=false -input=false -no-color
+Initializing modules...
+
+Initializing provider plugins...
+- Reusing previous version of hashicorp/aws from the dependency lock file
+Exit code: 0
+
+## terraform validate -no-color
+Success! The configuration is valid.
+
+Exit code: 0
+
+## user_data.sh
+Tamanho: 7840 bytes (limite 16384). CR: 0. TODO: presentes: 2
+Variáveis do template usadas: compose_version, db_host, db_name, db_password_b64, db_port, db_username, moodle_admin_email, moodle_admin_password_b64, moodle_admin_user, repo_ref, repo_url
+Variáveis sem argumento em main.tf: nenhuma. Sequências fora do padrão do template: 0.
+
+## bash -n no arquivo do template
+
+Exit code: 0
+
+## bash -n no script renderizado com valores fictícios (ZHVtbXk= nas senhas em base64 e valor-ficticio nos demais)
+
+Exit code: 0
+Caracteres renderizados: 7767. CR no renderizado: 0

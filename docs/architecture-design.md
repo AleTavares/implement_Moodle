@@ -1,6 +1,6 @@
 # Design de Arquitetura
 
-> **Status real desta entrega (leia antes de avaliar):** o Terraform está **implementado e validado estaticamente** (`terraform fmt -check`, `init -backend=false` e `validate` com exit 0). **Não** foi executado `terraform plan`, `apply` nem `destroy`: nenhum recurso foi provisionado na AWS, e não há URL pública do Moodle em nuvem. O Moodle foi validado **localmente** com Docker. Detalhes em [`docs/terraform-implementacao.md`](terraform-implementacao.md) e [`docs/evidencias/README.md`](evidencias/README.md).
+> **Status real desta entrega (atualizado após implantação):** o Terraform foi **implementado, validado estaticamente** e **provisionado na AWS com `terraform apply`**. Recursos criados em `us-east-1`: EC2 `t3.micro` (Amazon Linux 2023, estado `running`), RDS PostgreSQL, VPC com subnets e security groups. O Moodle foi **validado rodando na AWS**: container `moodle` (imagem `moodle-prod:local`) expondo porta 80, acessível pelo DNS público da EC2, login administrativo bem-sucedido. **Validações estáticas prévias:** `terraform fmt`, `init -backend=false` e `validate` (exit 0). **Não foi executado `terraform plan` antes do `apply`**. **Nenhum `terraform destroy` está registrado.** Em 06/12/2026, os recursos do estado Terraform não foram localizados na conta AWS atualmente autenticada, que é diferente da conta registrada no estado. A situação deles na conta original não pôde ser confirmada (ver [`docs/SECURITY-INCIDENT.md`](SECURITY-INCIDENT.md)). As validações na AWS descritas abaixo foram observadas em dezembro de 2026 e não foram reverificadas. Moodle também validado **localmente** com Docker. Detalhes em [`docs/terraform-implementacao.md`](terraform-implementacao.md) e [`docs/evidencias/README.md`](evidencias/README.md).
 
 ---
 
@@ -146,6 +146,159 @@ Estimativa feita na AWS Pricing Calculator, região `us-east-1`, On-Demand, uso 
 - Custo inicial (upfront): US$ 0,00.
 - Total de 12 meses: US$ 345,36.
 
-A configuração da estimativa (EC2 `t3.micro`, RDS `db.t3.micro` com `gp3`) corresponde ao Terraform implementado. No Learner Lab o consumo é debitado dos créditos do laboratório, e a estimativa não foi comparada com uma fatura real, pois nada foi provisionado.
+A configuração da estimativa (EC2 `t3.micro`, RDS `db.t3.micro` com `gp3`) corresponde ao Terraform implementado. No Learner Lab o consumo é debitado dos créditos do laboratório, e a estimativa não foi comparada com uma fatura real.
 
 > Referência: [AWS Pricing Calculator](https://calculator.aws/)
+
+## Validação da Implantação Real
+
+Esta seção registra os resultados observados da **implantação efetiva** na AWS, diferenciando-a da arquitetura planejada e das validações estáticas anteriores.
+
+### Resumo da Implantação
+
+- **Data:** Dezembro de 2026
+- **Região AWS:** `us-east-1`
+- **Método:** `terraform apply` (sem execução prévia de `terraform plan`)
+- **Status:** Recursos provisionados e aplicação validada em dezembro de 2026. Em 06/12/2026, esses recursos não foram localizados na conta AWS atualmente autenticada; a situação na conta original não pôde ser confirmada.
+
+### Componentes Implantados
+
+#### Instância EC2
+- **Estado:** `running`
+- **Sistema operacional:** Amazon Linux 2023
+- **Tipo de instância:** `t3.micro` (conforme planejado)
+- **DNS público:** Atribuído automaticamente pela AWS
+- **Acesso SSH:** observado em dezembro de 2026 com a chave `vockey`, sem captura salva e sem reverificação posterior
+
+#### Container Docker na EC2
+- **Container:** `moodle`
+- **Imagem:** `moodle-prod:local` (construída pelo `user_data.sh`)
+- **Porta exposta:** 80 (mapeada do host para o container)
+- **Status:** Em execução e respondendo requisições HTTP
+
+#### Banco de Dados RDS
+- **Engine:** PostgreSQL (conforme planejado)
+- **Conexão:** Validada pelo Moodle via endpoint privado do RDS
+
+### Validações Executadas
+
+#### 1. Execução do `user_data.sh`
+O script de inicialização foi executado automaticamente durante o boot da instância EC2. Validações realizadas via SSH:
+- Docker instalado e funcional
+- Docker Compose instalado
+- Repositório clonado em `/opt/moodle`
+- Imagem `moodle-prod:local` construída
+- Container `moodle` em execução
+
+#### 2. Correção do `wwwroot`
+Durante a validação, identificou-se que o parâmetro `$CFG->wwwroot` no arquivo `/var/www/html/config.php` apontava para um DNS público antigo.
+
+**Procedimento de correção:**
+1. Backup criado: `/var/www/html/config.php.bak`
+2. Atualização manual do `wwwroot` para o DNS público atual da EC2
+3. Sem reinicialização do container necessária
+
+**Observação:** Esta correção manual indica uma área de melhoria no `user_data.sh`, que poderia detectar e configurar automaticamente o DNS público correto da instância.
+
+#### 3. Teste de Redirecionamento HTTP
+Teste executado diretamente na EC2:
+```bash
+curl -I http://localhost
+```
+
+**Resultado:**
+- **Status HTTP:** 303 See Other
+- **Header `Location`:** Apontando para o DNS público atual da EC2
+- **Interpretação:** O Moodle está configurado corretamente e redirecionando requisições locais para a URL pública
+
+#### 4. Acesso via Navegador
+O Moodle foi acessado com sucesso através do DNS público da EC2 no navegador.
+
+**Validações realizadas:**
+- Página inicial do Moodle carregada
+- Interface gráfica renderizada corretamente
+- Sem erros de conexão com o banco de dados
+
+#### 5. Login Administrativo
+Login realizado com as credenciais de administrador configuradas via `TF_VAR_moodle_admin_password`.
+
+**Resultado:**
+- **Status:** Login bem-sucedido
+- **Painel administrativo:** Exibindo "Welcome, Admin!" com Timeline e Calendar
+- **Funcionalidades:** Interface administrativa responsiva e funcional
+
+**Evidência visual:** [`docs/evidencias/15-moodle-admin-dashboard.png`](evidencias/15-moodle-admin-dashboard.png)
+
+### Limitações e Lacunas da Validação
+
+As seguintes validações **não foram executadas**:
+
+1. **`terraform plan`:** Não foi executado antes do `apply`. A validação prévia dos recursos a serem criados não foi registrada.
+
+2. **Health check automatizado:** O script `scripts/health-check.sh` não foi executado contra o DNS público da EC2. A validação foi manual via navegador.
+
+3. **Logs completos do `apply`:** A saída completa do `terraform apply` não foi capturada. Apenas o resultado final (recursos criados) foi observado.
+
+4. **Logs do `user_data.sh`:** Os logs de execução do script de inicialização não foram salvos. A validação foi feita por observação do estado final via SSH.
+
+5. **Teste de carga:** Não foram realizados testes de desempenho ou carga na aplicação.
+
+6. **Validação de alta disponibilidade:** Configuração Single-AZ, sem testes de failover.
+
+7. **Monitoramento:** Não foram configuradas métricas ou alarmes no CloudWatch.
+
+### Divergências entre Planejado e Implementado
+
+**Nenhuma divergência arquitetural significativa foi identificada.** Os componentes implantados correspondem ao design documentado:
+- EC2 `t3.micro` em subnet pública
+- RDS PostgreSQL em subnet privada
+- Security Groups conforme especificado
+- Moodle rodando em container Docker na porta 80
+
+A única correção necessária foi o ajuste manual do `wwwroot`, que não representa uma divergência de arquitetura, mas sim uma oportunidade de melhoria na automação.
+
+### Questão de Segurança Identificada
+
+Segundo o registro original do incidente, uma chave privada SSH RSA foi compartilhada em uma conversa anterior e deve ser considerada **comprometida**. O Key Pair do projeto é `vockey`, apresentado como o Key Pair do AWS Academy Learner Lab. A origem não pôde ser confirmada pela API da AWS. O detalhamento está em [`docs/SECURITY-INCIDENT.md`](SECURITY-INCIDENT.md).
+
+**Risco potencial e fatos comprovados:**
+
+| Item | Situação |
+|---|---|
+| Exposição da chave privada | Registrada no incidente original. Não foi reverificada |
+| Acesso SSH não autorizado à instância | **Risco potencial.** Só seria possível se a instância original continuasse existindo e aceitando conexões. Não há evidência de que tenha ocorrido |
+| Situação da instância original | **Não verificável** |
+| Rotação da chave | **Não comprovada** |
+| Revogação da chave | **Não comprovada** |
+| Logs SSH da instância original | **Não acessíveis** |
+
+**Situação da infraestrutura em 06/12/2026 (consulta somente leitura, região `us-east-1`):** a infraestrutura registrada no estado Terraform não foi localizada na conta AWS atualmente autenticada. Como a conta original registrada no estado é diferente, não foi possível confirmar se os recursos foram destruídos, encerrados ou permanecem em outra conta. O Key Pair `vockey` existe na conta autenticada. Não foi feita comparação entre esse Key Pair e a chave exposta.
+
+**Classificação:** PARCIALMENTE MITIGADO. A exposição na conta atualmente consultada está reduzida, mas a revogação e a rotação não foram verificadas. **Risco residual: INDETERMINADO.**
+
+**Recomendação de mitigação (nenhuma etapa foi executada):**
+1. Gerar novo par de chaves localmente: `ssh-keygen -t rsa -b 4096 -f ~/.ssh/moodle-new`
+2. Importar a nova chave pública para a AWS: `aws ec2 import-key-pair --key-name moodle-new --public-key-material fileb://~/.ssh/moodle-new.pub`
+3. Atualizar o valor padrão de `key_name` no Terraform para `"moodle-new"`
+4. Revisar com `terraform plan` e, só com autorização, aplicar. A troca da chave recria a instância
+5. Revogar a chave exposta na conta onde a instância original estiver. Não foi verificado se o Learner Lab permite excluir `vockey`
+6. Revisar os logs de acesso SSH da instância original, se ela for localizada
+
+**Status:** pendente de autorização e de acesso à conta original.
+### Próximos Passos Recomendados
+
+1. **Capturar evidências textuais:**
+   - Executar `terraform show` e salvar estado atual
+   - Executar `docker logs moodle` na EC2 e salvar saída
+   - Executar `scripts/health-check.sh` contra o DNS público
+
+2. **Confirmar a situação da infraestrutura:**
+   - Localizar a conta original registrada no estado Terraform
+   - Só então decidir sobre `terraform destroy` (nenhum está registrado; exige autorização explícita)
+   - Registrar a saída completa e validar a remoção dos recursos, se executado
+
+3. **Rotacionar e revogar a chave SSH exposta** (conforme recomendação acima; pendente e não comprovado)
+
+4. **Melhorar automação:**
+   - Atualizar `user_data.sh` para detectar e configurar `wwwroot` automaticamente
+   - Adicionar validação pós-instalação no próprio script

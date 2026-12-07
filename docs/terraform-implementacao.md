@@ -11,13 +11,13 @@ Documenta o que existe em `terraform/`. Para os comandos genéricos, veja [`terr
 | `terraform init -backend=false` | **Validado**, exit 0 (26/11/2026). A 1ª execução, que baixou o provider, não foi capturada | `evidencias/terraform-init.txt`, `terraform-validate.png` |
 | `terraform validate` | **Validado**, exit 0 (26/11/2026), após corrigir o erro do nome `sg-` | `evidencias/terraform-validate.txt`, `terraform-validate.png`, `terraform-user-data.txt` |
 | Buscas por recursos proibidos no Lab | Sem `aws_iam_*`, Route 53, ACM nem CloudFront. Só o `data "aws_iam_instance_profile"` | `evidencias/terraform-buscas.txt` |
-| `terraform plan` | **Não executado** | Pendente (a aluna executa) |
-| `terraform apply` | **Não executado**. Nada foi provisionado | n/d |
-| `terraform destroy` | **Não executado** (nada a destruir) | n/d |
-| `user_data.sh` numa EC2 | **Nunca executado** | n/d |
-| Workflow `terraform-plan.yml` | Continua o stub original (`on: {}`) | `.github/workflows/terraform-plan.yml` |
+| `terraform plan` | **Não executado** antes do `apply` | Sem evidência |
+| `terraform apply` | **Executado** em dezembro de 2026 (estado local de 04/12/2026 com 21 recursos). Saída completa não capturada | `terraform/terraform.tfstate` (local, ignorado pelo Git), `evidencias/15-moodle-admin-dashboard.png` |
+| `terraform destroy` | **Nenhuma execução registrada.** Em 06/12/2026 os recursos do estado não foram localizados na conta AWS autenticada, que difere da conta do estado; a situação na conta original não pôde ser confirmada | `evidencias/auditoria-recursos-aws-2026-12-06.txt` |
+| `user_data.sh` numa EC2 | **Executado** no boot da EC2, segundo a validação por SSH registrada em `docs/architecture-design.md`. Logs não capturados | Sem captura |
+| Workflow `terraform-plan.yml` | Implementado (`pull_request` e `workflow_dispatch`), sem execução registrada no GitHub Actions | `.github/workflows/terraform-plan.yml` |
 
-`init` e `validate` não consultam a AWS. Logo, permissões do Lab (leitura do `LabInstanceProfile`, `PassRole`), cotas e a aceitação de `gp3` de 20 GB na EC2 só serão confirmadas no `plan`/`apply`.
+`init` e `validate` não consultam a AWS. Logo, permissões do Lab (leitura do `LabInstanceProfile`, `PassRole`), cotas e a aceitação de `gp3` de 20 GB na EC2 só se confirmam no `plan`/`apply`. O `apply` de dezembro de 2026 concluiu, mas sem saída capturada.
 
 ## Estrutura
 

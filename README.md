@@ -11,11 +11,15 @@ Este repositório é um **template educacional** para um desafio que combina con
 |---|---|
 | Design de arquitetura | [`docs/architecture-design.md`](docs/architecture-design.md), com diagrama em [`docs/img/arquitetura-moodle-aws.png`](docs/img/arquitetura-moodle-aws.png) |
 | Docker local (Moodle 4.1 + PostgreSQL 15) | Executado e validado localmente. Ver [`docs/docker-moodle.md`](docs/docker-moodle.md) |
-| Terraform (`terraform/`: networking, database, compute) | **Implementado e validado estaticamente** (`fmt`, `init -backend=false`, `validate`). Ver [`docs/terraform-implementacao.md`](docs/terraform-implementacao.md) |
-| `terraform plan` / `apply` / `destroy` | **Não executados.** Nada foi provisionado na AWS e não há URL do Moodle na nuvem |
-| Workflow `terraform-plan.yml` | Ainda é o stub do template |
+| Terraform (`terraform/`: networking, database, compute) | **Implementado, validado estaticamente** (`fmt`, `init -backend=false`, `validate`) **e provisionado na AWS**. Ver [`docs/terraform-implementacao.md`](docs/terraform-implementacao.md) |
+| `terraform apply` | **Executado em dezembro de 2026.** Recursos provisionados em `us-east-1` (EC2 `t3.micro` running, RDS PostgreSQL, VPC, subnets, security groups). Não reverificado em 06/12/2026 |
+| `terraform plan` | **Não executado** antes do `apply` |
+| `terraform destroy` | **Nenhuma execução registrada.** Em 06/12/2026, os recursos do estado Terraform não foram localizados na conta AWS atualmente autenticada, que difere da conta registrada no estado. A situação na conta original não pôde ser confirmada |
+| Moodle na AWS | **Validado funcionando em dezembro de 2026** (não reverificado em 06/12/2026). Container rodando na EC2, acessível via DNS público, login administrativo bem-sucedido. Ver evidência [`docs/evidencias/15-moodle-admin-dashboard.png`](docs/evidencias/15-moodle-admin-dashboard.png) |
+| Workflow `terraform-plan.yml` | Implementado, mas não executado no GitHub Actions (secrets não configurados) |
 | Custo estimado | [AWS Pricing Calculator](https://calculator.aws/#/estimate?id=c46affcccbe4239d2ca172a8d3e1d98ed7676990): US$ 28,78/mês (US$ 345,36 em 12 meses; EC2 `t3.micro` e RDS `db.t3.micro`, ambos com `gp3` de 20 GB; valores da calculadora, us-east-1, On-Demand) |
-| Evidências | Índice em [`docs/evidencias/README.md`](docs/evidencias/README.md), com as lacunas listadas |
+| Evidências | Índice em [`docs/evidencias/README.md`](docs/evidencias/README.md), incluindo validação do Moodle na AWS |
+| Questão de segurança | **Chave SSH exposta (registro do incidente).** Rotação e revogação **não comprovadas**, risco residual indeterminado. Ver [`docs/SECURITY-INCIDENT.md`](docs/SECURITY-INCIDENT.md) e a seção de segurança em [`docs/architecture-design.md`](docs/architecture-design.md) |
 
 Comandos verificados nesta entrega (a partir da raiz do repositório):
 

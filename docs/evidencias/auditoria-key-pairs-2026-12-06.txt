@@ -1,0 +1,28 @@
+AUDITORIA AWS - KEY PAIRS
+Data: 06/12/2026
+Região: us-east-1
+Conta: ********8531
+Comando (somente leitura): aws ec2 describe-key-pairs --region us-east-1
+Valores sensíveis mascarados manualmente neste arquivo.
+
+Saída (mascarada):
+{
+    "KeyPairs": [
+        {
+            "KeyPairId": "key-0521****",
+            "KeyType": "rsa",
+            "Tags": [],
+            "CreateTime": "2026-12-02T01:51:43.712000+00:00",
+            "KeyName": "vockey",
+            "KeyFingerprint": "bd:f8:...:ea:89"
+        }
+    ]
+}
+
+Fato comprovado:
+- Existe um Key Pair RSA chamado vockey nesta conta, criado em 02/12/2026 (data informada pela AWS).
+
+Não verificado:
+- Se este Key Pair corresponde à chave privada exposta anteriormente. A comparação exigiria
+  acesso à chave privada, que não foi lida.
+- Se houve rotação ou revogação.

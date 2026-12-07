@@ -9,7 +9,7 @@ Checklist do módulo `terraform/modules/networking/`. `[x]` só quando a tarefa 
 | Concluídas e comprovadas por evidência estática | 1, 2, 3, 4, 5 |
 | Pendentes | 6, 7, 8, 9, 10 |
 
-Concluído significa implementado e validado estaticamente. **Não** significa provisionado: nenhum recurso foi criado na AWS.
+Concluído significa implementado e validado estaticamente. **Não** significa provisionado: até a redação desta Spec, nenhum recurso tinha sido criado na AWS. O `terraform apply` posterior e a situação atual dos recursos estão em `docs/architecture-design.md` e `docs/SECURITY-INCIDENT.md`.
 
 ## Tarefas
 

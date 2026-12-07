@@ -1,0 +1,9 @@
+Evidencia: Busca estatica de networking
+Data: 03/12/2026 14:23:00
+Diretorio analisado: terraform/
+Padroes pesquisados: aws_nat_gateway e aws_eip
+Escopo: arquivos .tf, .tftpl e .sh
+Exclusoes: .terraform e .git
+
+Resultado:
+Nenhuma ocorrencia de aws_nat_gateway ou aws_eip encontrada.

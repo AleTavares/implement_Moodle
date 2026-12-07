@@ -1,0 +1,1 @@
+user_data.sh: sintaxe OK (bash -n, exit code 0)
