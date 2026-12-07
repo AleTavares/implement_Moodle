@@ -15,7 +15,7 @@ Documenta o que existe em `terraform/`. Para os comandos genéricos, veja [`terr
 | `terraform apply` | **Executado** em dezembro de 2026 (estado local de 04/12/2026 com 21 recursos). Saída completa não capturada | `terraform/terraform.tfstate` (local, ignorado pelo Git), `evidencias/15-moodle-admin-dashboard.png` |
 | `terraform destroy` | **Nenhuma execução registrada.** Em 06/12/2026 os recursos do estado não foram localizados na conta AWS autenticada, que difere da conta do estado; a situação na conta original não pôde ser confirmada | `evidencias/auditoria-recursos-aws-2026-12-06.txt` |
 | `user_data.sh` numa EC2 | **Executado** no boot da EC2, segundo a validação por SSH registrada em `docs/architecture-design.md`. Logs não capturados | Sem captura |
-| Workflow `terraform-plan.yml` | Implementado (`pull_request` e `workflow_dispatch`), sem execução registrada no GitHub Actions | `.github/workflows/terraform-plan.yml` |
+| Workflow `terraform-plan.yml` | **Executado com sucesso** no fork em 07/12/2026 (`workflow_dispatch`, execução #2), com init, validate e plan. O `terraform-validate.yml` também passou (#3 e #4) | `evidencias/ci-github-actions-2026-12-07.txt` |
 
 `init` e `validate` não consultam a AWS. Logo, permissões do Lab (leitura do `LabInstanceProfile`, `PassRole`), cotas e a aceitação de `gp3` de 20 GB na EC2 só se confirmam no `plan`/`apply`. O `apply` de dezembro de 2026 concluiu, mas sem saída capturada.
 

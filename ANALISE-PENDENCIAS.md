@@ -12,7 +12,7 @@
 |-----------|--------------|------------------|-------------|
 | **1. Docker Local** | ✅ Completo | **20/20** | Validado e funcionando |
 | **2. Terraform** | ⚠️ 95% completo | **32-35/35** | Provisionado mas sem `plan` prévio e sem `destroy` |
-| **3. CI/CD** | ⚠️ 50% completo | **9-11/15** | Implementado mas não executado no GitHub |
+| **3. CI/CD** | ✅ Executado | **13-15/15** | `terraform-validate` e `terraform-plan` com sucesso em 07/12/2026 |
 | **4. Documentação** | ✅ Completo | **20/20** | Preenchido com validação real |
 | **5. Segurança** | ⚠️ Parcial | **6-8/10** | Incidente SSH aberto: rotação e revogação não comprovadas |
 | **TOTAL ESTIMADO** | | **87-94/100** | |
@@ -170,7 +170,7 @@ sed -i "s|http://.*|http://$PUBLIC_DNS'|" /var/www/html/config.php
 
 ### ⚠️ Entregável 5: Workflows de CI/CD Funcionando (15 pts)
 
-**Status:** ⚠️ **50% COMPLETO — IMPLEMENTADO MAS NÃO EXECUTADO**
+**Status (07/12/2026):** ✅ **EXECUTADO**. `terraform-validate` (#3 e #4) e `terraform-plan` (#2) passaram no fork; `docker-lint` e `health-check` não foram executados. Evidência: `docs/evidencias/ci-github-actions-2026-12-07.txt`. O texto abaixo é o plano original, mantido como histórico.
 
 **O que foi feito:**
 - ✅ `terraform-validate.yml` implementado
@@ -284,10 +284,10 @@ docker run --rm -i hadolint/hadolint < docker/Dockerfile
 
 ### Prioridade ALTA (bloqueadoras ou alto impacto)
 
-- [ ] **Executar workflows no GitHub Actions** (perde 4-6 pontos)
-  - [ ] Configurar secrets AWS no GitHub
-  - [ ] Fazer push/PR para disparar workflows
-  - [ ] Executar workflows manuais (terraform-plan, health-check)
+- [x] **Executar workflows no GitHub Actions** (concluído em 07/12/2026 para `terraform-validate` e `terraform-plan`)
+  - [x] Configurar secrets AWS no GitHub
+  - [x] Fazer push/PR para disparar workflows
+  - [x] Executar `terraform-plan` manualmente (`health-check` não executado)
   - **Tempo:** 30 minutos
 
 - [ ] **Incidente SSH `vockey`: rotação e revogação pendentes** (auditoria somente leitura feita em 06/12/2026)
@@ -402,7 +402,7 @@ docker run --rm -i hadolint/hadolint < docker/Dockerfile
 - Documentação honesta sobre lacunas
 
 **O que fica pendente:**
-- Workflows não executados no GitHub
+- `docker-lint` e `health-check` não executados no GitHub
 - Incidente SSH aberto (rotação e revogação não comprovadas)
 - Nenhum `terraform destroy` registrado; situação dos recursos não verificável
 
@@ -496,7 +496,7 @@ git push
 - ✅ Docker local validado
 
 **Principais pendências:**
-- ⚠️ Workflows não executados no GitHub (perde 4-6 pontos)
+- ✅ `terraform-validate` e `terraform-plan` executados com sucesso em 07/12/2026
 - ⚠ Incidente SSH aberto: rotação e revogação não comprovadas, risco residual indeterminado (perde 2 pontos, estimativa anterior)
 - ⚠️ Situação dos recursos AWS não verificável: não foram localizados na conta autenticada em 06/12/2026 e o estado Terraform aponta para outra conta
 

@@ -22,6 +22,7 @@ Cada linha liga uma atividade a um arquivo desta pasta. O conteúdo dos registro
 
 | Atividade | Resultado | Arquivo | Tarefa |
 |---|---|---|---|
+| Execuções do GitHub Actions: `terraform-validate` #3 e #4 e `terraform-plan` #2, todas com sucesso | Passos e links das execuções, obtidos pela API pública do GitHub | `ci-github-actions-2026-12-07.txt` | (CI) |
 | Execução do workflow `moodle-validation` | Captura da execução e relatório técnico. O relatório (`kiro-workflow.md`) cita caminhos locais com o nome de usuário do Windows; revisar antes de publicar | `kiro-workflow.png`, `kiro-workflow.md` | 22 |
 
 ## Terraform (somente verificação estática)
@@ -59,23 +60,22 @@ Os arquivos `09-*.txt` são transcrições estruturadas dos resultados relatados
 
 | Situação no Git | Qtde | Arquivos |
 |---|---|---|
-| Rastreados (incluídos no commit local `2fa88bf`) | 2 | `08-instance-profile.png`, `08-key-pair-vockey.png` |
-| Não rastreados e não ignorados | 21 | `07-aws-identify-mascarada.png`, `15-moodle-admin-dashboard.png`, `aws-identity-mascarada-v2.png`, `docker-build-image.png`, `docker-compose-up.png`, `ec2-ami-details.png`, `ec2-availability-zones.png`, `ec2-available-amis.png`, `ec2-default-vpc-route-table.png`, `ec2-default-vpc-subnets.png`, `ec2-ebs-support.png`, `ec2-instance-specifications.png`, `ec2-instance-type.png`, `health-check.png`, `kiro-workflow.png`, `pytest-resumo.png`, `rds-gp3-storage-limits.png`, `rds-orderable-options.png`, `rds-postgres15-versions.png`, `terraform-fmt.png`, `terraform-validate.png` |
+| Rastreados e publicados no GitHub (commits `2fa88bf` e `063a4a4`) | 23 | Todas as imagens não ignoradas desta pasta |
 | Ignorados pelo `.gitignore` (**não são evidências versionadas**) | 3 | `ec2-key-pair.png`, `ebs-gp3-service-quota.png`, `moodle-local.png` |
 
-Nenhum branch remoto conhecido localmente contém o commit `2fa88bf`. Isso não foi checado diretamente no GitHub, então não há afirmação de que as imagens rastreadas foram ou não publicadas.
+As imagens foram publicadas na branch `feat/terraform-moodle-aws` e mescladas na `main` do fork. A antiga `07-aws-identify.png`, que mostra os últimos quatro dígitos da conta, continua no histórico do commit `2fa88bf`.
 
 **Classificação das 23 imagens não ignoradas:**
 - **4 aprovadas para publicação:** `15-moodle-admin-dashboard.png` (painel administrativo do Moodle), `08-instance-profile.png` (LabInstanceProfile com LabRole em JSON), `07-aws-identify-mascarada.png` e `aws-identity-mascarada-v2.png` (identidade AWS com ID da conta mascarado)
-- **1 aprovada com ressalva:** `08-key-pair-vockey.png` (mostra nome do Key Pair e tipo RSA). Está rastreada no commit local `2fa88bf`
-- **18 revisadas visualmente na auditoria final, sem credenciais, tokens ou dados pessoais identificados:** `docker-build-image.png`, `docker-compose-up.png`, `ec2-ami-details.png`, `ec2-availability-zones.png`, `ec2-available-amis.png`, `ec2-default-vpc-route-table.png`, `ec2-default-vpc-subnets.png`, `ec2-ebs-support.png`, `ec2-instance-specifications.png`, `ec2-instance-type.png`, `health-check.png`, `kiro-workflow.png`, `pytest-resumo.png`, `rds-gp3-storage-limits.png`, `rds-orderable-options.png`, `rds-postgres15-versions.png`, `terraform-fmt.png`, `terraform-validate.png`. Nenhuma está rastreada
+- **1 aprovada com ressalva:** `08-key-pair-vockey.png` (mostra nome do Key Pair e tipo RSA). Publicada no commit `2fa88bf`
+- **18 revisadas visualmente na auditoria final, sem credenciais, tokens ou dados pessoais identificados:** `docker-build-image.png`, `docker-compose-up.png`, `ec2-ami-details.png`, `ec2-availability-zones.png`, `ec2-available-amis.png`, `ec2-default-vpc-route-table.png`, `ec2-default-vpc-subnets.png`, `ec2-ebs-support.png`, `ec2-instance-specifications.png`, `ec2-instance-type.png`, `health-check.png`, `kiro-workflow.png`, `pytest-resumo.png`, `rds-gp3-storage-limits.png`, `rds-orderable-options.png`, `rds-postgres15-versions.png`, `terraform-fmt.png`, `terraform-validate.png`. Todas publicadas no commit `063a4a4`
 
 **Arquivos ignorados (preservados localmente, não recomendados para commit):**
 - `ec2-key-pair.png`: exibe o KeyPairId completo. Substituída por `08-key-pair-vockey.png`
 - `ebs-gp3-service-quota.png`: captura truncada e inconclusiva
 - `moodle-local.png`: exibe um nome pessoal na saudação do Moodle. Não existe versão mascarada. O painel administrativo sem dado pessoal está em `15-moodle-admin-dashboard.png`
 
-**Arquivo rastreado ausente do diretório:** `07-aws-identify.png` consta no commit local `2fa88bf` e foi apagada apenas do diretório de trabalho (aparece como ` D` no `git status`). Inspeção de 06/12/2026, feita em cópia temporária já removida: mostra o cabeçalho "VALIDACAO AWS LEARNER LAB", a versão do AWS CLI, a role `voclabs` e os **últimos quatro dígitos da conta visíveis**. Não mostra credenciais, token, nome nem ARN. **Não é a captura sensível antiga**, que era `aws-cli-identity.png` e não aparece no histórico Git. `07-aws-identify-mascarada.png` é a mesma captura com a conta coberta, então a imagem pode ser descartada da entrega. Ela permanece no histórico do commit local `2fa88bf` até que esse histórico seja reescrito, o que não foi feito.
+**Arquivo removido da entrega:** `07-aws-identify.png` consta no commit `2fa88bf` e foi removida no commit `063a4a4`. Inspeção de 06/12/2026, feita em cópia temporária já removida: mostra o cabeçalho "VALIDACAO AWS LEARNER LAB", a versão do AWS CLI, a role `voclabs` e os **últimos quatro dígitos da conta visíveis**. Não mostra credenciais, token, nome nem ARN. **Não é a captura sensível antiga**, que era `aws-cli-identity.png` e não aparece no histórico Git. `07-aws-identify-mascarada.png` é a mesma captura com a conta coberta, por isso a imagem foi descartada da entrega. Ela continua no histórico publicado do commit `2fa88bf`, porque o histórico não foi reescrito.
 
 | Validação | Arquivo | Observações |
 |---|---|---|
@@ -134,5 +134,5 @@ Registros de dezembro de 2026, sem reverificação em 06/12/2026. Nessa data, os
 | Build Docker | Usou cache; não prova build do zero |
 | Health check | Anterior à recriação do contêiner; não repetido |
 | `.txt` do Docker | Codificação de `docker-local.txt` e dos `06-*.txt` corrigida em 06/12/2026, sem mudança de conteúdo. Os logs textuais de `build` e `up -d` de 25/11/2026 foram descartados por corrupção; restam as capturas `docker-build-image.png` e `docker-compose-up.png`. O ruído `NativeCommandError` do PowerShell foi mantido |
-| Workflows no GitHub Actions (`terraform-validate`, `docker-lint`, plan) | Sem evidência de execução; o `terraform-plan.yml` está implementado, mas nunca rodou no GitHub |
+| Workflows no GitHub Actions | `terraform-validate` (#3 e #4) e `terraform-plan` (#2) executados com sucesso no fork em 07/12/2026 (`ci-github-actions-2026-12-07.txt`). O plan usa estado vazio e não cria recursos. `docker-lint` e `health-check` não foram executados |
 | Estimativa de custo | Link da calculadora é a evidência; não há captura da tela de resumo |

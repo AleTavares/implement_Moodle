@@ -1,0 +1,38 @@
+EVIDÊNCIA - EXECUÇÕES DO GITHUB ACTIONS
+Repositório: fehhnovais/implement_Moodle (fork)
+Fonte: API pública do GitHub (/actions/runs e /actions/runs/<id>/jobs), consultada em 07/12/2026.
+Horários em UTC.
+
+1. Terraform Validate, execução #3
+   Data: 2026-12-07T03:17:45Z | Evento: pull_request | Branch: feat/terraform-moodle-aws
+   Resultado: success
+   Passos: Checkout, Setup Terraform, Terraform Init, Terraform Format Check e Terraform Validate, todos success
+   URL: https://github.com/fehhnovais/implement_Moodle/actions/runs/47741389670
+
+2. Terraform Validate, execução #4
+   Data: 2026-12-07T03:18:03Z | Evento: push | Branch: main
+   Resultado: success
+   Passos: Checkout, Setup Terraform, Terraform Init, Terraform Format Check e Terraform Validate, todos success
+   URL: https://github.com/fehhnovais/implement_Moodle/actions/runs/47741419576
+
+3. Terraform Plan, execução #2
+   Data: 2026-12-07T03:21:44Z | Evento: workflow_dispatch | Branch: main (commit cdaaab9)
+   Resultado: success
+   Passos: Verificar se o plan pode rodar, Checkout, Configurar credenciais AWS, Setup Terraform,
+           Terraform Format Check, Terraform Init, Terraform Validate, Terraform Plan e
+           Publicar o plan no resumo do job, todos success.
+           "Comentar o plan no PR" e "Falhar o job se o plan falhou" foram pulados
+           (disparo manual e plan sem falha).
+   URL: https://github.com/fehhnovais/implement_Moodle/actions/runs/47741853216
+
+Execuções anteriores sem valor de evidência:
+- Terraform Plan #1 (2026-12-07T02:54:14Z): concluída como success, mas todos os passos depois da
+  verificação foram pulados porque as secrets ainda não estavam disponíveis.
+- terraform-validate.yml (2026-12-07T02:38:43Z): falha por arquivo de workflow inválido
+  (hashFiles no if do job), corrigido no commit 605a150.
+
+Ressalvas:
+- O plan do CI usa estado local vazio: mostra o que seria criado do zero, não a diferença para
+  recursos existentes. Nenhum recurso foi criado (o workflow nunca roda apply).
+- O conteúdo do plan está no resumo do job, visível só com login no GitHub; não foi transcrito aqui.
+- docker-lint e health-check não foram executados.
