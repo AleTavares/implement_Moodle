@@ -4,11 +4,11 @@
 
 ## Visão Geral
 
-Esta solução implanta o Moodle 4.x em uma instância EC2 (`t3.medium`) rodando Amazon Linux 2023, com o contêiner Moodle gerenciado pelo Docker Compose. O banco de dados é um RDS PostgreSQL 15 (`db.t3.micro`) em subnet privada, acessível apenas pela EC2 via Security Group. Toda a infraestrutura é provisionada com Terraform na região `us-east-1`, respeitando as restrições do AWS Learner Lab — sem criação de IAM roles, Route 53, ACM ou CloudFront.
+Esta solução implanta o Moodle 4.x em uma instância EC2 (`t3.medium`) rodando Amazon Linux 2023, com o Moodle em um contêiner Docker. O banco de dados é um RDS PostgreSQL 15 (`db.t3.micro`) em subnet privada, acessível apenas pela EC2 via Security Group. Toda a infraestrutura é provisionada com Terraform na região `us-east-1`, respeitando as restrições do AWS Learner Lab — sem criação de IAM roles, Route 53, ACM ou CloudFront.
 
 O acesso externo ao Moodle ocorre pela porta 80 do DNS público da EC2 (`ec2-X-X-X-X.compute-1.amazonaws.com`). O instance profile `LabInstanceProfile` é referenciado via data source, nunca criado pelo Terraform. As credenciais de banco de dados são passadas ao contêiner pelo `user_data.sh` via `templatefile()` do Terraform e declaradas como variáveis `sensitive = true`.
 
-A infraestrutura é dividida em três módulos Terraform independentes — `networking`, `database` e `compute` — orquestrados por um root module que encadeia os outputs de um módulo como inputs do próximo. O ambiente Docker local (`docker compose up -d`) usa a mesma imagem e o mesmo banco PostgreSQL 15, garantindo paridade entre desenvolvimento e produção.
+A infraestrutura é dividida em três módulos Terraform independentes — `networking`, `database` e `compute` — orquestrados por um root module que encadeia os outputs de um módulo como inputs do próximo. O ambiente Docker local (`docker compose up -d`) usa o mesmo `Dockerfile` e o mesmo banco PostgreSQL 15, garantindo paridade entre desenvolvimento e produção.
 
 ---
 
@@ -62,7 +62,7 @@ graph TD
 | Topologia de rede | 1 subnet pública + 2 privadas em AZs distintas | EC2 na subnet pública para receber tráfego HTTP/SSH direto da internet via IGW. RDS nas subnets privadas por segurança — sem rota de acesso público. Duas AZs distintas são obrigatórias para o `aws_db_subnet_group`. |
 | Acesso IAM na EC2 | `LabInstanceProfile` via `data "aws_iam_instance_profile"` | O Learner Lab bloqueia criação de `aws_iam_role` e `aws_iam_instance_profile`. O perfil pré-existente é referenciado por data source, satisfazendo o requisito de acesso a serviços AWS sem violar as políticas do ambiente. |
 | Sem HTTPS | HTTP na porta 80 | ACM e CloudFront são indisponíveis no Learner Lab. HTTP é suficiente para demonstrar a instalação funcional do Moodle no contexto educacional. Em produção, o correto seria ACM + ALB com HTTPS. |
-| Backend Terraform | Local (padrão) | Ambiente individual de desafio — backend remoto (S3 + DynamoDB) é opcional e documentado no `terraform.tfvars.example`. |
+| Backend Terraform | Local (padrão) | Ambiente individual de desafio — backend remoto (S3 + DynamoDB) é opcional (ver `docs/terraform-guide.md`). |
 
 ---
 
@@ -118,7 +118,7 @@ A regra de ingresso usa `security_groups = [aws_security_group.ec2.id]`, nunca `
 | Volume raiz | 20 GB gp3, encrypted |
 | User data | `user_data.sh` renderizado via `templatefile()` com endpoint, porta, nome, usuário e senha do RDS |
 
-O `user_data.sh` executa no primeiro boot: instala Docker Engine via `dnf`, instala o plugin Docker Compose v2 em `/usr/local/lib/docker/cli-plugins/`, habilita o serviço Docker via `systemctl`, cria `/opt/moodle/.env` com as variáveis do RDS e `/opt/moodle/docker-compose.yml` com o serviço Moodle (`bitnami/moodle:4`) apontando para o RDS externo, e executa `docker compose up -d`. O log completo fica em `/var/log/user-data.log`.
+O `user_data.sh` executa no primeiro boot: instala Docker e git via `dnf`, habilita o serviço Docker, instala o plugin Docker Compose v2, clona este repositório, constrói a imagem a partir de `docker/Dockerfile`, obtém o DNS público via IMDSv2, aguarda o RDS responder, sobe o contêiner com `docker run` na porta 80 e instala o Moodle com `admin/cli/install.php` apontando para o RDS. O log completo fica em `/var/log/user-data.log`.
 
 ### RDS PostgreSQL
 

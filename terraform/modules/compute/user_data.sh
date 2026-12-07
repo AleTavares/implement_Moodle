@@ -37,10 +37,10 @@ cd repo/docker
 docker build -t moodle-local:latest .
 
 echo "=== [5/7] Obtendo DNS publico via IMDSv2 ==="
-IMDS_TOKEN=$$(curl -sf -X PUT "http://169.254.169.254/latest/api/token" \
+IMDS_TOKEN=$(curl -sf -X PUT "http://169.254.169.254/latest/api/token" \
   -H "X-aws-ec2-metadata-token-ttl-seconds: 60" || echo "")
 if [ -n "$${IMDS_TOKEN}" ]; then
-  PUBLIC_DNS=$$(curl -sf \
+  PUBLIC_DNS=$(curl -sf \
     -H "X-aws-ec2-metadata-token: $${IMDS_TOKEN}" \
     "http://169.254.169.254/latest/meta-data/public-hostname" || echo "localhost")
 else
