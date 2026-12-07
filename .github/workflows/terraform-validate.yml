@@ -10,11 +10,15 @@ on:
       - main
     paths:
       - "terraform/**"
+      - ".github/workflows/terraform-validate.yml"
   pull_request:
     branches:
       - main
     paths:
       - "terraform/**"
+      - ".github/workflows/terraform-validate.yml"
+  # Permite disparar a validação manualmente pela aba Actions.
+  workflow_dispatch:
 
 jobs:
   terraform-validate:
