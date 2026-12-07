@@ -4,6 +4,22 @@ Data: 04/12/2026
 Este arquivo lista APENAS as capturas que você precisa fazer manualmente.
 Salve cada imagem na pasta `evidencias/prints/` com o nome indicado.
 
+## Status das capturas (atualizado em 07/12/2026)
+
+| ID | Situação | Arquivo |
+|---|---|---|
+| C1 | ✅ Feita (painel logado, não a página inicial) | `prints/C1-moodle-local-dashboard.png` |
+| C1b | ✅ Complementar: instalador web local | `prints/C1b-moodle-local-instalador.png` |
+| C1c | ✅ Complementar: containers no Docker Desktop | `prints/C1c-docker-desktop-containers.png` |
+| C2 | ⏳ Pendente | — |
+| C3, C4 | ⏳ Pendentes | — |
+| C5 | ✅ Feita | `prints/C5-moodle-ec2-homepage.png` |
+| C6 | ⏳ Pendente | — |
+| C7 | ✅ Feita (implantação anterior, DNS `ec2-44-211-57-122`) | `prints/C7-moodle-ec2-admin.png` |
+| C8–C15 | ⏳ Pendentes | — |
+
+As capturas feitas estão descritas em `07-moodle/resultados.md` e `01-docker/resultados.md`.
+
 ---
 
 ## CRÍTICAS (rubrica)

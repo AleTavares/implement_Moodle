@@ -34,3 +34,13 @@ Volumes nomeados declarados no docker-compose.yml:
 NOTA: restart real não executado sem autorização. Containers estão Up há 28h,
 o que demonstra que sobreviveram ao reinício do Docker Desktop ocorrido na sessão anterior.
 Classificação: COMPROVADO indiretamente (volumes nomeados presentes, containers estáveis).
+
+## Capturas de tela
+
+### Stack local no Docker Desktop
+![Docker Desktop com os containers moodle e db](../prints/C1c-docker-desktop-containers.png)
+
+Projeto Compose `docker` com os serviços `moodle` (imagem `docker-moodle`) e `db`
+(`postgres:15`) em execução. Captura feita em 17/11/2026, durante a primeira
+instalação. As linhas `ERROR: relation "mdl_context" does not exist` do PostgreSQL
+são esperadas nessa etapa: o Moodle consulta as tabelas antes de criá-las.
