@@ -110,7 +110,7 @@ A regra de ingresso usa `security_groups = [aws_security_group.ec2.id]`, nunca `
 | Atributo | Valor |
 |---|---|
 | Tipo | `t3.medium` |
-| AMI | Amazon Linux 2023 (data source `al2023-ami-*-x86_64`, mais recente) |
+| AMI | Amazon Linux 2023 (data source `al2023-ami-2023.*-x86_64`, mais recente) |
 | Subnet | Pública (`10.0.1.0/24`, `us-east-1a`) |
 | IP público | Atribuído automaticamente (`associate_public_ip_address = true`) |
 | IAM Instance Profile | `LabInstanceProfile` (via `data "aws_iam_instance_profile"`) |
