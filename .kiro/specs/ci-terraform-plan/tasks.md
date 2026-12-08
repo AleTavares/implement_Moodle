@@ -47,8 +47,9 @@ A entrega está completa quando o parse do YAML com as asserções do design, o 
   - [x] 5.4 `pytest tests/`
   - _Requisitos: 6.1, 8.1, 8.2_
 
-- [ ] 6. (Usuário) Executar `terraform-plan.yml` no GitHub após o merge
+- [x] 6. (Usuário) Executar `terraform-plan.yml` no GitHub após o merge
   - O botão "Run workflow" só aparece quando o workflow está na branch padrão (`main`)
   - Cadastrar os 8 secrets e as 2 variables conforme `docs/ci-cd.md`, com credenciais do Lab recém-copiadas
   - Conferir no resumo da execução `Plan: 13 to add, 0 to change, 0 to destroy.`, sem senha nem CIDR visíveis
+  - Verificado pelo usuário em 2026-12-08: execução verde nos 7 steps, `13 to add` no resumo, valores sensíveis e CIDR ocultos
   - _Requisitos: 8.3_
