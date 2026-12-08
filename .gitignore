@@ -73,6 +73,8 @@ web_modules/
 
 # Terraform — arquivos sensíveis e de estado
 *.tfvars
+*.tfstate
+*.tfstate.backup
 terraform.tfstate
 terraform.tfstate.backup
 
@@ -164,3 +166,6 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+# Terraform provider cache e estado local
+.terraform/
+.terraform.lock.hcl
