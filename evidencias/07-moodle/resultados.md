@@ -38,6 +38,21 @@ HTTP localhost:8080/login/index.php → 200 OK ✅
 Painel (`/my/`) do site "MoodleLab" em `http://localhost:8080`, com o usuário
 logado. Captura de 17/11/2026.
 
+### C2 (parcial) — Moodle local com usuário logado em 08/12/2026
+![Painel do Moodle local em dezembro](../prints/C2-moodle-local-painel-logado.png)
+
+Painel (`/my/`) do "MoodleLab" em `http://localhost:8080`, com o mesmo usuário da
+captura C1 (17/11/2026) ainda logado e o calendário em dezembro/2026. A captura mostra
+que o login funcionou e que o usuário continua no banco três semanas depois. Ainda não
+mostra o formulário de login pedido pelo C2.
+
+### C2b — Página de login local respondendo (08/12/2026)
+![Containers e HTTP da página de login](../prints/C2b-moodle-local-http-login.png)
+
+`docker-moodle-1` e `docker-db-1` (healthy) em execução, e
+`GET http://localhost:8080/login/index.php` → **HTTP 200** com o título
+"Acesso ao site | MoodleLab".
+
 ### C1b — Instalador web do Moodle local
 ![Instalador do Moodle 4.1.22+](../prints/C1b-moodle-local-instalador.png)
 

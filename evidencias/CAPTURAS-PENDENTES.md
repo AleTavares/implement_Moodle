@@ -4,24 +4,32 @@ Data: 04/12/2026
 Este arquivo lista APENAS as capturas que você precisa fazer manualmente.
 Salve cada imagem na pasta `evidencias/prints/` com o nome indicado.
 
-## Status das capturas (atualizado em 07/12/2026)
+## Status das capturas (atualizado em 08/12/2026)
 
 | ID | Situação | Arquivo |
 |---|---|---|
 | C1 | ✅ Feita (painel logado, não a página inicial) | `prints/C1-moodle-local-dashboard.png` |
 | C1b | ✅ Complementar: instalador web local | `prints/C1b-moodle-local-instalador.png` |
 | C1c | ✅ Complementar: containers no Docker Desktop | `prints/C1c-docker-desktop-containers.png` |
-| C2 | ⏳ Pendente | — |
-| C3, C4 | ⏳ Pendentes | — |
+| C2 | ⚠️ Parcial (painel logado; falta o formulário de login) | `prints/C2-moodle-local-painel-logado.png` |
+| C2b | ✅ Complementar: containers + HTTP 200 da página de login | `prints/C2b-moodle-local-http-login.png` |
+| C3 | ✅ Feita (AWS CLI, 08/12/2026) | `prints/C3-ec2-running.png` |
+| C4 | ✅ Feita (AWS CLI, 08/12/2026) | `prints/C4-rds-available.png` |
 | C5 | ✅ Feita | `prints/C5-moodle-ec2-homepage.png` |
 | C6 | ⏳ Pendente | — |
 | C7 | ✅ Feita (implantação anterior, DNS `ec2-44-211-57-122`) | `prints/C7-moodle-ec2-admin.png` |
 | C8 | ✅ Feita (Terraform Validate #2, Success) | `prints/C8-github-actions-validate.png` |
 | C9 | ✅ Feita (Docker Lint #2, Success) | `prints/C9-github-actions-docker-lint.png` |
 | C9b | ✅ Complementar: `gh run list` no terminal (Docker Lint ✓) | `prints/C9b-gh-run-list-terminal.png` |
-| C10–C15 | ⏳ Pendentes | — |
+| C10 | ⏳ Pendente (sem secrets no repositório; workflow não passa `ssh_allowed_cidr`) | — |
+| C11 | ⏳ Pendente (o `wwwroot` do Moodle na EC2 aponta para um DNS antigo) | — |
+| C12 | ✅ Substituto: `terraform state list` (a saída original do apply não foi guardada) | `prints/C12-terraform-state-list.png` |
+| C13 | ✅ Feita (valores do estado de 29/11/2026) | `prints/C13-terraform-output.png` |
+| C14 | ✅ Feita (AWS CLI, 08/12/2026) | `prints/C14-vpc-subnets.png` |
+| C15 | ✅ Feita (AWS CLI, 08/12/2026, IP do SSH mascarado) | `prints/C15-security-groups.png` |
 
-As capturas feitas estão descritas em `07-moodle/resultados.md` e `01-docker/resultados.md`.
+As capturas feitas estão descritas em `01-docker/`, `02-terraform/`, `03-cicd/`,
+`06-aws/` e `07-moodle/` (arquivos `resultados.md`).
 
 ---
 

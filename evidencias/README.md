@@ -47,7 +47,7 @@ não uma nota atribuída.
 
 ## Capturas de tela
 
-Feitas (em `prints/`, descritas em `01-docker/resultados.md` e `07-moodle/resultados.md`):
+Feitas (em `prints/`, descritas nos arquivos `resultados.md` de cada pasta):
 
 | ID | Captura | Arquivo |
 |---|---|---|
@@ -59,8 +59,16 @@ Feitas (em `prints/`, descritas em `01-docker/resultados.md` e `07-moodle/result
 | C8 | GitHub Actions: Terraform Validate #2 com status Success | `prints/C8-github-actions-validate.png` |
 | C9 | GitHub Actions: Docker Lint #2 com status Success | `prints/C9-github-actions-docker-lint.png` |
 | C9b | Terminal com `gh run list`: Docker Lint ✓ (complementar) | `prints/C9b-gh-run-list-terminal.png` |
+| C2 (parcial) | Painel do Moodle local com usuário logado em 08/12/2026 | `prints/C2-moodle-local-painel-logado.png` |
+| C2b | Containers locais + HTTP 200 da página de login | `prints/C2b-moodle-local-http-login.png` |
+| C3 | EC2 `i-00c02a315fdea5de2` running (AWS CLI, 08/12/2026) | `prints/C3-ec2-running.png` |
+| C4 | RDS `moodle-challenge-db` available (AWS CLI, 08/12/2026) | `prints/C4-rds-available.png` |
+| C12 (substituto) | `terraform state list` com os 14 recursos gerenciados | `prints/C12-terraform-state-list.png` |
+| C13 | `terraform output` com os 5 outputs | `prints/C13-terraform-output.png` |
+| C14 | VPC e 3 subnets (AWS CLI, 08/12/2026) | `prints/C14-vpc-subnets.png` |
+| C15 | Security Groups da EC2 e do RDS (AWS CLI, 08/12/2026) | `prints/C15-security-groups.png` |
 
-Pendentes: C2, C3, C4, C6 e C10 a C15. Instruções em `CAPTURAS-PENDENTES.md`.
+Pendentes: formulário de login do C2, C6, C10 e C11. Instruções em `CAPTURAS-PENDENTES.md`.
 
 ## Resultados de testes automáticos
 - pytest: **66/66 passed** (04/12/2026 e 07/12/2026)

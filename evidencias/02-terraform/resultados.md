@@ -43,3 +43,28 @@ terraform/
 - wwwroot: http://ec2-44-203-244-81.compute-1.amazonaws.com ✅
 - dbhost: moodle-challenge-db.co19khhgwqgm.us-east-1.rds.amazonaws.com ✅
 - pg_isready: accepting connections ✅
+
+---
+
+## Capturas de tela (08/12/2026)
+
+Comandos executados no WSL (Ubuntu), na pasta `terraform/`, com Terraform v1.16.4.
+Os dois comandos apenas leem o arquivo de estado local e não acessam a AWS.
+
+### C12 — Recursos registrados no estado (substituto da saída do apply)
+![terraform state list](../prints/C12-terraform-state-list.png)
+
+A saída original do `terraform apply` não foi guardada e não pode ser gerada de novo
+sem executar outro `apply`. Como substituto, o `terraform state list` mostra os
+**14 recursos gerenciados** registrados no `terraform.tfstate` (de 29/11/2026), o mesmo
+número do "Apply complete! Resources: 14 added". Além deles, o estado tem 3 data
+sources, que são só leitura.
+
+### C13 — terraform output
+![terraform output](../prints/C13-terraform-output.png)
+
+Os 5 outputs raiz são exportados: `ec2_public_dns`, `moodle_url`, `rds_endpoint`,
+`ssh_command` e `vpc_id`.
+Os valores refletem o estado gravado em 29/11/2026. O DNS mostrado
+(`ec2-44-211-57-122`) é de uma sessão anterior do Learner Lab. O DNS atual da mesma
+instância está em `06-aws/resultados.md`.
