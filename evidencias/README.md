@@ -29,17 +29,17 @@ não uma nota atribuída.
 |---|---|---|---|
 | Docker local | 20 | ✅ Funcional. ⚠️ Teste de persistência com `docker compose restart` ainda não registrado | 16–20 |
 | Terraform | 35 | ✅ Aplicado e validado | 30–35 |
-| CI/CD | 15 | ⚠️ Docker Lint aprovado; Terraform Validate, Terraform Plan e Health Check sem execução aprovada | 4–15 |
+| CI/CD | 15 | ⚠️ Docker Lint e Terraform Validate aprovados; Terraform Plan e Health Check não executados | 9–15 |
 | Arquitetura | 20 | ✅ Arquivo completo | 17–20 |
 | Segurança | 10 | ✅ Todos os critérios atendidos | 10 |
-| **TOTAL** | **100** | | **77–100** |
+| **TOTAL** | **100** | | **82–100** |
 
 ### Execuções no GitHub Actions (situação em 07/12/2026)
 
 | Workflow | Última execução | Resultado |
 |---|---|---|
 | Docker Lint | push do commit `93d68ee` (07/12/2026) | ✅ success |
-| Terraform Validate | `workflow_dispatch` de 07/12/2026, anterior à correção do `if: hashFiles()` | ❌ startup_failure. Precisa ser disparado novamente |
+| Terraform Validate | `workflow_dispatch` do commit `1db108d` (07/12/2026), run 47948414763 | ✅ success |
 | Terraform Plan | — | ⏳ Não executado |
 | Moodle Health Check | — | ⏳ Não executado |
 
@@ -56,8 +56,11 @@ Feitas (em `prints/`, descritas em `01-docker/resultados.md` e `07-moodle/result
 | C1c | Containers `moodle` e `db` no Docker Desktop | `prints/C1c-docker-desktop-containers.png` |
 | C5 | Página inicial do Moodle na EC2 | `prints/C5-moodle-ec2-homepage.png` |
 | C7 | Painel do administrador na EC2 (implantação anterior) | `prints/C7-moodle-ec2-admin.png` |
+| C8 | GitHub Actions: Terraform Validate #2 com status Success | `prints/C8-github-actions-validate.png` |
+| C9 | GitHub Actions: Docker Lint #2 com status Success | `prints/C9-github-actions-docker-lint.png` |
+| C9b | Terminal com `gh run list`: Docker Lint ✓ (complementar) | `prints/C9b-gh-run-list-terminal.png` |
 
-Pendentes: C2, C3, C4, C6 e C8 a C15. Instruções em `CAPTURAS-PENDENTES.md`.
+Pendentes: C2, C3, C4, C6 e C10 a C15. Instruções em `CAPTURAS-PENDENTES.md`.
 
 ## Resultados de testes automáticos
 - pytest: **66/66 passed** (04/12/2026 e 07/12/2026)

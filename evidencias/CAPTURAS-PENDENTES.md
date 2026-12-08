@@ -16,7 +16,10 @@ Salve cada imagem na pasta `evidencias/prints/` com o nome indicado.
 | C5 | ✅ Feita | `prints/C5-moodle-ec2-homepage.png` |
 | C6 | ⏳ Pendente | — |
 | C7 | ✅ Feita (implantação anterior, DNS `ec2-44-211-57-122`) | `prints/C7-moodle-ec2-admin.png` |
-| C8–C15 | ⏳ Pendentes | — |
+| C8 | ✅ Feita (Terraform Validate #2, Success) | `prints/C8-github-actions-validate.png` |
+| C9 | ✅ Feita (Docker Lint #2, Success) | `prints/C9-github-actions-docker-lint.png` |
+| C9b | ✅ Complementar: `gh run list` no terminal (Docker Lint ✓) | `prints/C9b-gh-run-list-terminal.png` |
+| C10–C15 | ⏳ Pendentes | — |
 
 As capturas feitas estão descritas em `07-moodle/resultados.md` e `01-docker/resultados.md`.
 
