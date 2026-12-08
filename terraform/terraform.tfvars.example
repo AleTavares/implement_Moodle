@@ -4,7 +4,7 @@
 
 aws_region        = "<região AWS, ex: us-east-1>"
 project_name      = "<nome do projeto, ex: moodle-ads>"
-ec2_instance_type ="<tipo da instância EC2, ex: t3.medium>"
+ec2_instance_type = "<tipo da instância EC2, ex: t3.medium>"
 
 # TODO: Preencha com sua chave pública SSH no formato OpenSSH antes do `terraform apply`
 ec2_public_key = "<chave pública SSH no formato OpenSSH>"
