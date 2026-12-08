@@ -24,7 +24,8 @@ usermod -aG docker ec2-user
 echo "[user-data] Instalando Docker Compose v2..."
 mkdir -p /usr/local/lib/docker/cli-plugins
 
-COMPOSE_URL="https://github.com/docker/compose/releases/latest/download/docker-compose-linux-x86_64"
+COMPOSE_VERSION="v2.29.7"
+COMPOSE_URL="https://github.com/docker/compose/releases/download/$${COMPOSE_VERSION}/docker-compose-linux-x86_64"
 curl -fsSL "$COMPOSE_URL" -o /usr/local/lib/docker/cli-plugins/docker-compose
 chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
 
@@ -52,6 +53,12 @@ MOODLE_DATABASE_PASSWORD=${db_password}
 MOODLE_USERNAME=admin
 MOODLE_PASSWORD=${moodle_admin_password}
 MOODLE_SITE_NAME=Moodle Challenge AWS
+# SSL obrigatorio no RDS PostgreSQL 15 (rds.force_ssl=1). Os caminhos
+# inexistentes evitam que a libpq tente ler /root/.postgresql como usuario
+# do Apache (erro "Permission denied" no certificado de cliente).
+PGSSLMODE=require
+PGSSLCERT=/tmp/nonexistent.crt
+PGSSLKEY=/tmp/nonexistent.key
 EOF
 
 # =============================================================================
@@ -60,7 +67,7 @@ EOF
 cat > /opt/moodle/docker-compose.yml << 'COMPOSEFILE'
 services:
   moodle:
-    image: bitnami/moodle:latest
+    image: bitnamilegacy/moodle:4.5.4
     restart: unless-stopped
     ports:
       - "80:8080"

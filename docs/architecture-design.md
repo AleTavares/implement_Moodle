@@ -95,7 +95,7 @@ O Internet Gateway `moodle-challenge-igw` está associado à VPC e é o ponto de
 
 **Regras de ingresso:**
 - Porta `80/tcp` de `0.0.0.0/0` — acesso HTTP ao Moodle por qualquer origem
-- Porta `22/tcp` de `var.ssh_allowed_cidr` (padrão `0.0.0.0/0`, restrível via variável) — acesso SSH
+- Porta `22/tcp` de `var.allowed_ssh_cidr` (sem valor padrão; deve ser o IP do operador, `x.x.x.x/32`) — acesso SSH
 
 **Regras de egresso:**
 - Todos os protocolos/portas para `0.0.0.0/0` — permite que a EC2 acesse a internet (download de imagens Docker, atualizações)
@@ -138,7 +138,7 @@ Essa configuração implementa o princípio do menor privilégio: o RDS é inace
 
 **Credenciais como variáveis sensíveis:** `db_password` é declarada como `sensitive = true` no Terraform. Isso impede que a senha apareça em saídas de `terraform plan`/`apply` e nos logs do GitHub Actions. No workflow CI/CD, a senha é injetada via secret `TF_VAR_DB_PASSWORD`.
 
-**SSH restrito por variável:** `ssh_allowed_cidr` é uma variável que pode ser sobrescrita para limitar o acesso SSH ao IP do operador, em vez de `0.0.0.0/0`. O padrão aberto é aceito no contexto do Learner Lab para facilitar o acesso inicial.
+**SSH restrito por variável:** `allowed_ssh_cidr` não tem valor padrão e deve ser informado como o IP do operador (`x.x.x.x/32`), nunca `0.0.0.0/0`.
 
 **LabRole via data source:** o `LabInstanceProfile` é referenciado sem criar novos recursos IAM, respeitando as restrições do AWS Academy. Nenhuma credencial AWS é armazenada na instância ou no código.
 

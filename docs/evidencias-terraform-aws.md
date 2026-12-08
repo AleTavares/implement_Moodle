@@ -1,7 +1,7 @@
 # Evidências — Infraestrutura Terraform AWS (Categoria 2 — 35 pts)
 
 **Aluno:** Matheus Mantovani | **RA:** 1120245  
-**Data:** 2026-12-03  
+**Data:** 2026-12-03 (deploy inicial) e 2026-12-08 (redeploy da EC2, seção 9)  
 **Conta AWS:** 058264510094 (AWS Academy Learner Lab)  
 **Região:** us-east-1
 
@@ -144,6 +144,53 @@ bash scripts/health-check.sh http://ec2-3-84-80-155.compute-1.amazonaws.com
 |---|---|
 | `http://ec2-3-84-80-155.compute-1.amazonaws.com` | **HTTP 200** |
 | `http://ec2-3-84-80-155.compute-1.amazonaws.com/login/index.php` | **HTTP 200** |
+
+---
+
+## 9. Redeploy da EC2 — 2026-12-08
+
+O `user_data.sh` foi atualizado e a EC2 foi recriada com `terraform apply`. VPC, subnets, security groups e RDS foram mantidos.
+
+```
+Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
+
+Outputs:
+ec2_public_dns      = "ec2-34-207-98-85.compute-1.amazonaws.com"
+rds_endpoint        = "moodle-db.cy54cgak0u3q.us-east-1.rds.amazonaws.com"
+vpc_id              = "vpc-034eeefe2b6ca6a9d"
+```
+
+**Mudanças no `user_data.sh`:**
+
+| Mudança | Motivo |
+|---|---|
+| `bitnami/moodle:latest` → `bitnamilegacy/moodle:4.5.4` | A Bitnami removeu as tags do repositório `bitnami/moodle` no Docker Hub; a imagem antiga não pode mais ser baixada |
+| Docker Compose fixado em `v2.29.7` | Evita que o boot dependa da release mais recente do GitHub |
+| `PGSSLMODE=require`, `PGSSLCERT` e `PGSSLKEY` no `.env` | O RDS PostgreSQL 15 exige SSL (`no pg_hba.conf entry ... no encryption`); os caminhos de certificado evitam o erro `Permission denied` em `/root/.postgresql` |
+
+**Problemas encontrados e correção:**
+1. O container reiniciava em loop porque o banco ainda tinha a instalação do Moodle 4.1 do deploy anterior e a imagem 4.5 tentava instalar do zero. Correção: o schema `public` do banco `moodle` foi recriado vazio.
+2. Depois disso, o Moodle respondia HTTP 500 por falta de SSL na conexão com o RDS. Correção: variáveis `PGSSL*` acima.
+
+| Atributo | Valor |
+|---|---|
+| Instance ID | `i-0bde70d40a74adec0` |
+| Imagem Moodle | `bitnamilegacy/moodle:4.5.4` |
+| DNS Público | `ec2-34-207-98-85.compute-1.amazonaws.com` |
+
+```bash
+./scripts/health-check.sh http://ec2-34-207-98-85.compute-1.amazonaws.com
+# [✓] Moodle está respondendo em http://ec2-34-207-98-85.compute-1.amazonaws.com
+```
+
+### Moodle na EC2 — tela de login (redeploy)
+![Moodle AWS — Login (redeploy)](img/evidencias/13-moodle-aws-login.png)
+
+### Moodle na EC2 — dashboard do admin (redeploy)
+![Moodle AWS — Dashboard (redeploy)](img/evidencias/14-moodle-aws-dashboard.png)
+
+### Health check contra a EC2 (redeploy)
+![Health check AWS](img/evidencias/15-health-check-aws.png)
 
 ---
 

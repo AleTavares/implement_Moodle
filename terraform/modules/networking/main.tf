@@ -1,5 +1,10 @@
 # TODO: Adicione NAT Gateway nas subnets privadas se a EC2 precisar de acesso externo sem IP público
 
+# Zonas de disponibilidade da regiao atual (evita AZ fixa no codigo)
+data "aws_availability_zones" "available" {
+  state = "available"
+}
+
 # VPC principal
 resource "aws_vpc" "main" {
   cidr_block           = var.vpc_cidr
@@ -15,7 +20,7 @@ resource "aws_vpc" "main" {
 resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = var.public_subnet_cidr
-  availability_zone       = "us-east-1a"
+  availability_zone       = data.aws_availability_zones.available.names[0]
   map_public_ip_on_launch = true
 
   tags = {
@@ -27,7 +32,7 @@ resource "aws_subnet" "public" {
 resource "aws_subnet" "private_az1" {
   vpc_id            = aws_vpc.main.id
   cidr_block        = var.private_subnet_az1_cidr
-  availability_zone = "us-east-1a"
+  availability_zone = data.aws_availability_zones.available.names[0]
 
   tags = {
     Name = "moodle-subnet-private-az1"
@@ -38,7 +43,7 @@ resource "aws_subnet" "private_az1" {
 resource "aws_subnet" "private_az2" {
   vpc_id            = aws_vpc.main.id
   cidr_block        = var.private_subnet_az2_cidr
-  availability_zone = "us-east-1b"
+  availability_zone = data.aws_availability_zones.available.names[1]
 
   tags = {
     Name = "moodle-subnet-private-az2"

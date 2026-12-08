@@ -38,15 +38,24 @@ Antes de começar, verifique se você tem as seguintes ferramentas instaladas e 
 │   └── docker-compose.yml               #   - Orquestra Moodle + PostgreSQL 15
 ├── docs/                                # Documentação do desafio
 │   ├── architecture-design-template.md  #   - Template do desenho técnico (entrega do aluno)
+│   ├── architecture-design.md           #   - Desenho técnico preenchido (entrega obrigatória)
 │   ├── architecture.md                  #   - Arquitetura de referência (gabarito)
 │   ├── aws-learn-lab-setup.md           #   - Credenciais e limitações do Learn Lab
+│   ├── disaster-simulation.md           #   - Simulação de falhas e lições aprendidas
 │   ├── evaluation-rubric.md             #   - Rubrica de avaliação
+│   ├── evidencias-*.md                  #   - Evidências (Docker local, Terraform/AWS, CI/CD e segurança)
+│   ├── guia-estudo-prova-teorica.md     #   - Guia de estudo para a prova teórica
+│   ├── runbook-rollback-moodle.md       #   - Runbook de rollback
 │   ├── img/                             #   - Imagens usadas na documentação
 │   ├── security-practices.md            #   - Boas práticas de segurança
 │   ├── terraform-guide.md               #   - Guia dos comandos Terraform
 │   └── troubleshooting.md              #   - Problemas comuns e soluções
 ├── scripts/
 │   └── health-check.sh                  # Verificação automatizada do Moodle
+├── terraform/                           # Infraestrutura AWS (módulos networking, compute, database)
+│   ├── main.tf / variables.tf / outputs.tf / versions.tf
+│   ├── terraform.tfvars.example         #   - Copie para terraform.tfvars (ignorado pelo git)
+│   └── modules/{networking,compute,database}/
 ├── tests/                               # Testes de propriedade (pytest + Hypothesis)
 │   ├── conftest.py                      #   - Fixtures compartilhadas (repo_root)
 │   ├── test_architecture_template_sections.py
@@ -65,7 +74,7 @@ Antes de começar, verifique se você tem as seguintes ferramentas instaladas e 
 └── README.md                            # Este arquivo (ponto de entrada)
 ```
 
-> **Nota:** o diretório `terraform/` **não** faz parte do template — você o cria como parte do desafio, instanciando os módulos `networking`, `compute` e `database`. Veja a seção [Infraestrutura AWS com Terraform](#infraestrutura-aws-com-terraform) e o [`CHALLENGE.md`](CHALLENGE.md).
+> **Nota:** o diretório `terraform/` **não** faz parte do template original; ele foi criado como entrega do desafio, instanciando os módulos `networking`, `compute` e `database`. Veja a seção [Infraestrutura AWS com Terraform](#infraestrutura-aws-com-terraform) e o [`CHALLENGE.md`](CHALLENGE.md).
 
 
 
@@ -148,7 +157,7 @@ O repositório inclui pipelines de GitHub Actions em `.github/workflows/`:
 |---|---|---|
 | [`terraform-validate.yml`](.github/workflows/terraform-validate.yml) | `push` / `pull_request` em `main` | Executa `terraform fmt -check` e `terraform validate` (falha listando arquivos com problemas de formatação) |
 | [`docker-lint.yml`](.github/workflows/docker-lint.yml) | `push` / `pull_request` em `main` | Executa `hadolint` no `docker/Dockerfile` |
-| [`terraform-plan.yml`](.github/workflows/terraform-plan.yml) | `workflow_dispatch` | **Stub** com `# TODO:` — você implementa o `terraform plan` configurando os secrets `AWS_ACCESS_KEY_ID` e `AWS_SECRET_ACCESS_KEY` |
+| [`terraform-plan.yml`](.github/workflows/terraform-plan.yml) | `workflow_dispatch` e `pull_request` em `terraform/**` | Executa `init`, `fmt -check`, `validate` e `plan`. Requer os secrets `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` e `TF_VAR_*` |
 | [`health-check.yml`](.github/workflows/health-check.yml) | `workflow_dispatch` (input `moodle_url`) | Torna `health-check.sh` executável e o roda contra a URL informada |
 
 > Cada step dos workflows contém um comentário explicativo descrevendo o que a etapa faz.
