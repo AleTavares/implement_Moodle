@@ -21,7 +21,7 @@ Salve cada imagem na pasta `evidencias/prints/` com o nome indicado.
 | C8 | ✅ Feita (Terraform Validate #2, Success) | `prints/C8-github-actions-validate.png` |
 | C9 | ✅ Feita (Docker Lint #2, Success) | `prints/C9-github-actions-docker-lint.png` |
 | C9b | ✅ Complementar: `gh run list` no terminal (Docker Lint ✓) | `prints/C9b-gh-run-list-terminal.png` |
-| C10 | ⏳ Pendente (sem secrets no repositório; workflow não passa `ssh_allowed_cidr`) | — |
+| C10 | ⏳ Pendente (5 secrets configurados e workflow adaptado; falta disparar) | — |
 | C11 | ⏳ Pendente (o `wwwroot` do Moodle na EC2 aponta para um DNS antigo) | — |
 | C12 | ✅ Substituto: `terraform state list` (a saída original do apply não foi guardada) | `prints/C12-terraform-state-list.png` |
 | C13 | ✅ Feita (valores do estado de 29/11/2026) | `prints/C13-terraform-output.png` |
@@ -90,7 +90,7 @@ As capturas feitas estão descritas em `01-docker/`, `02-terraform/`, `03-cicd/`
 2. Clique em `Terraform Plan`
 3. Clique em `Run workflow`
 4. Aguarde a execução
-**Pré-requisito:** 6 secrets devem estar configurados em Settings → Secrets → Actions
+**Pré-requisito:** 5 secrets configurados em Settings → Secrets and variables → Actions (`AWS`, `MOODLE_KEY`, `IP`, `TF_VAR_DB_PASSWORD`, `TF_VAR_MOODLE_ADMIN_PASSWORD`); atualize o `AWS` antes, pois as credenciais do Lab expiram
 **O que mostrar:** Execução completa (verde ou com erro de credencial expirada)
 **Nome:** `evidencias/prints/C10-github-actions-plan.png`
 

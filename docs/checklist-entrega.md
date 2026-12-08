@@ -53,7 +53,7 @@ Marque cada item após verificar pessoalmente.
 - [x] `docker-lint.yml` implementado (push/PR main)
 - [x] `terraform-plan.yml` implementado (workflow_dispatch, sem stub)
 - [x] `health-check.yml` implementado (workflow_dispatch com moodle_url)
-- [ ] **PENDENTE:** Configurar 6 secrets no GitHub Settings
+- [x] 5 secrets configurados no GitHub Settings (`AWS`, `MOODLE_KEY`, `IP`, `TF_VAR_DB_PASSWORD`, `TF_VAR_MOODLE_ADMIN_PASSWORD`) — existência conferida com `gh secret list` em 08/12/2026 (só os nomes; valores não verificados)
 - [ ] **PENDENTE:** Verificar execuções automáticas na aba Actions (C8, C9)
 - [ ] **PENDENTE:** Disparar terraform-plan.yml via workflow_dispatch (C10)
 - [ ] **PENDENTE:** Disparar health-check.yml com URL da EC2 (C11)

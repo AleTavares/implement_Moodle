@@ -47,10 +47,13 @@ momento em que foi disparado. O resultado final dele está na captura C8.
 
 ## terraform-plan.yml
 Gatilho: workflow_dispatch (input: terraform_dir)
-Steps: checkout → configure-aws-credentials → setup-terraform → init → fmt-check → validate → plan → show
-Secrets necessários: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN,
-                    TF_VAR_ec2_public_key, TF_VAR_db_password, TF_VAR_moodle_admin_password
-Status no código: IMPLEMENTADO (não é stub — sem on:{} nem if:false)
+Steps: checkout → credenciais AWS (arquivo 600, validação + sts) → setup-terraform → init → fmt-check
+       → validate → validação da chave SSH e do IP + plan → resumo (só recursos e ações)
+Secrets necessários: AWS, MOODLE_KEY, IP, TF_VAR_DB_PASSWORD, TF_VAR_MOODLE_ADMIN_PASSWORD
+Status no código: IMPLEMENTADO (não é stub — sem on:{} nem if:false); sem apply/destroy
+Observação: o CI roda com -backend=false e sem o tfstate local, então o plano lista
+            os recursos como "create". Ele comprova a configuração e a autenticação,
+            não a diferença em relação à infraestrutura já existente.
 Execução no GitHub: PENDENTE — requer execução manual via workflow_dispatch com secrets configurados
 
 ## health-check.yml
@@ -60,9 +63,8 @@ Status no código: IMPLEMENTADO e funcional
 Execução no GitHub: PENDENTE — requer URL do Moodle como input
 
 ## Secrets necessários no GitHub (não revelados)
-- AWS_ACCESS_KEY_ID
-- AWS_SECRET_ACCESS_KEY
-- AWS_SESSION_TOKEN
-- TF_VAR_ec2_public_key
-- TF_VAR_db_password
-- TF_VAR_moodle_admin_password
+- AWS (bloco do Learner Lab: aws_access_key_id, aws_secret_access_key, aws_session_token)
+- MOODLE_KEY (chave pública SSH → TF_VAR_ec2_public_key)
+- IP (IP público IPv4 → TF_VAR_ssh_allowed_cidr, com /32)
+- TF_VAR_DB_PASSWORD (→ TF_VAR_db_password)
+- TF_VAR_MOODLE_ADMIN_PASSWORD (→ TF_VAR_moodle_admin_password)

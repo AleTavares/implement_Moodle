@@ -49,7 +49,7 @@
 |---|---|---|---|---|---|
 | `terraform-validate.yml` | 5 | **3–5** | Código completo: checkout+init+fmt-check+validate; gatilho: push/PR main (terraform/**) | ⚠️ PARCIAL | Verificar execução na aba Actions (C8) |
 | `docker-lint.yml` | 4 | **2–4** | Código completo: hadolint + compose config; gatilho: push/PR main (docker/**) | ⚠️ PARCIAL | Verificar execução na aba Actions (C9) |
-| `terraform-plan.yml` | 4 | **2–4** | Código completo: workflow_dispatch, 7 steps, sem stub/TODO; requer 6 secrets | ⚠️ PARCIAL | Executar via workflow_dispatch (C10) |
+| `terraform-plan.yml` | 4 | **2–4** | Código completo: workflow_dispatch, 8 steps, sem stub; requer 5 secrets (AWS, MOODLE_KEY, IP, TF_VAR_DB_PASSWORD, TF_VAR_MOODLE_ADMIN_PASSWORD); sem apply/destroy | ⚠️ PARCIAL | Executar via workflow_dispatch (C10) |
 | `health-check.yml` | 2 | **1–2** | Código completo: workflow_dispatch com input moodle_url, executa health-check.sh | ⚠️ PARCIAL | Executar via workflow_dispatch (C11) |
 
 **Subtotal: 8–15/15** (conservador: 8; se workflows executados: 15)
