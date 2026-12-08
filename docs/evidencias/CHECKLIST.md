@@ -13,14 +13,14 @@ Data: 2026-12-07
 | 04 | `terraform fmt -check` sem erros de formatação | `terraform fmt -check -recursive` | (saída vazia = OK) | ✅ Concluído |
 | 05 | `git log --oneline` mostrando commits do projeto | `git log --oneline -10` | `02-git-log.txt` | ✅ Concluído |
 | 06 | Print da tela do Moodle em `http://localhost:8080` | Captura de tela do navegador | `06-moodle-localhost.png` | ⏳ Pendente — você precisa capturar |
-| 07 | `terraform plan` com credenciais do Learner Lab | `terraform plan` com `~/.aws/credentials` preenchido | `07-terraform-plan.txt` | ⏳ Pendente — requer sessão AWS ativa |
+| 07 | `terraform plan` com credenciais do Learner Lab | `terraform plan` com `~/.aws/credentials` preenchido | `07-terraform-plan.txt` | ✅ Concluído (2026-12-07) |
 | 08 | Print do GitHub Actions — `terraform-validate.yml` verde | Aba Actions do repositório no GitHub | `08-github-actions-validate.png` | ⏳ Pendente — requer push e execução |
 | 09 | Print do GitHub Actions — `terraform-plan.yml` acionado via `workflow_dispatch` | Aba Actions → Terraform Plan → Run workflow | `09-github-actions-plan.png` | ⏳ Pendente — requer secrets configurados |
-| 10 | `terraform apply` completo com recursos criados | `terraform apply` com `terraform.tfvars` real | `10-terraform-apply.txt` | ⏳ Pendente — requer sessão AWS ativa |
-| 11 | Moodle acessível na EC2 (`http://<EC2_DNS>`) | `./scripts/health-check.sh http://<EC2_DNS>` | `11-health-check-ec2.txt` | ⏳ Pendente — requer deploy na AWS |
+| 10 | `terraform apply` completo com recursos criados | `terraform apply` com `terraform.tfvars` real | `10-terraform-apply.txt` | ✅ Concluído (2026-12-07) |
+| 11 | Moodle acessível na EC2 (`http://<EC2_DNS>`) | `./scripts/health-check.sh http://<EC2_DNS>` | `11-health-check-ec2.txt` | ✅ Concluído (2026-12-07) |
 | 12 | Print da tela do Moodle na EC2 | Captura de tela do navegador com DNS da EC2 | `12-moodle-ec2.png` | ⏳ Pendente — requer deploy na AWS |
 | 13 | `pytest tests/ -v` passando 64 testes | `python3 -m pytest tests/ -v` | (saída no terminal) | ✅ Concluído — 64 passed |
-| 14 | `aws sts get-caller-identity` confirmando acesso ao Learn Lab | `aws sts get-caller-identity` | `14-aws-identity.txt` | ⏳ Pendente — requer sessão AWS ativa |
+| 14 | `aws sts get-caller-identity` confirmando acesso ao Learn Lab | `aws sts get-caller-identity` | `14-aws-identity.txt` | ✅ Concluído (2026-12-07) |
 
 ---
 

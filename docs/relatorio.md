@@ -139,7 +139,9 @@ python3 -m pytest tests/ -q
 | **Escapes no templatefile()** — o Terraform interpreta `${VAR}` e `$(cmd)` no `.sh`, causando erro "Invalid expression token" | Os `${}` do bash são escapados como `$${}`; `$()` não precisa de escape; as variáveis do Terraform permanecem como `${var}` |
 | **bitnami/moodle:4 incompatível com PostgreSQL** — a imagem Bitnami passou a requerer licença paga e não suportava o RDS PostgreSQL de forma confiável | Substituída pela imagem própria construída a partir de `docker/Dockerfile` via `git clone` + `docker build` na EC2 |
 | **Variável `moodle_admin_pass` ausente** — o instalador CLI exige `--adminpass` mas este valor não existia como variável Terraform | Adicionada variável `moodle_admin_pass` com `sensitive = true` em `variables.tf` (módulo compute e root), passada via `TF_VAR_moodle_admin_pass` no CI/CD |
-| **Acesso ao AWS Learner Lab encerrado** — a sessão do Learner Lab expirou antes do deploy | O deploy na EC2 e as evidências de execução na AWS ficam pendentes até a abertura de nova sessão no portal AWS Academy |
+| **Acesso ao AWS Learner Lab encerrado** — a primeira tentativa de deploy não foi possível | Deploy feito em 2026-12-07, em nova sessão do Learner Lab, a partir do GitHub Codespaces |
+| **RDS recusou a descrição do subnet group** — havia um travessão no texto | Trocado por hífen em `modules/database/main.tf` |
+| **EC2 recusou o volume de 20 GB** — o filtro `al2023-ami-*` selecionava uma variante da AMI que exige 30 GB | Filtro restrito a `al2023-ami-2023.*-x86_64` (AMI padrão) |
 
 ---
 
@@ -147,7 +149,7 @@ python3 -m pytest tests/ -q
 
 O ambiente Docker local foi configurado, o Moodle instalado com sucesso e validado com HTTP 200. A infraestrutura Terraform está completa em três módulos, passando em `validate` e `fmt -check`. O `user_data.sh` foi reescrito para clonar o repositório, buildar a imagem local e instalar o Moodle via CLI com senha segura. Os workflows de CI/CD estão implementados.
 
-As evidências de deploy na AWS (terraform apply, Moodle na EC2, GitHub Actions com credentials reais) dependem de uma sessão ativa do AWS Learner Lab, que deve ser aberta no portal AWS Academy. Os passos exatos estão documentados em `docs/evidencias/CHECKLIST.md`.
+O deploy na AWS foi feito em 2026-12-07: `terraform apply` criou a infraestrutura, o Moodle foi instalado na EC2 e o health check passou. Ficam pendentes os prints de tela e o workflow Terraform Plan (ver `docs/evidencias/CHECKLIST.md`).
 
 ---
 
@@ -160,5 +162,9 @@ As evidências de deploy na AWS (terraform apply, Moodle na EC2, GitHub Actions 
 | 3 | `terraform validate` — configuração válida | `docs/evidencias/03-terraform-validate.txt` |
 | 4 | Health check local — HTTP 200, título Moodle | `docs/evidencias/04-health-check-local.txt` |
 | 5 | Checklist completo com pendências e instruções | `docs/evidencias/CHECKLIST.md` |
+| 6 | `terraform plan` | `docs/evidencias/07-terraform-plan.txt` |
+| 7 | `terraform apply` e lista de recursos | `docs/evidencias/10-terraform-apply.txt` |
+| 8 | Health check na EC2 | `docs/evidencias/11-health-check-ec2.txt` |
+| 9 | Identidade na AWS | `docs/evidencias/14-aws-identity.txt` |
 
-> Evidências de deploy na AWS (terraform plan/apply, Moodle na EC2, GitHub Actions) ficam pendentes até a abertura de nova sessão no Learner Lab. Veja instruções em `docs/evidencias/CHECKLIST.md`.
+> Prints de tela e o workflow Terraform Plan ainda estão pendentes. Veja `docs/evidencias/CHECKLIST.md`.
