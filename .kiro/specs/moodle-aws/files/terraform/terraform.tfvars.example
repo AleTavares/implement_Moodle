@@ -3,7 +3,7 @@
 # Seu IP público com /32 (descubra com: curl -s https://checkip.amazonaws.com)
 ssh_allowed_cidr = ""
 
-# Conteúdo da chave pública (ex.: saída de cat ~/.ssh/moodle-lab.pub)
+# Conteúdo da chave pública (gere com: ssh-keygen -t ed25519 -f ~/.ssh/moodle-lab -N ""; depois cat ~/.ssh/moodle-lab.pub)
 ec2_public_key = ""
 
 # Usuário master do RDS (letras/dígitos, começando por letra; não use "admin" nem "postgres")
