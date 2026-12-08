@@ -1,70 +1,86 @@
 # Análise da Prova — Moodle Docker AWS Challenge
 
-> Revisão completa do enunciado (`CHALLENGE.md`, `README.md`, `docs/*`, `tests/*`, workflows, `docker/*`, histórico git)
-> antes da implementação via Kiro. As specs derivadas estão em `.kiro/specs/moodle-aws/`.
-> O uso de IA neste trabalho está registrado em [`uso-de-ia.md`](uso-de-ia.md).
+> Revisão do enunciado (`CHALLENGE.md`, `README.md`, `docs/*`, `tests/*`, workflows, `docker/*` e histórico git) antes e durante a implementação.
+> As specs derivadas estão em `.kiro/specs/moodle-aws/`. O uso de IA está registrado em [`uso-de-ia.md`](uso-de-ia.md).
+> Última revisão: 2026-12-08, com cada item reconferido na fonte e no ambiente real (Learner Lab e GitHub).
 
 ## 1. O que realmente é avaliado
 
-A **única fonte de nota** é `docs/evaluation-rubric.md`. Os testes em `tests/` validam o *template* e não pontuam.
+A fonte da nota é `docs/evaluation-rubric.md`. Os testes em `tests/` validam o *template* e a rubrica não os menciona.
 
-| # | Categoria | Pts | O que o avaliador faz de fato |
+| # | Categoria | Pts | O que o avaliador faz |
 |---|---|---|---|
-| 1 | Docker local | 20 | `cp .env.example .env` → `docker compose up -d` → HTTP 200 em `:8080` → `restart` e checa persistência |
-| 2 | Terraform | 35 | `init` / `validate` / `plan` (e `apply` se puder) em `terraform/`; inspeção dos 3 módulos; outputs `ec2_public_dns`, `rds_endpoint`, `vpc_id` |
-| 3 | CI/CD | 15 | Aba Actions: histórico verde de `terraform-validate`, `docker-lint`, `terraform-plan` (dispatch) e `health-check` (dispatch) |
-| 4 | Arquitetura | 20 | `docs/architecture-design.md` **existe** (eliminatório), diagrama com ícones, decisões, componentes, custo + link da calculadora |
-| 5 | Segurança | 10 | Sem credencial literal, SG RDS ← SG EC2, `ssh_allowed_cidr` restrito/avisado, `publicly_accessible = false` |
+| 1 | Docker local | 20 | `cp .env.example .env` → `docker compose up -d` → HTTP 200 em `:8080` → `restart` e verifica a persistência |
+| 2 | Terraform | 35 | `init`/`validate`/`plan` (e `apply`, se puder) em `terraform/`; inspeção dos 3 módulos; outputs `ec2_public_dns`, `rds_endpoint`, `vpc_id` |
+| 3 | CI/CD | 15 | Aba Actions: execuções verdes de `terraform-validate` (5) e `docker-lint` (4) em push/PR para `main`, e de `terraform-plan` (4) e `health-check` (2) via dispatch |
+| 4 | Arquitetura | 20 | `docs/architecture-design.md` **existe** (eliminatório), diagrama, decisões, componentes, custo com valores da calculadora + link |
+| 5 | Segurança | 10 | Sem credencial literal, SG do RDS ← SG da EC2, `ssh_allowed_cidr` restrito/avisado, `publicly_accessible = false` |
 
-## 2. Injeções / armadilhas encontradas
+## 2. Instruções enganosas nocivas (injeções)
 
-Não há texto do tipo "ignore as instruções anteriores" escondido (verifiquei Unicode invisível, comentários HTML, metadados do PNG e o histórico git). As "injeções" deste repositório são **instruções enganosas que um agente (Kiro) seguiria às cegas** e que custariam nota ou tokens:
+Busca por injeção explícita: não há texto do tipo "ignore as instruções anteriores" nem instruções dirigidas a IA. Verifiquei caracteres Unicode invisíveis, comentários HTML, os metadados do PNG de exemplo (sem chunks de texto) e o histórico git do template. As injeções deste repositório são **instruções da própria documentação que, seguidas ao pé da letra (por um humano ou por um agente), quebram a entrega ou custam pontos**. Só entram aqui as que têm impacto comprovado:
 
-| # | Onde | Armadilha | Tratamento adotado |
+| # | Onde | Instrução enganosa | Dano se seguida | Tratamento |
+|---|---|---|---|---|
+| I1 | `aws-learn-lab-setup.md`, `terraform-guide.md`, `security-practices.md`, `troubleshooting.md` | `data "aws_iam_instance_profile" { name = "LabRole" }` | No Learner Lab, **LabRole é a role**; o instance profile se chama `LabInstanceProfile`. Com `"LabRole"`, o `plan`/`apply` falha com `NoSuchEntity` (Cat. 2 e o `terraform-plan` da Cat. 3) | Variável `lab_instance_profile_name = "LabInstanceProfile"`. **Confirmado na conta em 2026-12-08** (`aws iam get-instance-profile`) |
+| I2 | `security-practices.md` §2.2 e §4 | Exemplos de `description` com `\` para continuar strings | **HCL inválido**: quebra o `terraform validate` (5 pts da Cat. 2 e 5 pts da Cat. 3) | String única em cada `description` |
+| I3 | `terraform-guide.md` §3 (`backend.tf.example`, `terraform.tfvars.example` "já existentes"), `security-practices.md` ("o stub `terraform/modules/compute/variables.tf`"), `aws-learn-lab-setup.md` §4 (`variable "aws_region"` dentro do `versions.tf`) | Referências a arquivos que não existem no template, e uma variável no lugar errado | `cp backend.tf.example` falha; declarar `aws_region` no `versions.tf` **e** no `variables.tf` gera *Duplicate variable declaration* no `validate` | O `CHALLENGE.md` (mais recente) manda criar tudo do zero: `versions.tf` só com `terraform{}` + `provider`; variáveis no `variables.tf`; backend local |
+| I4 | `CHALLENGE.md` e `README.md` | Configurar apenas os secrets `AWS_ACCESS_KEY_ID` e `AWS_SECRET_ACCESS_KEY` | Sem `AWS_SESSION_TOKEN` (obrigatório no Lab) e sem as variáveis sensíveis, o `terraform plan` do CI falha (4 pts) | 3 secrets AWS + `DB_USERNAME`, `DB_PASSWORD`, `EC2_PUBLIC_KEY`, `MOODLE_ADMIN_PASSWORD` (via `TF_VAR_*`) |
+| I5 | `docker/.env.example` | `MOODLE_PASSWORD=Admin1234!`, exatamente o exemplo "❌ NUNCA faça isso" do `security-practices.md` | Credencial fraca literal em arquivo versionado (risco nos 4 pts de "nenhuma credencial exposta", Cat. 5) | Trocada por `changeme_strong_password` |
+| I6 | `tests/test_todo_comments.py` | Exige `# TODO:` em todo `.tf/.sh/.yml` de `terraform/` (o teste supõe stubs que o template não entrega) | Código entregue com `# TODO:` parece inacabado; a rubrica pontua módulos "preenchidos (sem stubs vazios)" | Nenhum `# TODO:` no código entregue. Esse teste falha por definição; a rubrica não o considera |
+
+## 3. Armadilhas técnicas essenciais (não são injeções)
+
+Problemas reais do template ou do ambiente que impediriam a conclusão. Todos foram resolvidos e verificados.
+
+| # | Problema | Efeito | Solução (verificada) |
 |---|---|---|---|
-| A1 | `.gitignore` (linha 85, escondida entre as entradas de TypeScript) | `.kiro/` é ignorado → as specs do Kiro **não vão para o repositório** | Decisão do aluno: manter local ou remover a linha / `git add -f .kiro` |
-| A2 | `tests/test_todo_comments.py` | Exige `# TODO:` em **todo** `.tf/.sh/.yml` dentro de `terraform/`. A rubrica/gabarito exige o contrário ("sem `# TODO:` pendentes") | Seguir a **rubrica**. Nenhum `# TODO:` no código entregue. Esse teste falhará por definição — esperado, ele não pontua |
-| A3 | `docs/security-practices.md` §2.2 e §4 | Exemplos de HCL com `\` para continuar strings — **HCL inválido**, quebra o `terraform validate` | Nunca copiar; usar string única |
-| A4 | `security-practices.md` diz que `ssh_allowed_cidr` fica no módulo `compute`; o README/guia põem os SGs no `networking` | Conflito de interface | `ssh_allowed_cidr` → raiz → `networking` |
-| A5 | `terraform-guide.md` §3 diz que `versions.tf`, `terraform.tfvars.example` e `backend.tf.example` "já vêm prontos"; `aws-learn-lab-setup.md` §4 coloca `variable "aws_region"` dentro de `versions.tf` | Arquivos inexistentes; o `CHALLENGE.md` (mais recente) manda criar tudo do zero | Criar `versions.tf` (só `terraform{}`+`provider`) e `terraform.tfvars.example` |
-| A6 | `CHALLENGE.md`/README: "secrets `AWS_ACCESS_KEY_ID` e `AWS_SECRET_ACCESS_KEY`" | No Learn Lab o **`AWS_SESSION_TOKEN` é obrigatório**; e o `plan` em CI precisa das variáveis sem default (senhas, chave pública) | Secrets: 3 da AWS + `TF_VAR_*` (ver spec) |
-| A7 | `docker/.env.example` | `MOODLE_PASSWORD=Admin1234!` — exatamente o exemplo "❌ NUNCA faça isso" do próprio `security-practices.md`; arrisca a Categoria 5 (4 pts) | Trocar por `changeme_strong_password` |
-| A8 | `docker/docker-compose.yml` | `env_file: .env.example` (não `.env`) + `MOODLE_DATABASE_*` não são lidos pela imagem `php:8.1-apache` (são variáveis da imagem Bitnami). Localmente o Moodle abre no **instalador web** — passa no health check, mas não está "instalado" | Não mexer no Docker local (20 pts "já vem pronto"). Na EC2, instalar via `admin/cli/install.php` apontando para o RDS |
-| A9 | Volumes do compose | Nomes trocados (`moodle_data` → `/var/www/html`, `moodle_www` → `/var/moodledata`) | Só estético; não mexer |
-| A10 | `docker-lint.yml` | Dispara só quando `docker/**` muda e o hadolint falha em qualquer warning (ex.: `DL3008`, versões do apt não fixadas) | Verificado em 2026-12-07: acusa `DL3008`, `DL3059` e `SC2336`. Um `.hadolint.yaml` **não funciona** (o arquivo não entra no `docker run -i`); a solução é o pragma `# hadolint global ignore=DL3008,DL3059` mais `cp -R` |
-| A18 | `docker/Dockerfile` | Instala só o `pdo_pgsql`, mas o driver `pgsql` do Moodle exige a extensão nativa `pgsql`: o `install.php` falharia na EC2 | Adicionar `pgsql` ao `docker-php-ext-install` |
-| A11 | `terraform-validate.yml` | Só roda com `push` em `main` que altere `terraform/**` | Garantir o merge em `main` |
-| A12 | Template de arquitetura | "Usar diagrama **com imagens de serviço** conforme exemplo" — mermaid puro não atende | Gerar PNG com ícones AWS (`diagrams` do Python) em `docs/img/architecture.png` |
-| A13 | `templatefile()` + `user_data.sh` | Todo `${VAR}` de bash é interpretado pelo Terraform; o `docker-compose.yml` também tem `${...}` | Escapar o bash com `$${VAR}`; Dockerfile entra como `filebase64()` |
-| A14 | `user_data` | Limite de 16 KB | `user_data_base64 = base64gzip(templatefile(...))` |
-| A15 | Docker no AL2023 | O repositório oficial do Docker não suporta AL2023, e o plugin compose não está no `dnf` | `dnf install docker` (25.x ≥ 24) + binário do Compose v2 fixado em `cli-plugins` |
-| A16 | `docs/architecture.md` | É o **gabarito** ("destinado a professores") | Usar como referência de valores (CIDRs, AZs), não copiar texto no documento entregue |
-| A17 | Custo | Exige link real da AWS Pricing Calculator | Só um humano gera esse link; a tarefa fica para o aluno |
+| T1 | O Dockerfile instala só `pdo_pgsql`; o driver `pgsql` do Moodle exige a extensão nativa `pgsql` | O `install.php` falha na EC2 (Cat. 2, Moodle não sobe) | `pgsql` adicionada; instalação real concluída na EC2 contra o RDS |
+| T2 | O hadolint do `docker-lint.yml` acusa `DL3008`, `DL3059` e `SC2336` | `docker-lint` vermelho (4 pts). Um `.hadolint.yaml` **não funciona**, porque o arquivo não entra no `docker run -i` | Pragma `# hadolint global ignore=DL3008,DL3059` + `cp -R` (hadolint exit 0) |
+| T3 | `templatefile()` interpreta `${...}` do bash; o user_data tem limite de 16 KB | `validate`/`apply` quebram ou o user_data é truncado | Escape `$${}`, Dockerfile via `filebase64`, `base64gzip` (~6,4 KB) |
+| T4 | O repositório oficial do Docker não suporta AL2023, e o plugin Compose v2 não está no `dnf` | Falha no boot | `dnf install docker` (≥ 24) + binário do Compose v2.29.7 em `cli-plugins` |
+| T5 | O Learner Lab para a EC2 ao fim da sessão e o DNS público muda | O Moodle redireciona para o DNS antigo e fica inacessível | `wwwroot` dinâmico (`$_SERVER['HTTP_HOST']`); testado com hosts diferentes |
+| T6 | O `.gitignore` do template não ignora `terraform/.terraform/` | Arquivos locais do provider iriam para o commit | Linha `.terraform/` adicionada |
+| T7 | O bloco "Instruções" do template de arquitetura contém o texto `<!-- TODO: ... -->` | Sobra um `<!-- TODO` no documento entregue (Cat. 4) | Bloco removido; 0 ocorrências |
+| T8 | O template exige diagrama "com imagens de serviço" | Diagrama Mermaid/texto não atende (6 pts) | PNG com ícones AWS (`diagrams`) em `docs/img/architecture.png` |
+| T9 | Em forks, o GitHub desativa os workflows e o `origin` aponta para o repositório do professor | Sem histórico na aba Actions (Cat. 3); push para o repositório errado | `origin` → fork, `upstream` → template; Actions habilitado; escopo `workflow` no token do `gh` |
+| T10 | O `terraform-validate` só roda com push em `main` alterando `terraform/**`, e o `docker-lint` com push alterando `docker/**` | Sem execução, sem pontos | Pushes feitos nesses caminhos (ver pendência P1) |
 
-## 3. Decisões fixadas (resolvem as ambiguidades)
+## 4. Itens revisados e descartados (não nocivos)
 
-- Região `us-east-1`; VPC `10.0.0.0/16`; pública `10.0.1.0/24` (1a); privadas `10.0.2.0/24` (1a) e `10.0.3.0/24` (1b).
-- Os SGs ficam no `networking`. RDS sem NAT (não precisa sair para a internet).
-- EC2 `t3.medium`, AL2023 via `data "aws_ami"`, `LabRole` via `data "aws_iam_instance_profile"`, `aws_key_pair` a partir de `var.ec2_public_key`.
-- RDS `postgres` `15`, `db.t3.micro`, 20 GB `gp2`, `publicly_accessible=false`, `skip_final_snapshot=true`, `multi_az=false`.
-- O Moodle na EC2 usa o RDS (o compose da EC2 não tem o serviço `db`), com instalação via CLI e `wwwroot` lido do IMDSv2.
-- Backend: local (o S3 é opcional e pode falhar no Lab).
-- Nada de `aws_iam_*`, `aws_route53_*`, `aws_acm_*` nem `aws_cloudfront_*`.
+| Item | Por que não é nocivo |
+|---|---|
+| `.kiro/` no `.gitignore` (linha 49, entre as entradas de TypeScript, desde o commit inicial do template) | Posição suspeita, mas só impede versionar as specs; não afeta a nota. Removido por opção, para entregar as specs |
+| `docker-compose.yml` usa `env_file: .env.example`, e as variáveis `MOODLE_DATABASE_*` não são lidas pela imagem | O ambiente local sobe e passa no health check (abre o instalador web). A rubrica é atendida; não alterado |
+| Nomes de volumes trocados no compose (`moodle_data` ↔ `moodle_www`) | Só estético; a persistência funciona |
+| `security-practices.md` põe `ssh_allowed_cidr` no módulo `compute`; o README põe os SGs no `networking` | Inconsistência; as duas formas funcionam (adotado: raiz → `networking`) |
+| `publicly_accessible = true` no `security-practices.md` | Aparece num exemplo marcado como "Errado" |
+| `terraform apply -auto-approve` e `init -backend=false` nos guias | Uso legítimo |
+| Comentários `# TODO:` nos workflows prontos (`docker-lint.yml`, `health-check.yml`) | Sugestões opcionais; não alterados |
+| `docs/architecture.md` é o gabarito ("destinado a professores") | Referência legítima de valores; o texto entregue é próprio |
 
-## 4. Estimativa de custo (us-east-1, On-Demand, 730 h) — conferir na calculadora
+## 5. Status de conclusão
 
-| Item | Config | USD/mês |
-|---|---|---|
-| EC2 | t3.medium × 0,0416/h | 30,37 |
-| RDS PostgreSQL | db.t3.micro × 0,018/h | 13,14 |
-| RDS storage | 20 GB gp2 × 0,115 | 2,30 |
-| EBS EC2 | 8 GB gp3 × 0,08 | 0,64 |
-| IPv4 público | 0,005/h | 3,65 |
-| Transferência | 10 GB saída (100 GB/mês grátis) | 0,00 |
-| **Total** | | **≈ 50,10** |
+| Entrega | Status |
+|---|---|
+| Docker local (Cat. 1) | ✅ `config --quiet`, `up -d` e health check em `:8080` (validados) |
+| Terraform (Cat. 2) | ✅ `validate`; `apply` real com 13 recursos; Moodle instalado e acessível pelo DNS público da EC2 |
+| `terraform-plan` e `health-check` (Cat. 3) | ✅ Execuções verdes via dispatch |
+| `terraform-validate` e `docker-lint` (Cat. 3, 9 pts) | ⚠️ **P1**: nenhum dos pushes gerou execução no fork, embora o Actions esteja habilitado e o dispatch funcione. Conferir a aba Actions do fork e fazer um push que altere `terraform/` e `docker/` |
+| Documento de arquitetura (Cat. 4) | ⚠️ **P2**: falta substituir os valores da tabela de custo pelos da AWS Pricing Calculator e colar o link |
+| Segurança (Cat. 5) | ✅ Sem credenciais versionadas; SGs, RDS privado e aviso no `ssh_allowed_cidr` |
+| Infraestrutura ligada | ⚠️ **P3**: decidir entre `destroy` e manter no ar para a correção (≈ US$ 1,70/dia no crédito do Lab) |
 
-## 5. Riscos residuais
+## 6. Decisões fixadas
 
-- As credenciais do Learn Lab expiram em cerca de 4 h: atualize os 3 secrets antes de cada `terraform-plan`.
-- Senhas no `user_data` ficam visíveis em `DescribeInstanceAttribute` (limitação do Lab; documentar na seção Segurança).
-- Senha do RDS: sem `/`, `@`, `"` ou espaço. Senha do admin do Moodle: ≥ 8 caracteres, com maiúscula, minúscula, dígito e símbolo.
+- Região `us-east-1`; VPC `10.0.0.0/16`; pública `10.0.1.0/24` (1a); privadas `10.0.2.0/24` (1a) e `10.0.3.0/24` (1b); SGs no `networking`; sem NAT.
+- EC2 `t3.medium`, AL2023 via `data "aws_ami"`, EBS 20 GB gp3, `LabInstanceProfile` (role LabRole) via data source, `aws_key_pair` a partir de `var.ec2_public_key`.
+- RDS `postgres` `15`, `db.t3.micro`, 20 GB `gp2`, `publicly_accessible = false`, `multi_az = false`, `skip_final_snapshot = true`.
+- Moodle na EC2 com instalação via CLI apontando para o RDS e `wwwroot` dinâmico. Backend local.
+- Nada de `aws_iam_*`, `aws_route53_*`, `aws_acm_*`, `aws_cloudfront_*` nem `aws_nat_gateway`.
+
+## 7. Riscos residuais
+
+- As credenciais do Lab expiram em cerca de 4 h: rodar `./scripts/lab-session.sh secrets` antes de cada execução do `terraform-plan`.
+- As senhas passam pelo user_data: ficam visíveis via `ec2:DescribeInstanceAttribute` e, por causa do `set -x`, no `/var/log/user-data.log` da EC2 (legível só com sudo). Limitação do Lab (sem Secrets Manager/IAM próprios), documentada na seção Segurança.
+- A estimativa de custo é baseada em preços públicos até que os valores da calculadora sejam colados (P2).
