@@ -149,7 +149,7 @@ python3 -m pytest tests/ -q
 
 O ambiente Docker local foi configurado, o Moodle instalado com sucesso e validado com HTTP 200. A infraestrutura Terraform está completa em três módulos, passando em `validate` e `fmt -check`. O `user_data.sh` foi reescrito para clonar o repositório, buildar a imagem local e instalar o Moodle via CLI com senha segura. Os workflows de CI/CD estão implementados.
 
-O deploy na AWS foi feito em 2026-12-07: `terraform apply` criou a infraestrutura, o Moodle foi instalado na EC2 e o health check passou. Ficam pendentes os prints de tela e o workflow Terraform Plan (ver `docs/evidencias/CHECKLIST.md`).
+O deploy na AWS foi feito em 2026-12-07: `terraform apply` criou a infraestrutura, o Moodle foi instalado na EC2 e o health check passou. Ficam pendentes o print do Moodle local e o workflow Terraform Plan (ver `docs/evidencias/CHECKLIST.md`).
 
 ---
 
@@ -167,4 +167,4 @@ O deploy na AWS foi feito em 2026-12-07: `terraform apply` criou a infraestrutur
 | 8 | Health check na EC2 | `docs/evidencias/11-health-check-ec2.txt` |
 | 9 | Identidade na AWS | `docs/evidencias/14-aws-identity.txt` |
 
-> Prints de tela e o workflow Terraform Plan ainda estão pendentes. Veja `docs/evidencias/CHECKLIST.md`.
+> O print do Moodle local e o workflow Terraform Plan ainda estão pendentes. Veja `docs/evidencias/CHECKLIST.md`.
