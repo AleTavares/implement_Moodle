@@ -15,7 +15,6 @@ jobs:
   terraform-plan:
     name: Terraform Plan
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('terraform/versions.tf') != '' }}
 
     env:
       TF_IN_AUTOMATION: "true"
