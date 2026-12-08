@@ -69,10 +69,10 @@ A entrega está completa quando `terraform fmt -check -recursive`, `terraform va
   - [x] 8.6 Atualizar a linha do compute em `docs/processo-desenvolvimento.md` ("a criar" → `.kiro/specs/terraform-compute/`)
   - _Requisitos: 7.1_
 
-- [ ] 9. Validação na AWS (usuário, com credenciais)
+- [x] 9. Validação na AWS (usuário, com credenciais)
   - [x] 9.1 `terraform plan` → `Plan: 13 to add` (confirmado pelo usuário)
   - [x] 9.2 `terraform apply`; aguardar ~15 min; `./scripts/health-check.sh http://<ec2_public_dns>` → exit 0 (confirmado pelo usuário: boot concluído em ~8 min, "Moodle disponível" no console da EC2, health check exit 0)
-  - [ ] 9.3 `terraform destroy` ao final da sessão do Lab
+  - [x] 9.3 `terraform destroy` ao final da sessão do Lab (confirmado pelo usuário)
   - _Requisitos: 7.2, 7.3_
 
 ---
