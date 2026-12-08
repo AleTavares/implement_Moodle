@@ -31,6 +31,18 @@ module "database" {
 module "compute" {
   source = "./modules/compute"
 
-  project_name = var.project_name
-  aws_region   = var.aws_region
+  project_name      = var.project_name
+  ec2_instance_type = var.ec2_instance_type
+  ec2_public_key    = var.ec2_public_key
+
+  public_subnet_id      = module.networking.public_subnet_id
+  ec2_security_group_id = module.networking.ec2_security_group_id
+
+  db_host     = module.database.rds_endpoint
+  db_port     = module.database.rds_port
+  db_name     = var.db_name
+  db_username = var.db_username
+  db_password = var.db_password
+
+  moodle_admin_password = var.moodle_admin_password
 }

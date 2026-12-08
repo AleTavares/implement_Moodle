@@ -1,13 +1,12 @@
-# TODO: Outputs serão preenchidos na spec terraform-compute com os valores reais da instância EC2.
+# TODO: em produção, expor também o IP elástico (aws_eip) para que o endereço
+# não mude quando a instância for parada e iniciada.
 
 output "ec2_public_dns" {
-  # TODO: Será preenchido na spec terraform-compute com aws_instance.main.public_dns.
-  value       = null
-  description = "DNS público da instância EC2 (preenchido na spec terraform-compute)."
+  description = "DNS público da instância EC2 (acesso ao Moodle via http://<dns>)."
+  value       = aws_instance.moodle.public_dns
 }
 
 output "ec2_instance_id" {
-  # TODO: Será preenchido na spec terraform-compute com aws_instance.main.id.
-  value       = null
-  description = "ID da instância EC2 (preenchido na spec terraform-compute)."
+  description = "ID da instância EC2 que executa o Moodle."
+  value       = aws_instance.moodle.id
 }

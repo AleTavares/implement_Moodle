@@ -8,7 +8,7 @@ O restante foi feito com o Claude Code, mantendo o mesmo processo de specs (requ
 | Correções do ambiente Docker | Kiro | `.kiro/specs/docker-local-fixes/` |
 | Terraform: rede e banco (tarefas 1–9) | Kiro | `.kiro/specs/terraform-rede-banco/` |
 | Terraform: verificação final (tarefa 10) e validação de `ssh_allowed_cidr` | Claude Code | `.kiro/specs/terraform-rede-banco/` (`tasks.md`, tarefa 10) |
-| Terraform: compute, `user_data.sh` | Claude Code | a criar: `.kiro/specs/terraform-compute/` |
+| Terraform: compute, `user_data.sh` | Claude Code | `.kiro/specs/terraform-compute/` |
 | CI/CD (`terraform-plan.yml`) e documentação de arquitetura | Claude Code | a definir |
 
 A fronteira também aparece no histórico do Git: o commit `4be0e7d` é o último feito com o Kiro.
