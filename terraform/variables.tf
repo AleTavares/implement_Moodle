@@ -74,6 +74,7 @@ variable "ssh_allowed_cidr" {
     Consulte seu IP em: https://checkip.amazonaws.com
   EOT
   type        = string
+  sensitive   = true
   # No default — must be set explicitly to prevent accidental 0.0.0.0/0 exposure.
 
   validation {
