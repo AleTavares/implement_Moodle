@@ -1,0 +1,6 @@
+# Força final de linha LF nos arquivos executados ou lidos em Linux.
+# O Git do Windows converte para CRLF na cópia local; o bash da EC2 quebraria
+# com o "\r" no fim das linhas do user_data (erro "$'\r': command not found").
+*.sh              text eol=lf
+docker/Dockerfile text eol=lf
+docker/*.yml      text eol=lf
