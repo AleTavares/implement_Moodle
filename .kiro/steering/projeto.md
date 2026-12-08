@@ -19,7 +19,7 @@ Regras fixas para todas as specs deste repositório. Referências oficiais (cons
 
 ## 2. Ambientes e sintaxe de comandos
 
-- O Kiro executa comandos no **PowerShell** (Windows). O usuário usa **WSL (bash)**.
+- O agente que gera o código (Kiro até a spec `terraform-rede-banco`; Claude Code a partir daí) executa comandos no terminal **WSL (bash)**, onde estão o Terraform (`/usr/bin/terraform`) e o AWS CLI. O agente roda apenas `terraform fmt`, `init`, `validate` e `pytest` (não precisam de credenciais). `terraform plan` e `apply` são executados **só pelo usuário**.
 - GitHub Actions roda em `ubuntu-latest`: comandos em workflows e scripts `.sh` são **sempre bash**. Nunca use `Get-Content`, `Select-String` ou outra sintaxe PowerShell em workflows ou `.sh`.
 - Arquivos `.sh` devem ter final de linha **LF**.
 
@@ -33,15 +33,15 @@ Regras fixas para todas as specs deste repositório. Referências oficiais (cons
 ## 4. Restrições do AWS Learn Lab (violar = `AccessDenied` no apply)
 
 - **Proibido declarar:** `aws_iam_role`, `aws_iam_user`, `aws_iam_instance_profile`, `aws_iam_role_policy`, `aws_route53_*`, `aws_acm_*`, `aws_cloudfront_*`.
-- IAM da EC2: `data "aws_iam_instance_profile"` com `name = "CONFIRMAR: LabInstanceProfile ou LabRole"`.
-- Região `us-east-1`. AZs: `us-east-1a` e `us-east-1b` (CONFIRMAR disponibilidade na conta).
+- IAM da EC2: `data "aws_iam_instance_profile"` com `name = "LabInstanceProfile"`.
+- Região `us-east-1`. AZs: `us-east-1a` e `us-east-1b` (confirmadas na conta).
 - Acesso só por HTTP (porta 80) no DNS público da EC2. Sem HTTPS, Route 53 ou CDN.
 - Credenciais são temporárias (com `aws_session_token`) e **nunca** são escritas em arquivos do repositório.
 
 ## 5. Terraform
 
 - Estrutura: `terraform/{versions.tf, main.tf, variables.tf, outputs.tf, terraform.tfvars.example}` + `terraform/modules/{networking,database,compute}/`.
-- Provider `hashicorp/aws` `~> 5.0`; `required_version` = CONFIRMAR (versão instalada).
+- Provider `hashicorp/aws` `~> 5.0`; `required_version = "~> 1.9"` (local 1.16; o CI usa a versão mais recente).
 - Rodar sempre `terraform fmt -recursive` e `terraform validate` antes de concluir.
 - `.gitignore` deve cobrir, **antes do primeiro `terraform init`**: `.terraform/`, `*.tfstate`, `*.tfstate.*`, `tfplan`, `*.tfplan`, `crash.log`. O `.terraform.lock.hcl` **é versionado**.
 - Arquitetura (referência: `docs/architecture.md`):

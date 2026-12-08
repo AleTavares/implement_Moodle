@@ -1,0 +1,37 @@
+# =============================================================================
+# Docker Compose — Moodle em produção (EC2 na AWS)
+# =============================================================================
+# Usado só na EC2: o user_data.sh grava este arquivo como
+# /opt/moodle/docker-compose.yml. Não há serviço "db": o banco é o RDS.
+# O .env (host do RDS, senhas, wwwroot) é criado pelo user_data.sh na EC2.
+# Para o ambiente local, use docker-compose.yml (Moodle + PostgreSQL).
+# =============================================================================
+
+services:
+
+  # TODO: em produção, publicar a imagem num registry (ECR) e usar "image:"
+  #       em vez de construir a imagem na própria EC2 a cada instância nova.
+  moodle:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    # Porta 80 do host: o acesso é pelo DNS público da EC2, sem HTTPS (Learn Lab)
+    ports:
+      - "80:80"
+
+    # Conexão com o RDS e senha do admin, lidas pelo install.php dentro do contêiner
+    env_file:
+      - .env
+
+    volumes:
+      # Código do Moodle + config.php (a instalação não se repete após reinício)
+      - moodle_html:/var/www/html
+      # Arquivos enviados pelos usuários (dataroot do Moodle)
+      - moodle_data:/var/moodledata
+
+volumes:
+  moodle_html:
+  moodle_data:
