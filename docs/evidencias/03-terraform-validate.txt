@@ -1,0 +1,5 @@
+$ terraform -chdir=terraform validate
+Success! The configuration is valid.
+
+Executado em: 2026-12-07
+Terraform v1.16.2 | provider AWS v5.100.0

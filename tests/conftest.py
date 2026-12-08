@@ -16,6 +16,25 @@ directly and continue to work unchanged — this fixture is purely additive.
 from pathlib import Path
 
 import pytest
+from hypothesis import HealthCheck, settings
+
+# ---------------------------------------------------------------------------
+# Hypothesis profile — deadline relaxado para ambientes Windows/CI
+#
+# O teste test_git_ignores_sensitive_filenames chama git check-ignore via
+# subprocess. No Windows o primeiro spawn de processo Git pode levar >200 ms
+# (aquecimento do antivírus / loader), ultrapassando o deadline padrão de
+# 200 ms do Hypothesis e gerando FlakyFailure intermitente.
+#
+# Registrar um profile com deadline=2000ms e suprimir o health-check
+# too_slow elimina essa falha de timing sem alterar a lógica dos testes.
+# ---------------------------------------------------------------------------
+settings.register_profile(
+    "default",
+    deadline=2000,
+    suppress_health_check=[HealthCheck.too_slow],
+)
+settings.load_profile("default")
 
 
 @pytest.fixture

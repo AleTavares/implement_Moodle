@@ -1,0 +1,6 @@
+$ docker compose ps
+NAME              IMAGE           COMMAND                   SERVICE   CREATED          STATUS                    PORTS
+docker-db-1       postgres:15     "docker-entrypoint.s…"    db        16 minutes ago   Up 16 minutes (healthy)   5432/tcp
+docker-moodle-1   docker-moodle   "docker-php-entrypoint"   moodle    16 minutes ago   Up 16 minutes             0.0.0.0:8080->80/tcp
+
+Executado em: 2026-12-07

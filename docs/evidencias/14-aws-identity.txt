@@ -1,0 +1,5 @@
+{
+    "UserId": "AROAWY6HQUE7K5QAIGIRS:user5497434=Gabriel",
+    "Account": "465885503806",
+    "Arn": "arn:aws:sts::465885503806:assumed-role/voclabs/user5497434=Gabriel"
+}

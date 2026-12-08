@@ -1,0 +1,9 @@
+$ git log --oneline -10
+32c533b Adiciona prompt de finalizacao do desafio para o Kiro
+50daead Implementa Terraform, workflow e documentacao de arquitetura (Kiro)
+191263e DOC: Ajuste no Challenge
+2ef26ac DOC: Ajustes na documentacao
+6446a2e DOC: Ajustes na documentacao
+c837bdd DOC: Ajustes nos logos de starus
+2f82ced Adiciona template do Moodle Docker AWS Challenge
+a6d4cd2 Initial commit
