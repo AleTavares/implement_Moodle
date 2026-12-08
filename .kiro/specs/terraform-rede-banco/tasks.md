@@ -113,16 +113,17 @@ A entrega é considerada completa quando `terraform fmt -check -recursive`, `ter
     - Incluir `# TODO:` imediatamente acima de cada variável sensível (`ec2_public_key`, `db_username`, `db_password`, `moodle_admin_password`) orientando o aluno a preencher antes do `terraform apply`
     - _Requisitos: 6.1, 6.2_
 
-- [ ] 10. Verificação final
-  - [-] 10.1 Executar `terraform fmt -check -recursive` no diretório `terraform/`
+- [x] 10. Verificação final
+  > Concluída com Claude Code após o fim dos créditos do Kiro, que deixou esta tarefa incompleta. Resultados no WSL: `fmt -check` exit 0; `validate` "Success! The configuration is valid."; `pytest tests/` 97 passed. Ajuste extra aprovado pelo usuário: segunda `validation` em `ssh_allowed_cidr` (networking) recusando `0.0.0.0/0` (testado: `0.0.0.0/0` → erro; `203.0.113.10/32` → aceito).
+  - [x] 10.1 Executar `terraform fmt -check -recursive` no diretório `terraform/`
     - Corrigir qualquer arquivo com formatação incorreta usando `terraform fmt -recursive`
     - O comando deve retornar código de saída 0 sem listar arquivos
     - _Requisitos: 12.4_
-  - [ ] 10.2 Executar `terraform init -backend=false` e depois `terraform validate`
+  - [x] 10.2 Executar `terraform init -backend=false` e depois `terraform validate`
     - `terraform init -backend=false` no diretório `terraform/` para baixar o provider sem configurar backend
     - `terraform validate` deve retornar código de saída 0 e exibir "Success! The configuration is valid."
     - _Requisitos: 3.5, 4.5, 10.5, 11.1_
-  - [~] 10.3 Executar `pytest tests/` e garantir que todos os testes passam
+  - [x] 10.3 Executar `pytest tests/` e garantir que todos os testes passam
     - Cobrir `test_gitignore_patterns.py` (padrões `.terraform/`, `*.tfstate`, etc.)
     - Cobrir `test_terraform_module_structure.py` (três arquivos por módulo)
     - Cobrir `test_todo_comments.py` (todo `.tf` exceto `versions.tf` tem `# TODO:`)

@@ -2,9 +2,9 @@
 # Copie este arquivo para terraform.tfvars e preencha os valores antes de executar
 # `terraform apply`. O arquivo terraform.tfvars NÃO deve ser versionado (já está no .gitignore).
 
-aws_region       = "<região AWS, ex: us-east-1>"
-project_name     = "<nome do projeto, ex: moodle-ads>"
-ec2_instance_type = "<tipo da instância EC2, ex: t3.medium>"
+aws_region        = "<região AWS, ex: us-east-1>"
+project_name      = "<nome do projeto, ex: moodle-ads>"
+ec2_instance_type ="<tipo da instância EC2, ex: t3.medium>"
 
 # TODO: Preencha com sua chave pública SSH no formato OpenSSH antes do `terraform apply`
 ec2_public_key = "<chave pública SSH no formato OpenSSH>"

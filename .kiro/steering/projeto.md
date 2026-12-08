@@ -19,7 +19,7 @@ Regras fixas para todas as specs deste repositório. Referências oficiais (cons
 
 ## 2. Ambientes e sintaxe de comandos
 
-- O Kiro executa comandos no terminal **WSL (bash)**, onde estão o Terraform (`/usr/bin/terraform`) e o AWS CLI. O Kiro roda apenas `terraform fmt`, `init`, `validate` e `pytest` (não precisam de credenciais). `terraform plan` e `apply` são executados **só pelo usuário**.
+- O agente que gera o código (Kiro até a spec `terraform-rede-banco`; Claude Code a partir daí) executa comandos no terminal **WSL (bash)**, onde estão o Terraform (`/usr/bin/terraform`) e o AWS CLI. O agente roda apenas `terraform fmt`, `init`, `validate` e `pytest` (não precisam de credenciais). `terraform plan` e `apply` são executados **só pelo usuário**.
 - GitHub Actions roda em `ubuntu-latest`: comandos em workflows e scripts `.sh` são **sempre bash**. Nunca use `Get-Content`, `Select-String` ou outra sintaxe PowerShell em workflows ou `.sh`.
 - Arquivos `.sh` devem ter final de linha **LF**.
 

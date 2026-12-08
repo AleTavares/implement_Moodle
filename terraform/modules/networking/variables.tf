@@ -19,4 +19,10 @@ variable "ssh_allowed_cidr" {
     condition     = can(cidrhost(var.ssh_allowed_cidr, 0))
     error_message = "ssh_allowed_cidr deve ser um CIDR IPv4 válido (ex: 203.0.113.10/32)."
   }
+
+  # Impede abrir o SSH (porta 22) para toda a internet.
+  validation {
+    condition     = var.ssh_allowed_cidr != "0.0.0.0/0"
+    error_message = "ssh_allowed_cidr não pode ser 0.0.0.0/0: use o seu IP público com /32 (ex: 203.0.113.10/32)."
+  }
 }
