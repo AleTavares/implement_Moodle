@@ -12,3 +12,8 @@ output "vpc_id" {
   description = "ID da VPC criada."
   value       = module.networking.vpc_id
 }
+
+output "moodle_url" {
+  description = "URL de acesso ao Moodle."
+  value       = "http://${module.compute.ec2_public_dns}"
+}
