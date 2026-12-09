@@ -1,8 +1,8 @@
 # Entrega — Prova do Segundo Bimestre (Parte Prática)
 
-**Aluno:** [Nome completo]
+**Aluno:** [FERNANDA NOVAIS]
 
-**RA:** [Número de matrícula]
+**RA:** [4025109]
 
 **Data de entrega:** 07/12/2026
 
@@ -53,7 +53,6 @@
 - [x] Spec do Kiro em `.kiro/specs/`: [https://github.com/fehhnovais/implement_Moodle/tree/main/.kiro/specs](https://github.com/fehhnovais/implement_Moodle/tree/main/.kiro/specs) (spec do módulo [`networking`](https://github.com/fehhnovais/implement_Moodle/tree/main/.kiro/specs/networking) e do projeto completo [`moodle-aws`](https://github.com/fehhnovais/implement_Moodle/tree/main/.kiro/specs/moodle-aws))
 - [x] Screenshot do Kiro Workflow: [`kiro-workflow.png`](https://github.com/fehhnovais/implement_Moodle/blob/main/docs/evidencias/kiro-workflow.png) (relatório em [`kiro-workflow.md`](https://github.com/fehhnovais/implement_Moodle/blob/main/docs/evidencias/kiro-workflow.md))
 - [x] Descrição: O workflow `moodle-validation` rodou seis etapas em sequência pelo recurso Workflows do Kiro: validação do Docker Compose, validação estática do Terraform (`fmt`, `init -backend=false`, `validate`), busca de recursos proibidos no Learner Lab, busca de segredos, revisão do módulo `networking` e relatório final. Todas terminaram como concluídas e o veredito foi "Aprovado". Ele serviu como checagem automática antes do `terraform apply`, confirmando que o código não usava recursos bloqueados no Lab nem continha credenciais.
-- [x] Histórico de conversa com o Kiro: [`historico-conversa-kiro.md`](https://github.com/fehhnovais/implement_Moodle/blob/main/docs/evidencias/historico-conversa-kiro.md)
 
 ### Entregável 6 — Organização
 
