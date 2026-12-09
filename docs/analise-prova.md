@@ -85,3 +85,4 @@ Problemas reais do template ou do ambiente que impediriam a conclusão. Todos fo
 - As credenciais do Lab expiram em cerca de 4 h: rodar `./scripts/lab-session.sh secrets` antes de cada execução do `terraform-plan`.
 - As senhas passam pelo user_data: ficam visíveis via `ec2:DescribeInstanceAttribute` e, por causa do `set -x`, no `/var/log/user-data.log` da EC2 (legível só com sudo). Limitação do Lab (sem Secrets Manager/IAM próprios), documentada na seção Segurança.
 - A estimativa de custo é baseada em preços públicos até que os valores da calculadora sejam colados (P2).
+- O Learner Lab bloqueia as fontes de preço dentro da conta: a calculadora do console (Billing and Cost Management) retorna "Acesso negado para bcm-pricing-calculator:ListWorkloadEstimates", e a AWS Price List API (`aws pricing get-products`) retorna AccessDenied. A estimativa deve ser feita na calculadora pública (https://calculator.aws/), que não depende da conta e é a indicada pela rubrica.
