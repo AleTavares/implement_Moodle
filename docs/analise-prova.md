@@ -44,7 +44,8 @@ Problemas reais do template ou do ambiente que impediriam a conclusão. Todos fo
 | T7 | O bloco "Instruções" do template de arquitetura contém o texto `<!-- TODO: ... -->` | Sobra um `<!-- TODO` no documento entregue (Cat. 4) | Bloco removido; 0 ocorrências |
 | T8 | O template exige diagrama "com imagens de serviço" | Diagrama Mermaid/texto não atende (6 pts) | PNG com ícones AWS (`diagrams`) em `docs/img/architecture.png` |
 | T9 | Em forks, o GitHub desativa os workflows e o `origin` aponta para o repositório do professor | Sem histórico na aba Actions (Cat. 3); push para o repositório errado | `origin` → fork, `upstream` → template; Actions habilitado; escopo `workflow` no token do `gh` |
-| T10 | O `terraform-validate` só roda com push em `main` alterando `terraform/**`, e o `docker-lint` com push alterando `docker/**` | Sem execução, sem pontos | Pushes feitos nesses caminhos (ver pendência P1) |
+| T10 | O `terraform-validate` só roda com push em `main` alterando `terraform/**`, e o `docker-lint` com push alterando `docker/**` | Sem execução, sem pontos | Pushes nesses caminhos depois de habilitar os workflows do fork (o aviso "I understand my workflows" aparece na aba Actions) |
+| T11 | O `terraform-validate.yml` do template (descrito como "funcional" no `CHALLENGE.md`) usa `hashFiles()` no `if` do job, onde o GitHub não permite essa função | O workflow é recusado antes de rodar ("workflow file issue"), mesmo com o código correto: 5 pts perdidos | Removida só a condição do job (o `terraform/versions.tf` já existe); actionlint limpo; execução verde |
 
 ## 4. Itens revisados e descartados (não nocivos)
 
@@ -64,12 +65,12 @@ Problemas reais do template ou do ambiente que impediriam a conclusão. Todos fo
 | Entrega | Status |
 |---|---|
 | Docker local (Cat. 1) | ✅ `config --quiet`, `up -d` e health check em `:8080` (validados) |
-| Terraform (Cat. 2) | ✅ `validate`; `apply` real com 13 recursos; Moodle instalado e acessível pelo DNS público da EC2 |
+| Terraform (Cat. 2) | ✅ `validate`; `apply` real com 13 recursos; Moodle instalado e acessível pelo DNS público da EC2, inclusive depois de o lab reiniciar a instância com outro DNS |
 | `terraform-plan` e `health-check` (Cat. 3) | ✅ Execuções verdes via dispatch |
-| `terraform-validate` e `docker-lint` (Cat. 3, 9 pts) | ⚠️ **P1**: nenhum dos pushes gerou execução no fork, embora o Actions esteja habilitado e o dispatch funcione. Conferir a aba Actions do fork e fazer um push que altere `terraform/` e `docker/` |
+| `terraform-validate` e `docker-lint` (Cat. 3, 9 pts) | ✅ Execuções verdes por push em `main` (depois de habilitar os workflows do fork e corrigir o T11) |
 | Documento de arquitetura (Cat. 4) | ⚠️ **P2**: falta substituir os valores da tabela de custo pelos da AWS Pricing Calculator e colar o link |
 | Segurança (Cat. 5) | ✅ Sem credenciais versionadas; SGs, RDS privado e aviso no `ssh_allowed_cidr` |
-| Infraestrutura ligada | ⚠️ **P3**: decidir entre `destroy` e manter no ar para a correção (≈ US$ 1,70/dia no crédito do Lab) |
+| Infraestrutura ligada | Mantida no ar para a correção (≈ US$ 1,70/dia no crédito do Lab enquanto ligada). A cada nova sessão: `./scripts/lab-session.sh secrets` e depois `status` |
 
 ## 6. Decisões fixadas
 
