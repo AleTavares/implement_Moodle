@@ -17,6 +17,8 @@ data "aws_iam_instance_profile" "lab_role" {
 resource "aws_key_pair" "this" {
   key_name   = "${var.project_name}-key"
   public_key = var.ec2_public_key
+
+  tags = { Name = "${var.project_name}-key" }
 }
 
 # EC2 que instala Docker e sobe o Moodle no boot (user_data.sh)
