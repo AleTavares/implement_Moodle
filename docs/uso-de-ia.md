@@ -41,3 +41,4 @@
 | 2026-12-08 | Claude Code | Push no fork, secrets, `terraform apply` (13 recursos), Moodle no ar, workflows `terraform-plan` e `health-check` verdes |
 | 2026-12-08 | Claude Code | Revisão do `analise-prova.md` (injeções nocivas × armadilhas técnicas × itens descartados) |
 | 2026-12-08 | Claude Code | Correção do `terraform-validate.yml` do template (`hashFiles` inválido no `if` do job); output `moodle_url`; tag `Name` no key pair; os 4 workflows verdes |
+| 2026-12-08 | Claude Code | Tabela de custo do `architecture-design.md` atualizada com os valores e o link da estimativa que gerei na AWS Pricing Calculator |

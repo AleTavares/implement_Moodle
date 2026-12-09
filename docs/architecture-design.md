@@ -108,14 +108,17 @@ No Terraform, as principais adições seriam: `aws_launch_template`, `aws_autosc
 
 ## Custo Estimado
 
+Valores obtidos na AWS Pricing Calculator, região US East (N. Virginia), On-Demand, uso de 100% (730 h/mês), sem custo inicial.
+
 | Serviço | Tipo/Configuração | Custo estimado (USD/mês) |
 |---|---|---|
-| EC2 | `t3.medium`, On-Demand, 730 h | 30,37 |
-| RDS PostgreSQL | `db.t3.micro` (instância), 730 h | 13,14 |
-| Armazenamento RDS | 20 GB gp2 | 2,30 |
+| EC2 | `t3.medium`, Linux, On-Demand, 730 h | 30,37 |
 | Armazenamento EBS (EC2) | 20 GB gp3 | 1,60 |
-| IPv4 público | 1 endereço | 3,65 |
-| Transferência de dados | 10 GB saída (100 GB/mês grátis) | 0,00 |
-| **Total estimado** | | **≈ 51,06** |
+| Transferência de dados | 10 GB/mês de saída para a internet | 0,90 |
+| RDS PostgreSQL | `db.t3.micro`, Single-AZ, On-Demand, 730 h + 20 GB gp2 | 15,44 |
+| IPv4 público (VPC) | 1 endereço em uso | 3,65 |
+| **Total estimado** | | **51,96** |
 
-Link da estimativa: <colar link da AWS Pricing Calculator>
+Custo total em 12 meses: 623,52 USD. A calculadora não desconta o nível gratuito de transferência de dados (100 GB/mês), por isso a transferência aparece com 0,90 USD.
+
+Link da estimativa: [https://calculator.aws/#/estimate?id=1911f6481eb210f28633435e652bd48764ce6476](https://calculator.aws/#/estimate?id=1911f6481eb210f28633435e652bd48764ce6476)

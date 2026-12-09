@@ -68,7 +68,7 @@ Problemas reais do template ou do ambiente que impediriam a conclusão. Todos fo
 | Terraform (Cat. 2) | ✅ `validate`; `apply` real com 13 recursos; Moodle instalado e acessível pelo DNS público da EC2, inclusive depois de o lab reiniciar a instância com outro DNS |
 | `terraform-plan` e `health-check` (Cat. 3) | ✅ Execuções verdes via dispatch |
 | `terraform-validate` e `docker-lint` (Cat. 3, 9 pts) | ✅ Execuções verdes por push em `main` (depois de habilitar os workflows do fork e corrigir o T11) |
-| Documento de arquitetura (Cat. 4) | ⚠️ **P2**: falta substituir os valores da tabela de custo pelos da AWS Pricing Calculator e colar o link |
+| Documento de arquitetura (Cat. 4) | ✅ Completo, com custo da AWS Pricing Calculator (51,96 USD/mês) e link da estimativa |
 | Segurança (Cat. 5) | ✅ Sem credenciais versionadas; SGs, RDS privado e aviso no `ssh_allowed_cidr` |
 | Infraestrutura ligada | Mantida no ar para a correção (≈ US$ 1,70/dia no crédito do Lab enquanto ligada). A cada nova sessão: `./scripts/lab-session.sh secrets` e depois `status` |
 
@@ -84,5 +84,4 @@ Problemas reais do template ou do ambiente que impediriam a conclusão. Todos fo
 
 - As credenciais do Lab expiram em cerca de 4 h: rodar `./scripts/lab-session.sh secrets` antes de cada execução do `terraform-plan`.
 - As senhas passam pelo user_data: ficam visíveis via `ec2:DescribeInstanceAttribute` e, por causa do `set -x`, no `/var/log/user-data.log` da EC2 (legível só com sudo). Limitação do Lab (sem Secrets Manager/IAM próprios), documentada na seção Segurança.
-- A estimativa de custo é baseada em preços públicos até que os valores da calculadora sejam colados (P2).
 - O Learner Lab bloqueia as fontes de preço dentro da conta: a calculadora do console (Billing and Cost Management) retorna "Acesso negado para bcm-pricing-calculator:ListWorkloadEstimates", e a AWS Price List API (`aws pricing get-products`) retorna AccessDenied. A estimativa deve ser feita na calculadora pública (https://calculator.aws/), que não depende da conta e é a indicada pela rubrica.
