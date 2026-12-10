@@ -46,6 +46,8 @@ Problemas reais do template ou do ambiente que impediriam a conclusão. Todos fo
 | T9 | Em forks, o GitHub desativa os workflows e o `origin` aponta para o repositório do professor | Sem histórico na aba Actions (Cat. 3); push para o repositório errado | `origin` → fork, `upstream` → template; Actions habilitado; escopo `workflow` no token do `gh` |
 | T10 | O `terraform-validate` só roda com push em `main` alterando `terraform/**`, e o `docker-lint` com push alterando `docker/**` | Sem execução, sem pontos | Pushes nesses caminhos depois de habilitar os workflows do fork (o aviso "I understand my workflows" aparece na aba Actions) |
 | T11 | O `terraform-validate.yml` do template (descrito como "funcional" no `CHALLENGE.md`) usa `hashFiles()` no `if` do job, onde o GitHub não permite essa função | O workflow é recusado antes de rodar ("workflow file issue"), mesmo com o código correto: 5 pts perdidos | Removida só a condição do job (o `terraform/versions.tf` já existe); actionlint limpo; execução verde |
+| T12 | `data "aws_ami"` com `most_recent = true` | Quando a AWS publica uma AMI nova do AL2023, qualquer `apply` recria a EC2; a instância nova encontraria o RDS já instalado e perderia o `config.php` | `lifecycle { ignore_changes = [ami] }` na `aws_instance`; o `plan` volta a "No changes" |
+| T13 | Primeira versão do diagrama | Mostrava uma instância RDS "standby" na subnet 1b, que não existe (RDS Single-AZ), e os SGs só como texto | Diagrama refeito: SG EC2 e SG RDS como áreas próprias, subnet 1b sem instância, dentro do DB subnet group |
 
 ## 4. Itens revisados e descartados (não nocivos)
 

@@ -46,5 +46,10 @@ resource "aws_instance" "this" {
     volume_type = "gp3"
   }
 
+  # A AMI e resolvida so na criacao: uma AMI nova do AL2023 nao recria a instancia existente
+  lifecycle {
+    ignore_changes = [ami]
+  }
+
   tags = { Name = "${var.project_name}-ec2" }
 }
