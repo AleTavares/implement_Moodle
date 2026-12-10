@@ -106,7 +106,7 @@ Após subir o ambiente, valide se o Moodle está respondendo corretamente:
 ```bash
 ./scripts/health-check.sh http://localhost:8080
 # Para a instância EC2 na AWS, use o DNS público:
-# ./scripts/health-check.sh http://ec2-XX-XX-XX-XX.us-west-2.compute.amazonaws.com
+# ./scripts/health-check.sh http://ec2-XX-XX-XX-XX.compute-1.amazonaws.com
 ```
 
 O script realiza **3 verificações** em sequência, com até 3 tentativas (intervalo de 30s):

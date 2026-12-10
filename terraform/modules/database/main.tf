@@ -22,10 +22,11 @@ resource "aws_db_subnet_group" "main" {
 resource "aws_db_instance" "main" {
   identifier        = "${var.environment}-postgres"
   engine            = "postgres"
+  engine_version    = "15.17"
   instance_class    = var.instance_class
   allocated_storage = var.allocated_storage
   storage_type      = "gp2"
-  storage_encrypted = false
+  storage_encrypted = true
 
   db_name             = var.db_name
   username            = var.db_username

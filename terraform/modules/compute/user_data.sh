@@ -43,8 +43,6 @@ services:
       - .env
     environment:
       PGSSLMODE: require
-      PGSSLCERT: /nonexistent/moodle-client.crt
-      PGSSLKEY: /nonexistent/moodle-client.key
 COMPOSE
 chown ec2-user:ec2-user /home/ec2-user/moodle/compose.yaml
 

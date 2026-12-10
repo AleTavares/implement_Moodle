@@ -4,7 +4,7 @@
 
 A solução implementada provisiona uma infraestrutura completa para rodar o Moodle 4.x em ambiente educacional usando AWS Learn Lab. A arquitetura separa claramente a camada de apresentação (EC2 rodando Docker com Moodle) da camada de dados (RDS PostgreSQL 15), seguindo boas práticas de engenharia de software.
 
-O contêiner implantado usa `bitnamilegacy/moodle:5.0.2`, imagem mantida no repositório de legado da Bitnami para migração temporária. O acesso ao Moodle é feito via HTTP na porta 80, acessível através do DNS público da instância EC2 (formato: `ec2-X-X-X-X.compute.amazonaws.com`). O banco de dados PostgreSQL está em subnet privada, sem acesso público direto, garantindo isolamento de rede. Toda a infraestrutura é provisionada via Terraform na região `us-west-2`, respeitando as restrições do AWS Learn Lab (sem criação de IAM roles, sem Route 53, ACM ou CloudFront).
+O contêiner implantado usa `bitnamilegacy/moodle:5.0.2`, imagem mantida no repositório de legado da Bitnami para migração temporária. O acesso ao Moodle é feito via HTTP na porta 80, acessível através do DNS público da instância EC2 (formato: `ec2-X-X-X-X.compute-1.amazonaws.com`). O banco de dados PostgreSQL está em subnet privada, sem acesso público direto, garantindo isolamento de rede. Toda a infraestrutura é provisionada via Terraform na região `us-east-1`, respeitando as restrições do AWS Learn Lab (sem criação de IAM roles, sem Route 53, ACM ou CloudFront).
 
 O script `user_data.sh` executa no boot da EC2, instala Docker pelo `dnf`, instala o plugin Docker Compose e sobe o Moodle via `docker compose up -d`. A instância referencia o instance profile `LabInstanceProfile`, que contém a role `LabRole`, usando data source; nenhum recurso IAM é criado.
 
@@ -17,10 +17,10 @@ O script `user_data.sh` executa no boot da EC2, instala Docker pelo `dnf`, insta
                        │
                        ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                      VPC: 10.0.0.0/16 (us-west-2)                          │
+│                      VPC: 10.0.0.0/16 (us-east-1)                          │
 │                                                                             │
 │  ┌─────────────────────────────────────────────────────────────────────┐   │
-│  │                   Subnet Pública (us-west-2a)                       │   │
+│  │                   Subnet Pública (us-east-1a)                       │   │
 │  │                   CIDR: 10.0.1.0/24                               │   │
 │  │                                                                     │   │
 │  │  ┌─────────────────────────────────────────────────────────────┐   │   │
@@ -44,7 +44,7 @@ O script `user_data.sh` executa no boot da EC2, instala Docker pelo `dnf`, insta
 │                                 │ (apenas SG EC2)                          │
 │                                 ▼                                           │
 │  ┌─────────────────────────────────────────────────────────────────────┐   │
-│  │                Subnet Privada AZ-A (us-west-2a)                     │   │
+│  │                Subnet Privada AZ-A (us-east-1a)                     │   │
 │  │                CIDR: 10.0.2.0/24                                    │   │
 │  │                                                                     │   │
 │  │  ┌─────────────────────────────────────────────────────────────┐   │   │
@@ -63,7 +63,7 @@ O script `user_data.sh` executa no boot da EC2, instala Docker pelo `dnf`, insta
 │  └─────────────────────────────────────────────────────────────────────┘   │
 │                                                                             │
 │  ┌─────────────────────────────────────────────────────────────────────┐   │
-│  │                Subnet Privada AZ-B (us-west-2b)                     │   │
+│  │                Subnet Privada AZ-B (us-east-1b)                     │   │
 │  │                CIDR: 10.0.3.0/24                                    │   │
 │  │                (apenas para DB Subnet Group)                        │   │
 │  └─────────────────────────────────────────────────────────────────────┘   │
@@ -96,9 +96,9 @@ A VPC (`10.0.0.0/16`) é a camada de rede principal que isola todos os recursos 
 
 | Nome | Tipo | CIDR | AZ | Recurso |
 |---|---|---|---|---|
-| moodle-challenge-public | Pública | 10.0.1.0/24 | us-west-2a | Instância EC2 Moodle |
-| moodle-challenge-private-a | Privada | 10.0.2.0/24 | us-west-2a | RDS (subnet group) |
-| moodle-challenge-private-b | Privada | 10.0.3.0/24 | us-west-2b | RDS (subnet group) |
+| moodle-challenge-public | Pública | 10.0.1.0/24 | us-east-1a | Instância EC2 Moodle |
+| moodle-challenge-private-a | Privada | 10.0.2.0/24 | us-east-1a | RDS (subnet group) |
+| moodle-challenge-private-b | Privada | 10.0.3.0/24 | us-east-1b | RDS (subnet group) |
 
 A subnet pública tem `map_public_ip_on_launch = true` para que a EC2 receba IP público automaticamente. As subnets privadas não têm acesso direto à internet.
 
@@ -132,8 +132,8 @@ A instância `t3.medium` rodando Amazon Linux 2023:
 
 A instância RDS (`db.t3.micro`):
 - Engine: PostgreSQL 15.17
-- Armazenamento: 20 GB gp2
-- Criptografia em repouso e backups automáticos estão desativados nesta instância pré-existente do Learn Lab; use uma configuração criptografada e retenção de backup para qualquer ambiente com dados que precisem ser preservados.
+- Armazenamento: 20 GB gp2, criptografado em repouso
+- Retenção de backups automáticos: 0 dias no ambiente descartável do laboratório; habilite retenção antes de usar dados que precisem ser preservados.
 - `publicly_accessible = false` — acesso exclusivo via VPC
 - Subnet group envolve as 2 subnets privadas (AZs distintas)
 - Porta: 5432 (acessível apenas via SG EC2)
@@ -178,4 +178,4 @@ As seguintes medidas de segurança foram implementadas:
 | Transferência de dados | 100 GB saída | ~$9.00 |
 | **Total estimado** | | **~$59.25/mês** |
 
-> Referência: [AWS Pricing Calculator](https://calculator.aws/) — valores aproximados para região us-west-2. O custo real pode variar conforme uso e promoções. O RDS do laboratório existente usa gp2, sem criptografia em repouso e sem backups automáticos.
+> Referência: [AWS Pricing Calculator](https://calculator.aws/) — valores aproximados para região us-east-1. O custo real pode variar conforme uso e promoções. O RDS do laboratório usa gp2 e criptografia em repouso; backups automáticos estão desativados para este ambiente descartável.

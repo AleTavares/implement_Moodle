@@ -85,7 +85,7 @@ O AWS Learn Lab tem permissões restritas. Ignorar essas restrições causa erro
 | Serviço restrito | Recursos bloqueados | Alternativa no Learn Lab |
 |---|---|---|
 | IAM | `aws_iam_role`, `aws_iam_role_policy`, `aws_iam_user`, `aws_iam_instance_profile` | Consultar `LabInstanceProfile` via **data source** (`data "aws_iam_instance_profile"`); o perfil contém a role `LabRole` |
-| Route 53 | `aws_route53_*` | DNS público automático da EC2 (`ec2-X-X-X-X.us-west-2.compute.amazonaws.com`) |
+| Route 53 | `aws_route53_*` | DNS público automático da EC2 (`ec2-X-X-X-X.compute-1.amazonaws.com` em `us-east-1`) |
 | ACM | `aws_acm_*` | HTTP sem TLS (porta 80) é suficiente para o desafio |
 | CloudFront | `aws_cloudfront_*` | Acesso direto pelo DNS público da EC2 |
 

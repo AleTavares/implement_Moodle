@@ -34,7 +34,7 @@ variable "private_cidr_az2" {
 variable "availability_zone" {
   description = "Zona de disponibilidade principal (AZ-A)"
   type        = string
-  default     = "us-west-2a"
+  default     = "us-east-1a"
 }
 
 variable "availability_zone_2" {

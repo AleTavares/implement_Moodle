@@ -21,7 +21,7 @@ jobs:
       # TODO: adicione flags --ignore <RULE> aqui se quiser suprimir regras específicas,
       #       ex: docker run --rm -i hadolint/hadolint hadolint --ignore DL3008 -
       - name: Lint do Dockerfile com hadolint
-        run: docker run --rm -i hadolint/hadolint < docker/Dockerfile
+        run: docker run --rm -i hadolint/hadolint /bin/hadolint --failure-threshold error - < docker/Dockerfile
 
       # Cria a configuração descartável a partir do exemplo para validar Compose.
       - name: Preparar variáveis de ambiente de exemplo

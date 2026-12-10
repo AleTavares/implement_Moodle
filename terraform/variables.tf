@@ -5,7 +5,7 @@
 variable "aws_region" {
   description = "Região AWS para provisionamento dos recursos"
   type        = string
-  default     = "us-west-2"
+  default     = "us-east-1"
 }
 
 variable "environment" {

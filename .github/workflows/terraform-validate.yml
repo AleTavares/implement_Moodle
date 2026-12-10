@@ -20,17 +20,24 @@ jobs:
   terraform-validate:
     name: Validate Terraform
     runs-on: ubuntu-latest
-    # Só executa se o arquivo terraform/versions.tf existir, pois os alunos
-    # precisam criar o diretório terraform/ como parte do desafio.
-    if: ${{ hashFiles('terraform/versions.tf') != '' }}
-
     steps:
       # Faz o checkout do repositório para que o runner tenha acesso ao código
       - name: Checkout do repositório
         uses: actions/checkout@v4
 
+      # Verifica se os módulos Terraform já foram criados antes de configurar o CLI.
+      - name: Verificar configuração Terraform
+        id: terraform-config
+        run: |
+          if [ -f terraform/versions.tf ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+
       # Instala o Terraform CLI no runner usando a action oficial da HashiCorp
       - name: Setup Terraform
+        if: steps.terraform-config.outputs.available == 'true'
         uses: hashicorp/setup-terraform@v3
 
       # Inicializa o diretório de trabalho do Terraform sem configurar backend.
@@ -40,6 +47,7 @@ jobs:
       #       a flag -backend=false e ajuste o working-directory abaixo conforme
       #       a raiz do seu projeto Terraform.
       - name: Terraform Init
+        if: steps.terraform-config.outputs.available == 'true'
         run: terraform init -backend=false
         working-directory: terraform
         # TODO: Ajuste o working-directory caso seu código Terraform esteja em
@@ -49,11 +57,18 @@ jobs:
       # Falha com código de saída diferente de zero e lista os arquivos com
       # problemas de formatação, conforme exigido pelo Requisito 6.3.
       - name: Terraform Format Check
+        if: steps.terraform-config.outputs.available == 'true'
         run: terraform fmt -check -recursive
         working-directory: terraform
 
       # Valida a sintaxe e a consistência interna dos arquivos Terraform.
       # Não requer credenciais AWS, pois apenas verifica a configuração local.
       - name: Terraform Validate
+        if: steps.terraform-config.outputs.available == 'true'
         run: terraform validate
         working-directory: terraform
+
+      # Explica no resumo por que a validação não foi executada em um template vazio.
+      - name: Relatar configuração ausente
+        if: steps.terraform-config.outputs.available != 'true'
+        run: echo "Terraform ainda não foi criado; validação ignorada."
