@@ -2,7 +2,7 @@
 
 > Revisão do enunciado (`CHALLENGE.md`, `README.md`, `docs/*`, `tests/*`, workflows, `docker/*` e histórico git) antes e durante a implementação.
 > As specs derivadas estão em `.kiro/specs/moodle-aws/`. O uso de IA está registrado em [`uso-de-ia.md`](uso-de-ia.md).
-> Última revisão: 2026-12-08, com cada item reconferido na fonte e no ambiente real (Learner Lab e GitHub).
+> Última revisão: 2026-12-10, com cada item reconferido na fonte e no ambiente real (Learner Lab e GitHub).
 
 ## 1. O que realmente é avaliado
 
