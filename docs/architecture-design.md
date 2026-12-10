@@ -158,4 +158,4 @@ A instância `moodle-db` (`aws_db_instance`) é configurada com:
 | Transferência de dados | 10 GB saída | $0,90 |
 | **Total estimado** | | **$58,42** |
 
-> Referência: [AWS Pricing Calculator](https://calculator.aws/pricing/2/estimate) — use o link para obter valores atualizados e gerar um link compartilhável da sua estimativa.
+> Estimativa gerada na AWS Pricing Calculator: [https://calculator.aws/#/estimate?id=f4e88ebb38558c4381ca5aa6d4d6ae285b6c40fd](https://calculator.aws/#/estimate?id=f4e88ebb38558c4381ca5aa6d4d6ae285b6c40fd)
