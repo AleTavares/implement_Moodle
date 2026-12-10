@@ -58,7 +58,39 @@ fi
 cd /opt/moodle
 
 # ---------------------------------------------------------------------------
-# 6. Aguardar disponibilidade TCP do RDS
+# 6. Obter DNS publico da instancia via metadata service (IMDSv2)
+# ---------------------------------------------------------------------------
+IMDS_TOKEN=$(curl -X PUT "http://169.254.169.254/latest/api/token" \
+  -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+
+EC2_DNS=$(curl -s -H "X-aws-ec2-metadata-token: $${IMDS_TOKEN}" \
+  http://169.254.169.254/latest/meta-data/public-hostname)
+
+# ---------------------------------------------------------------------------
+# 7. Criar arquivo de ambiente AWS (antes do build: o Compose precisa das
+#    variaveis para interpolar o docker-compose.aws.yml em qualquer
+#    subcomando, inclusive build). O arquivo contem credenciais — criado
+#    com umask restritivo e permissoes 600.
+# ---------------------------------------------------------------------------
+echo "--- Criando /opt/moodle/.env.aws ---"
+umask 077
+cat > /opt/moodle/.env.aws << ENVEOF
+MOODLE_DATABASE_TYPE=pgsql
+MOODLE_DATABASE_HOST=${db_host}
+MOODLE_DATABASE_PORT_NUMBER=${db_port}
+MOODLE_DATABASE_NAME=${db_name}
+MOODLE_DATABASE_USER=${db_username}
+MOODLE_DATABASE_PASSWORD=${db_password}
+MOODLE_USERNAME=${moodle_username}
+MOODLE_PASSWORD=${moodle_password}
+MOODLE_SITE_NAME=${moodle_site_name}
+MOODLE_URL=http://$${EC2_DNS}
+MOODLE_DATA_DIR=/var/moodledata
+ENVEOF
+chmod 600 /opt/moodle/.env.aws
+
+# ---------------------------------------------------------------------------
+# 8. Aguardar disponibilidade TCP do RDS
 # ---------------------------------------------------------------------------
 echo "--- Aguardando RDS em ${db_host}:${db_port} ---"
 MAX_ATTEMPTS=30
@@ -75,37 +107,11 @@ done
 echo "RDS disponivel!"
 
 # ---------------------------------------------------------------------------
-# 7. Construir imagem Docker
+# 9. Construir imagem Docker (com o env-file: a interpolacao do Compose
+#    exige as variaveis ja no build)
 # ---------------------------------------------------------------------------
 echo "--- Construindo imagem Docker ---"
-docker compose -f docker/docker-compose.aws.yml build
-
-# ---------------------------------------------------------------------------
-# 8. Obter DNS publico da instancia via metadata service
-# ---------------------------------------------------------------------------
-IMDS_TOKEN=$(curl -X PUT "http://169.254.169.254/latest/api/token" \
-  -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
-
-EC2_DNS=$(curl -s -H "X-aws-ec2-metadata-token: $IMDS_TOKEN" \
-  http://169.254.169.254/latest/meta-data/public-hostname)
-
-# ---------------------------------------------------------------------------
-# 9. Criar arquivo de ambiente AWS
-# ---------------------------------------------------------------------------
-echo "--- Criando /opt/moodle/.env.aws ---"
-cat > /opt/moodle/.env.aws << ENVEOF
-MOODLE_DATABASE_TYPE=pgsql
-MOODLE_DATABASE_HOST=${db_host}
-MOODLE_DATABASE_PORT_NUMBER=${db_port}
-MOODLE_DATABASE_NAME=${db_name}
-MOODLE_DATABASE_USER=${db_username}
-MOODLE_DATABASE_PASSWORD=${db_password}
-MOODLE_USERNAME=${moodle_username}
-MOODLE_PASSWORD=${moodle_password}
-MOODLE_SITE_NAME=${moodle_site_name}
-MOODLE_URL=http://$${EC2_DNS}
-MOODLE_DATA_DIR=/var/moodledata
-ENVEOF
+docker compose --env-file /opt/moodle/.env.aws -f docker/docker-compose.aws.yml build
 
 # ---------------------------------------------------------------------------
 # 10. Iniciar Moodle
@@ -115,6 +121,8 @@ docker compose --env-file /opt/moodle/.env.aws -f docker/docker-compose.aws.yml 
 
 # ---------------------------------------------------------------------------
 # 11. Verificar health do Moodle via HTTP
+#     Esgotadas as tentativas sem resposta, encerra com erro para que o
+#     provisionamento nao seja reportado como concluido.
 # ---------------------------------------------------------------------------
 echo "--- Aguardando Moodle responder em http://localhost/ ---"
 MAX_HEALTH=60
@@ -122,8 +130,8 @@ HEALTH_ATTEMPT=0
 until curl -sf http://localhost/ -o /dev/null; do
   HEALTH_ATTEMPT=$(( HEALTH_ATTEMPT + 1 ))
   if [ $${HEALTH_ATTEMPT} -ge $${MAX_HEALTH} ]; then
-    echo "AVISO: Moodle nao respondeu HTTP 200 apos $${MAX_HEALTH} tentativas."
-    break
+    echo "ERRO: Moodle nao respondeu HTTP 200 apos $${MAX_HEALTH} tentativas. Verifique /var/log/user-data.log, docker compose logs moodle e o estado do RDS."
+    exit 1
   fi
   echo "Health check $${HEALTH_ATTEMPT}/$${MAX_HEALTH} — aguardando 10s..."
   sleep 10
