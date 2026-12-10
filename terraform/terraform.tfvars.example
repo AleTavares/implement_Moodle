@@ -1,0 +1,33 @@
+# =============================================================================
+# terraform.tfvars.example — Exemplo de valores para as variáveis do root module
+# Copie este arquivo para terraform.tfvars e preencha com seus valores reais.
+# NUNCA versione o terraform.tfvars com credenciais reais.
+# =============================================================================
+
+# TODO: Copie este arquivo para terraform.tfvars e substitua todos os valores
+# de exemplo pelos seus valores reais antes de executar o terraform apply.
+
+aws_region   = "us-east-1"
+project_name = "moodle-challenge"
+
+vpc_cidr = "10.0.0.0/16"
+
+# Chave pública SSH — gere com: ssh-keygen -t rsa -b 4096
+ec2_public_key = "ssh-rsa AAAA...sua-chave-publica..."
+
+# Banco de dados RDS
+db_username = "moodle_user"
+db_password = "SenhaSegura123!"
+db_name     = "moodle"
+
+# Restrinja para o seu IP em produção (ex.: "203.0.113.0/32")
+ssh_allowed_cidr = "0.0.0.0/0"
+
+# Credenciais do administrador Moodle
+moodle_username  = "admin"
+moodle_password  = "AdminSenha123!"
+moodle_site_name = "Moodle Challenge"
+
+# Repositório Git
+repository_url = "https://github.com/seu-usuario/implement_Moodle-1.git"
+repository_ref = "main"

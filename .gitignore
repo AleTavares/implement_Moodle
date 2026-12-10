@@ -46,7 +46,6 @@ web_modules/
 
 # TypeScript cache
 *.tsbuildinfo
-.kiro/
 
 # Optional npm cache directory
 .npm
@@ -164,3 +163,21 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Python package artifacts
+*.egg-info/
+
+# Terraform local files
+.terraform/
+*.tfstate.*
+
+# Kiro: manter Specs e Workflows versionados
+.kiro/
+!.kiro/
+.kiro/*
+!.kiro/specs/
+!.kiro/workflows/
+.kiro/specs/*
+.kiro/workflows/*
+!.kiro/specs/**
+!.kiro/workflows/**
