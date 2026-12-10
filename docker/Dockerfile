@@ -67,7 +67,8 @@ RUN docker-php-ext-install \
     simplexml \
     # Internacionalização e formatação de datas/números por locale
     intl \
-    # Driver PDO para PostgreSQL (conexão com o banco de dados)
+    # Driver PostgreSQL (extensao pgsql exigida pelo Moodle + PDO para conexoes)
+    pgsql \
     pdo_pgsql \
     # Processamento de imagens (thumbnails, avatares de usuários)
     gd \
@@ -149,6 +150,14 @@ RUN a2enmod rewrite
 # VirtualHost padrão que já aponta para /var/www/html
 # -----------------------------------------------------------------------------
 # COPY apache-moodle.conf /etc/apache2/sites-available/000-default.conf
+
+# -----------------------------------------------------------------------------
+# Copia o entrypoint responsável por gerar o config.php (wwwroot dinâmico),
+# aguardar o PostgreSQL, instalar o banco via CLI e subir o Apache
+# -----------------------------------------------------------------------------
+COPY --chmod=0755 moodle-entrypoint.sh /usr/local/bin/moodle-entrypoint
+ENTRYPOINT ["moodle-entrypoint"]
+CMD ["apache2-foreground"]
 
 # Porta exposta pelo contêiner (mapeada para 8080 no host via docker-compose.yml)
 EXPOSE 80
