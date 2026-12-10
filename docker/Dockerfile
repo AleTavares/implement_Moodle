@@ -152,3 +152,5 @@ RUN a2enmod rewrite
 
 # Porta exposta pelo contêiner (mapeada para 8080 no host via docker-compose.yml)
 EXPOSE 80
+
+

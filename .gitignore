@@ -164,3 +164,7 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Terraform working directory
+.terraform/
+terraform.tfstate.backup
