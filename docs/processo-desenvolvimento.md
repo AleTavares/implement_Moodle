@@ -10,6 +10,6 @@ O restante foi feito com o Claude Code, mantendo o mesmo processo de specs (requ
 | Terraform: verificação final (tarefa 10) e validação de `ssh_allowed_cidr` | Claude Code | `.kiro/specs/terraform-rede-banco/` (`tasks.md`, tarefa 10) |
 | Terraform: compute, `user_data.sh` | Claude Code | `.kiro/specs/terraform-compute/` |
 | CI/CD (`terraform-plan.yml`) e `docs/ci-cd.md` | Claude Code | `.kiro/specs/ci-terraform-plan/` |
-| Documentação de arquitetura | Claude Code | a definir |
+| Documentação de arquitetura e diagrama | Claude Code | `.kiro/specs/docs-arquitetura/` |
 
 A fronteira também aparece no histórico do Git: o commit `4be0e7d` é o último feito com o Kiro.
