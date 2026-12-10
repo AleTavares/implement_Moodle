@@ -50,3 +50,5 @@ variable "db_password" {
   sensitive   = true
   description = "Master password for the RDS PostgreSQL database."
 }
+
+# TODO: adicione recursos ou variáveis opcionais aqui

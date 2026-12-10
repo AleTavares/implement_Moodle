@@ -9,3 +9,5 @@ output "db_port" {
   value       = aws_db_instance.moodle.port
   sensitive   = false
 }
+
+# TODO: adicione recursos ou variáveis opcionais aqui

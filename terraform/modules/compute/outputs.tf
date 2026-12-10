@@ -7,3 +7,5 @@ output "ec2_instance_id" {
   description = "Instance ID of the Moodle EC2 instance."
   value       = aws_instance.moodle.id
 }
+
+# TODO: adicione recursos ou variáveis opcionais aqui

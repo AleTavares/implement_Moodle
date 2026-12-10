@@ -41,3 +41,5 @@ variable "db_password" {
   type        = string
   sensitive   = true
 }
+
+# TODO: adicione recursos ou variáveis opcionais aqui

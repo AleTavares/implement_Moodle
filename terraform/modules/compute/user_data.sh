@@ -54,3 +54,5 @@ COMPOSE_EOF
 
 # Start Moodle
 docker compose -f /opt/moodle/docker-compose.yml up -d
+
+# TODO: adicione configurações opcionais aqui

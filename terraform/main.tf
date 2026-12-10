@@ -32,3 +32,5 @@ module "compute" {
   db_username      = var.db_username
   db_password      = var.db_password
 }
+
+# TODO: adicione recursos ou variáveis opcionais aqui

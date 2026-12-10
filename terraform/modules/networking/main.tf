@@ -142,3 +142,5 @@ resource "aws_security_group" "rds" {
     Name = "${var.project_name}-sg-rds"
   }
 }
+
+# TODO: adicione recursos ou variáveis opcionais aqui

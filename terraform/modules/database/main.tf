@@ -32,3 +32,5 @@ resource "aws_db_instance" "moodle" {
     Project = var.project_name
   }
 }
+
+# TODO: adicione recursos ou variáveis opcionais aqui

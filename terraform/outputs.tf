@@ -12,3 +12,5 @@ output "vpc_id" {
   description = "ID of the VPC created by the networking module. Used for diagnostics and reference."
   value       = module.networking.vpc_id
 }
+
+# TODO: adicione recursos ou variáveis opcionais aqui

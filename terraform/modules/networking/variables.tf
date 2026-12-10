@@ -43,3 +43,5 @@ variable "ssh_allowed_cidr" {
   type        = string
   description = "CIDR block allowed to reach the EC2 instance on port 22. Use a specific IP range, not 0.0.0.0/0."
 }
+
+# TODO: adicione recursos ou variáveis opcionais aqui
