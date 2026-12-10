@@ -32,3 +32,10 @@ jobs:
       - name: Terraform Plan
         run: terraform plan -detailed-exitcode -out=tfplan || [ "$?" -eq 2 ]
         working-directory: terraform
+        env:
+          TF_VAR_project_name: ${{ secrets.TF_PROJECT_NAME }}
+          TF_VAR_ec2_public_key: ${{ secrets.TF_EC2_PUBLIC_KEY }}
+          TF_VAR_ssh_allowed_cidr: ${{ secrets.TF_SSH_ALLOWED_CIDR }}
+          TF_VAR_db_name: ${{ secrets.TF_DB_NAME }}
+          TF_VAR_db_username: ${{ secrets.TF_DB_USERNAME }}
+          TF_VAR_db_password: ${{ secrets.TF_DB_PASSWORD }}
