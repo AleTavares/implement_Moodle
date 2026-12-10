@@ -1,10 +1,26 @@
-# Executa o terraform plan manualmente (workflow_dispatch) com as credenciais
-# temporárias do AWS Learner Lab. Atualize os secrets a cada sessão do lab
-# (./scripts/lab-session.sh secrets), pois o session token expira em ~4 h.
+# Executa terraform validate + plan a cada Pull Request que altere a infraestrutura
+# e publica o plano como comentário na PR. Também pode ser disparado manualmente
+# (workflow_dispatch). Usa as credenciais temporárias do AWS Learner Lab: atualize
+# os secrets a cada sessão do lab (./scripts/lab-session.sh secrets), pois o
+# session token expira em ~4 h.
 name: Terraform Plan
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "terraform/**"
+      - "docker/**"
+      - ".github/workflows/terraform-plan.yml"
   workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write # publicar o plano como comentário na PR
+
+concurrency:
+  group: terraform-plan-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   terraform-plan:
@@ -23,11 +39,11 @@ jobs:
         working-directory: terraform
 
     steps:
-      # Faz o checkout do código (o módulo compute lê docker/Dockerfile)
+      # 1. Checkout do código (o módulo compute lê docker/Dockerfile)
       - name: Checkout do repositório
         uses: actions/checkout@v4
 
-      # Credenciais temporárias do Learner Lab (o session token é obrigatório)
+      # 2. Credenciais temporárias do Learner Lab (o session token é obrigatório)
       - name: Configurar credenciais AWS
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -36,24 +52,69 @@ jobs:
           aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
           aws-region: us-east-1
 
-      # Instala o Terraform CLI
+      # 3. Instala o Terraform CLI (wrapper desligado para o exit code ser o do terraform)
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
 
-      # Baixa o provider AWS (backend local)
+      # 4. Init no diretório raiz do Terraform
       - name: Terraform Init
         run: terraform init -input=false
 
-      # Gera o plano e salva em tfplan
-      - name: Terraform Plan
-        run: terraform plan -input=false -no-color -out=tfplan
+      # 5. Validate: erro de sintaxe/configuração falha o job aqui
+      - name: Terraform Validate
+        run: terraform validate -no-color
 
-      # Publica o plano no resumo do job
+      # 6. Plan: -detailed-exitcode => 0 sem mudanças, 2 com mudanças, 1 erro.
+      #    Só o 1 falha o job; o texto do plano vai para plan.txt (comentário/resumo).
+      - name: Terraform Plan
+        id: plan
+        run: |
+          set +e
+          terraform plan -input=false -no-color -detailed-exitcode -out=tfplan > plan.txt 2>&1
+          code=$?
+          set -e
+          cat plan.txt
+          echo "exitcode=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" -eq 1 ]; then
+            echo "::error::terraform plan falhou"
+          fi
+
       - name: Resumo do plano
+        if: always() && steps.plan.outcome != 'skipped'
         run: |
           {
             echo '## Terraform Plan'
             echo '```'
-            terraform show -no-color tfplan
+            tail -c 60000 plan.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # Publica (ou atualiza) o plano como comentário na PR
+      - name: Comentar o plano na PR
+        if: always() && github.event_name == 'pull_request' && steps.plan.outcome != 'skipped'
+        uses: actions/github-script@v7
+        env:
+          PLAN_EXIT: ${{ steps.plan.outputs.exitcode }}
+        with:
+          script: |
+            const fs = require('fs');
+            let plan = fs.readFileSync('terraform/plan.txt', 'utf8');
+            if (plan.length > 60000) plan = '…(truncado)\n' + plan.slice(-60000);
+            const status = { '0': '✅ sem mudanças', '2': '📝 com mudanças', '1': '❌ erro' }[process.env.PLAN_EXIT] || '❔';
+            const marker = '<!-- terraform-plan -->';
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = `${marker}\n### Terraform Plan — ${status}\n\n\`terraform validate\` ok · commit ${context.sha.slice(0, 7)} · [execução](${run})\n\n<details><summary>Plano completo</summary>\n\n\`\`\`\n${plan}\n\`\`\`\n</details>`;
+            const { data: comments } = await github.rest.issues.listComments({ ...context.repo, issue_number: context.issue.number });
+            const anterior = comments.find(c => c.body.includes(marker));
+            if (anterior) {
+              await github.rest.issues.updateComment({ ...context.repo, comment_id: anterior.id, body });
+            } else {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });
+            }
+
+      # Garante exit code != 0 se o plan retornou erro
+      - name: Falhar se o plan deu erro
+        if: steps.plan.outputs.exitcode == '1'
+        run: exit 1
