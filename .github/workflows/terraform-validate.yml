@@ -15,19 +15,18 @@ on:
       - main
     paths:
       - "terraform/**"
+  # Execução manual — permite disparar pela aba Actions sem depender de push
+  workflow_dispatch:
 
 jobs:
   terraform-validate:
     name: Validate Terraform
     runs-on: ubuntu-latest
-    # Só executa se o arquivo terraform/versions.tf existir, pois os alunos
-    # precisam criar o diretório terraform/ como parte do desafio.
-    if: ${{ hashFiles('terraform/versions.tf') != '' }}
 
     steps:
       # Faz o checkout do repositório para que o runner tenha acesso ao código
       - name: Checkout do repositório
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # Instala o Terraform CLI no runner usando a action oficial da HashiCorp
       - name: Setup Terraform

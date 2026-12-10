@@ -75,6 +75,16 @@ web_modules/
 *.tfvars
 terraform.tfstate
 terraform.tfstate.backup
+# backend.tf com valores reais nunca deve ser versionado (use backend.tf.example como referência)
+terraform/backend.tf
+.terraform/
+.terraform.lock.hcl
+# Planos salvos contêm valores sensíveis reais (senhas) — nunca versionar
+terraform/tfplan
+*.tfplan
+
+# Pastas de backup local — contêm dumps de banco e config.php com credenciais
+backup_*/
 
 # Credenciais e chaves privadas
 *.pem
