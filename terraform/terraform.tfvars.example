@@ -1,0 +1,13 @@
+# Copy this file to terraform.tfvars and fill in real values.
+# Never commit terraform.tfvars to version control.
+
+project_name     = "moodle"
+ec2_public_key   = "ssh-rsa AAAA... user@host"
+ssh_allowed_cidr = "203.0.113.0/32"   # Replace with your actual IP/CIDR
+db_name          = "moodle"
+db_username      = "moodleadmin"
+db_password      = "ChangeMe123!"
+
+# Optional — defaults are set in variables.tf
+# aws_region        = "us-east-1"
+# ec2_instance_type = "t3.medium"
