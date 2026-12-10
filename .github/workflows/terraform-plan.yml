@@ -1,135 +1,149 @@
-# TODO: Complete este workflow para executar o `terraform plan` quando acionado
-# manualmente via GitHub Actions (workflow_dispatch).
+# Terraform Plan — execução manual contra a conta AWS do Learn Lab.
 #
-# Este arquivo é um stub educacional. Você deve implementar cada seção marcada
-# com # TODO: abaixo antes de usar este workflow no seu projeto.
+# Gera o plano de execução do Terraform (o que seria criado/alterado/destruído)
+# e publica o resumo na página da execução. Este workflow NUNCA aplica mudanças:
+# o `terraform apply` é feito só pelo usuário, na máquina local.
 #
-# PRÉ-REQUISITO — Secrets do repositório:
-# Antes de habilitar este workflow, configure os seguintes secrets em:
-#   GitHub → Settings → Secrets and variables → Actions → New repository secret
+# Por que só `workflow_dispatch` (botão "Run workflow")?
+#   As credenciais do AWS Learn Lab são temporárias e expiram em ~4 horas. Um plan
+#   automático em cada push falharia quase sempre com token expirado. Antes de
+#   cada execução, atualize os 3 secrets AWS (ver docs/ci-cd.md).
 #
-#   AWS_ACCESS_KEY_ID      → Access Key ID das credenciais temporárias do Learn Lab
-#   AWS_SECRET_ACCESS_KEY  → Secret Access Key das credenciais temporárias do Learn Lab
-#   AWS_SESSION_TOKEN      → Session Token (obrigatório no AWS Learn Lab, pois usa
-#                            credenciais temporárias via STS/IAM Role)
+# Por que o arquivo `tfplan` NÃO é publicado como artifact?
+#   O tfplan guarda os valores reais de todas as variáveis, inclusive as senhas do
+#   banco e do admin do Moodle, em texto puro (o `sensitive = true` só esconde os
+#   valores na exibição, não no arquivo). Um artifact pode ser baixado por qualquer
+#   pessoa com acesso de leitura ao repositório e fica guardado por 90 dias. O
+#   arquivo existe só dentro do runner, que é destruído ao fim do job.
 #
-# ⚠️  ATENÇÃO: As credenciais do AWS Learn Lab expiram em ~4 horas. Atualize os
-#     secrets no GitHub antes de cada execução do workflow, copiando os valores
-#     do portal AWS Academy (botão "AWS Details").
+# Secrets e variables necessários: ver docs/ci-cd.md.
 #
-# REFERÊNCIA: https://github.com/aws-actions/configure-aws-credentials
+# TODO: em produção, configurar backend remoto (S3 + DynamoDB) para o plan comparar
+#       com a infraestrutura real (hoje o state no runner começa vazio) e trocar as
+#       chaves de acesso por OIDC (o Learn Lab não permite criar a IAM role exigida).
 
 name: Terraform Plan
 
-# TODO: Configure o trigger do workflow.
-# Sugestão: use `workflow_dispatch` para execução manual enquanto desenvolve,
-# podendo adicionar `push` para `main` e `pull_request` depois.
-#
-# Exemplo com workflow_dispatch (recomendado para o Learn Lab):
-#
-#   on:
-#     workflow_dispatch:
-#       inputs:
-#         terraform_dir:
-#           description: 'Diretório raiz do Terraform'
-#           required: false
-#           default: 'terraform'
-#
-# Exemplo combinando push + pull_request + dispatch:
-#
-#   on:
-#     push:
-#       branches:
-#         - main
-#       paths:
-#         - "terraform/**"
-#     pull_request:
-#       branches:
-#         - main
-#       paths:
-#         - "terraform/**"
-#     workflow_dispatch:
-on: {}
+on:
+  workflow_dispatch:
+
+# Menor privilégio para o GITHUB_TOKEN: o job só precisa ler o código.
+permissions:
+  contents: read
 
 jobs:
-  # TODO: Renomeie o job abaixo (sugestão: `terraform-plan`) e remova o
-  # `placeholder` quando implementar o workflow completo.
-  placeholder:
+  terraform-plan:
+    name: Terraform Plan
     runs-on: ubuntu-latest
-    if: false  # TODO: Remova esta linha ao implementar o workflow
-    steps:
-      - name: Placeholder
-        run: echo "TODO - implemente este workflow"
+    # Um plan deste projeto leva menos de 2 minutos; o limite evita job travado.
+    timeout-minutes: 15
+    defaults:
+      run:
+        # `shell: bash` explícito ativa `-eo pipefail`: um erro no meio de um pipe
+        # (ex.: `terraform show | sed`) faz o step falhar em vez de passar verde.
+        shell: bash
+        working-directory: terraform
 
-  # TODO: Implemente o job `terraform-plan` abaixo, seguindo os steps comentados.
-  # Substitua o job `placeholder` acima pelo conteúdo a seguir (descomentado):
-  #
-  # terraform-plan:
-  #   name: Terraform Plan
-  #   runs-on: ubuntu-latest
-  #
-  #   steps:
-  #
-  #     # TODO: Step 1 — Checkout do repositório
-  #     # Faz o checkout do código para que o runner tenha acesso aos arquivos
-  #     # do Terraform. Use a action oficial:
-  #     #
-  #     # - name: Checkout do repositório
-  #     #   uses: actions/checkout@v4
-  #
-  #     # TODO: Step 2 — Configurar credenciais AWS
-  #     # Use a action oficial da AWS para injetar as credenciais temporárias.
-  #     # Os valores vêm dos secrets configurados no repositório (veja o cabeçalho
-  #     # deste arquivo). O campo `aws-session-token` é obrigatório no Learn Lab.
-  #     #
-  #     # - name: Configurar credenciais AWS
-  #     #   uses: aws-actions/configure-aws-credentials@v4
-  #     #   with:
-  #     #     aws-access-key-id:     ${{ secrets.AWS_ACCESS_KEY_ID }}
-  #     #     aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-  #     #     aws-session-token:     ${{ secrets.AWS_SESSION_TOKEN }}
-  #     #     aws-region:            us-east-1
-  #     #     # TODO: Ajuste a região se necessário
-  #
-  #     # TODO: Step 3 — Instalar o Terraform CLI
-  #     # Instala a versão do Terraform definida no seu versions.tf.
-  #     # Opcionalmente, fixe a versão com o parâmetro `terraform_version`.
-  #     #
-  #     # - name: Setup Terraform
-  #     #   uses: hashicorp/setup-terraform@v3
-  #     #   with:
-  #     #     terraform_version: "~1.7"
-  #     #     # TODO: Ajuste a versão conforme declarado no seu terraform/versions.tf
-  #
-  #     # TODO: Step 4 — Terraform Init
-  #     # Inicializa o backend e baixa os providers. Se você configurou um backend
-  #     # S3 (backend.tf), as credenciais AWS do Step 2 serão usadas aqui.
-  #     # Remova `-backend=false` quando o backend S3/DynamoDB estiver configurado.
-  #     #
-  #     # - name: Terraform Init
-  #     #   run: terraform init -backend=false
-  #     #   working-directory: terraform
-  #     #   # TODO: Remova `-backend=false` após configurar o backend remoto
-  #     #   # TODO: Ajuste o working-directory se necessário
-  #
-  #     # TODO: Step 5 — Terraform Plan
-  #     # Gera o plano de execução e salva em `tfplan` para auditoria.
-  #     # A flag `-out=tfplan` é importante para garantir que o `apply` posterior
-  #     # execute exatamente o que foi planejado (sem surpresas).
-  #     # O exit code 1 indica erro; exit code 2 indica mudanças pendentes (normal).
-  #     #
-  #     # - name: Terraform Plan
-  #     #   run: terraform plan -out=tfplan
-  #     #   working-directory: terraform
-  #     #   # TODO: Adicione variáveis via -var ou -var-file se necessário, ex.:
-  #     #   #   run: terraform plan -out=tfplan -var-file="terraform.tfvars"
-  #
-  #     # TODO: (Opcional) Step 6 — Publicar o resumo do plano como comentário no PR
-  #     # Você pode usar `terraform show -no-color tfplan` para exibir o plano
-  #     # como texto e depois adicionar ao resumo do job com:
-  #     #
-  #     # - name: Exibir resumo do plano
-  #     #   run: |
-  #     #     echo "## Terraform Plan" >> $GITHUB_STEP_SUMMARY
-  #     #     terraform show -no-color tfplan >> $GITHUB_STEP_SUMMARY
-  #     #   working-directory: terraform
+    steps:
+      # Baixa o código do repositório para o runner (inclui o .terraform.lock.hcl)
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      # Confere, antes de qualquer chamada à AWS, se todos os secrets e variables
+      # foram cadastrados. Um secret inexistente chega como string vazia, por isso
+      # o teste `-z`. `${!nome}` (expansão indireta) lê o valor só para testá-lo:
+      # o step imprime apenas os NOMES, nunca os valores.
+      - name: Validar secrets e variables obrigatórios
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+          TF_DB_USERNAME: ${{ secrets.TF_DB_USERNAME }}
+          TF_DB_PASSWORD: ${{ secrets.TF_DB_PASSWORD }}
+          TF_EC2_PUBLIC_KEY: ${{ secrets.TF_EC2_PUBLIC_KEY }}
+          TF_MOODLE_ADMIN_PASSWORD: ${{ secrets.TF_MOODLE_ADMIN_PASSWORD }}
+          TF_SSH_ALLOWED_CIDR: ${{ secrets.TF_SSH_ALLOWED_CIDR }}
+          TF_PROJECT_NAME: ${{ vars.TF_PROJECT_NAME }}
+          TF_DB_NAME: ${{ vars.TF_DB_NAME }}
+        run: |
+          faltando=0
+          for nome in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN \
+                      TF_DB_USERNAME TF_DB_PASSWORD TF_EC2_PUBLIC_KEY \
+                      TF_MOODLE_ADMIN_PASSWORD TF_SSH_ALLOWED_CIDR; do
+            if [ -z "${!nome}" ]; then
+              echo "::error::Secret ${nome} não cadastrado. Cadastre em Settings → Secrets and variables → Actions → aba Secrets."
+              faltando=1
+            fi
+          done
+          for nome in TF_PROJECT_NAME TF_DB_NAME; do
+            if [ -z "${!nome}" ]; then
+              echo "::error::Variable ${nome} não cadastrada. Cadastre em Settings → Secrets and variables → Actions → aba Variables."
+              faltando=1
+            fi
+          done
+          if [ "${faltando}" -ne 0 ]; then
+            echo "Configuração incompleta: veja a lista acima e o guia docs/ci-cd.md." >&2
+            exit 1
+          fi
+          echo "Todos os secrets e variables obrigatórios estão preenchidos."
+
+      # Exporta as credenciais temporárias do Learn Lab para os steps seguintes.
+      # O `aws-session-token` é obrigatório no Lab. A action valida as credenciais
+      # (sts:GetCallerIdentity): token expirado falha aqui, antes do Terraform.
+      - name: Configurar credenciais AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: us-east-1
+
+      # Instala o Terraform. "~1.16.0" (sintaxe semver do npm) = >= 1.16.0 e < 1.17.0:
+      # satisfaz o `required_version = "~> 1.9"` e é a mesma versão menor usada no
+      # WSL, onde rodam fmt/validate, então o plan se comporta como o ambiente local.
+      # `latest` poderia saltar para uma 2.x incompatível. O wrapper é desligado
+      # porque não usamos os outputs dele: `terraform` passa a ser o binário real.
+      - name: Instalar o Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.16.0"
+          terraform_wrapper: false
+
+      # Inicializa o backend e baixa o provider fixado no .terraform.lock.hcl.
+      # Sem `-backend=false`: o plan precisa de um backend para ler o state
+      # (aqui o backend local padrão, pois o backend S3 em main.tf está comentado).
+      # `-input=false` falha em vez de esperar digitação (não há teclado no runner).
+      - name: Terraform Init
+        run: terraform init -input=false
+
+      # Gera o plano e o salva em `tfplan`. As variáveis sem `default` chegam como
+      # TF_VAR_<nome> (não existe terraform.tfvars no runner): as sensíveis vêm de
+      # secrets e as públicas de variables. aws_region e ec2_instance_type usam o
+      # `default` do projeto.
+      - name: Terraform Plan
+        env:
+          TF_VAR_db_username: ${{ secrets.TF_DB_USERNAME }}
+          TF_VAR_db_password: ${{ secrets.TF_DB_PASSWORD }}
+          TF_VAR_ec2_public_key: ${{ secrets.TF_EC2_PUBLIC_KEY }}
+          TF_VAR_moodle_admin_password: ${{ secrets.TF_MOODLE_ADMIN_PASSWORD }}
+          TF_VAR_ssh_allowed_cidr: ${{ secrets.TF_SSH_ALLOWED_CIDR }}
+          TF_VAR_project_name: ${{ vars.TF_PROJECT_NAME }}
+          TF_VAR_db_name: ${{ vars.TF_DB_NAME }}
+        run: terraform plan -input=false -out=tfplan
+
+      # Publica o plano legível na página de resumo da execução. Senhas, usuário do
+      # banco, chave pública e user_data já saem como "(sensitive value)". O
+      # ssh_allowed_cidr não é `sensitive` no Terraform, então o `sed` o troca por
+      # *** (os pontos do CIDR são escapados para não casarem qualquer caractere).
+      - name: Publicar resumo do plano
+        env:
+          SSH_CIDR: ${{ secrets.TF_SSH_ALLOWED_CIDR }}
+        run: |
+          cidr_regex=$(printf '%s' "${SSH_CIDR}" | sed 's/[.]/\\./g')
+          {
+            echo "## Terraform Plan"
+            echo
+            echo '```'
+            terraform show -no-color tfplan | sed "s#${cidr_regex}#***#g"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

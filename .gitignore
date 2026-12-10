@@ -46,7 +46,6 @@ web_modules/
 
 # TypeScript cache
 *.tsbuildinfo
-.kiro/
 
 # Optional npm cache directory
 .npm
@@ -72,9 +71,17 @@ web_modules/
 !.env.example
 
 # Terraform — arquivos sensíveis e de estado
-*.tfvars
+.terraform/
+*.tfstate
+*.tfstate.*
 terraform.tfstate
 terraform.tfstate.backup
+tfplan
+*.tfplan
+crash.log
+terraform.tfvars
+*.tfvars
+!terraform.tfvars.example
 
 # Credenciais e chaves privadas
 *.pem
@@ -86,6 +93,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .hypothesis/
+*.egg-info/
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
