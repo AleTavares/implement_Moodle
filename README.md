@@ -30,7 +30,7 @@ Antes de começar, verifique se você tem as seguintes ferramentas instaladas e 
 │   └── workflows/                       # Pipelines de CI/CD (GitHub Actions)
 │       ├── docker-lint.yml              #   - Lint do Dockerfile (hadolint)
 │       ├── health-check.yml             #   - Health check manual (workflow_dispatch)
-│       ├── terraform-plan.yml           #   - Stub: terraform plan (a implementar)
+│       ├── terraform-plan.yml           #   - Plan manual com secrets temporários AWS
 │       └── terraform-validate.yml       #   - fmt-check + validate
 ├── docker/                              # Ambiente Docker local de referência (funcional)
 │   ├── .env.example                     #   - Variáveis de ambiente documentadas
@@ -101,12 +101,12 @@ O `docker-compose.yml` mapeia a porta `8080` do host para a porta `80` do contê
 
 ### Health Check
 
-Após subir o ambiente (local ou na AWS), valide se o Moodle está respondendo corretamente:
+Após subir o ambiente, valide se o Moodle está respondendo corretamente:
 
 ```bash
 ./scripts/health-check.sh http://localhost:8080
 # Para a instância EC2 na AWS, use o DNS público:
-# ./scripts/health-check.sh http://ec2-XX-XX-XX-XX.compute-1.amazonaws.com
+# ./scripts/health-check.sh http://ec2-XX-XX-XX-XX.us-west-2.compute.amazonaws.com
 ```
 
 O script realiza **3 verificações** em sequência, com até 3 tentativas (intervalo de 30s):
@@ -126,12 +126,12 @@ O script realiza **3 verificações** em sequência, com até 3 tentativas (inte
 
 ## Infraestrutura AWS com Terraform
 
-O template **não** entrega os módulos Terraform funcionais — eles são sua tarefa no desafio. A estrutura esperada é composta por **3 módulos** que você cria dentro de `terraform/modules/`:
+Os módulos Terraform implementados provisionam a infraestrutura descrita abaixo; ajuste `terraform.tfvars` com seus valores locais antes de aplicar. A estrutura esperada é composta por **3 módulos** que você cria dentro de `terraform/modules/`:
 
 | Módulo | Recursos a provisionar |
 |---|---|
 | **`networking`** | VPC, 1 subnet pública + 2 subnets privadas (AZs distintas), Internet Gateway, route tables, Security Group do EC2 (portas 80 e 22) e Security Group do RDS (porta 5432 a partir do SG do EC2) |
-| **`compute`** | Instância EC2 `t3.medium` (Amazon Linux 2023), IAM instance profile `LabRole` via **data source** (não criar `aws_iam_role`), `aws_key_pair`, e `user_data.sh` injetado via `templatefile()` |
+| **`compute`** | Instância EC2 `t3.medium` (Amazon Linux 2023), IAM instance profile `LabInstanceProfile` (contém a role `LabRole`) via **data source** (não criar recursos IAM), `aws_key_pair`, e `user_data.sh` injetado via `templatefile()` |
 | **`database`** | `aws_db_subnet_group` (2 AZs privadas), `aws_db_instance` PostgreSQL 15 classe `db.t3.micro`, 20 GB, `publicly_accessible = false` |
 
 Restrições importantes do AWS Learn Lab: não use `aws_route53_*`, `aws_acm_*`, `aws_cloudfront_*` nem `aws_iam_user`. O DNS público do EC2 substitui o Route 53. Veja os detalhes em [`docs/aws-learn-lab-setup.md`](docs/aws-learn-lab-setup.md).
@@ -148,10 +148,12 @@ O repositório inclui pipelines de GitHub Actions em `.github/workflows/`:
 |---|---|---|
 | [`terraform-validate.yml`](.github/workflows/terraform-validate.yml) | `push` / `pull_request` em `main` | Executa `terraform fmt -check` e `terraform validate` (falha listando arquivos com problemas de formatação) |
 | [`docker-lint.yml`](.github/workflows/docker-lint.yml) | `push` / `pull_request` em `main` | Executa `hadolint` no `docker/Dockerfile` |
-| [`terraform-plan.yml`](.github/workflows/terraform-plan.yml) | `workflow_dispatch` | **Stub** com `# TODO:` — você implementa o `terraform plan` configurando os secrets `AWS_ACCESS_KEY_ID` e `AWS_SECRET_ACCESS_KEY` |
+| [`terraform-plan.yml`](.github/workflows/terraform-plan.yml) | `workflow_dispatch` | Executa `terraform plan` com credenciais temporárias AWS e variáveis Terraform fornecidas por secrets |
 | [`health-check.yml`](.github/workflows/health-check.yml) | `workflow_dispatch` (input `moodle_url`) | Torna `health-check.sh` executável e o roda contra a URL informada |
 
 > Cada step dos workflows contém um comentário explicativo descrevendo o que a etapa faz.
+
+Para executar `terraform-plan.yml`, configure no repositório os secrets `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `TF_VAR_DB_PASSWORD`, `TF_VAR_ADMIN_PASSWORD`, `TF_VAR_PUBLIC_KEY` e `TF_VAR_SSH_ALLOWED_CIDR`. As credenciais AWS do Learn Lab são temporárias; atualize os três secrets AWS quando abrir uma nova sessão.
 
 
 
@@ -183,7 +185,7 @@ pip install pytest hypothesis pyyaml
 pytest tests/ -v
 ```
 
-Os testes cobrem, entre outros: extensões PHP obrigatórias no Dockerfile, ausência de credenciais literais no `docker-compose.yml`, padrões do `.gitignore`, estrutura dos módulos Terraform, comentários `# TODO:` nos arquivos de configuração, comentários nos steps dos workflows, seções do template de arquitetura e o comportamento do `health-check.sh`.
+Os testes cobrem, entre outros: extensões PHP obrigatórias no Dockerfile, ausência de credenciais literais no `docker-compose.yml`, padrões do `.gitignore`, estrutura dos módulos Terraform, TODOs instrutivos nos arquivos Docker do template, ausência de stubs nos módulos Terraform concluídos, comentários nos steps dos workflows, seções do template de arquitetura e o comportamento do `health-check.sh`.
 
 
 

@@ -25,6 +25,7 @@ MANDATORY_EXTENSIONS = [
     "simplexml",
     "intl",
     "pdo_pgsql",
+    "pgsql",
     "gd",
     "opcache",
     "sodium",

@@ -1,0 +1,18 @@
+# Copie para terraform.tfvars; nunca versione senhas ou chaves reais.
+aws_region  = "us-west-2"
+environment = "moodle-challenge"
+
+# Use o IP público de saída atual da sua rede para restringir SSH.
+ssh_allowed_cidr = "203.0.113.10/32"
+public_key       = "ssh-ed25519 AAAA... sua-chave-publica"
+
+# Gere senhas fortes e diferentes para RDS e Moodle.
+db_password    = "CHANGE_ME_DATABASE_PASSWORD"
+admin_password = "CHANGE_ME_MOODLE_ADMIN_PASSWORD"
+
+instance_type     = "t3.medium"
+key_name          = "moodle-challenge-key"
+db_instance_class = "db.t3.micro"
+allocated_storage = 20
+db_name           = "moodle"
+db_username       = "moodleadmin"

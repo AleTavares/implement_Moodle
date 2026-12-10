@@ -76,6 +76,9 @@ RUN docker-php-ext-install \
     # Funções criptográficas modernas (obrigatório no Moodle 4.1+)
     sodium
 
+# O driver nativo pgsql é usado pelo banco PostgreSQL do Moodle 4.x.
+RUN docker-php-ext-install pgsql
+
 # TODO: Adicione aqui extensões PHP opcionais necessárias para plugins adicionais.
 # Exemplos de extensões comuns em ambientes Moodle avançados:
 #
@@ -136,6 +139,12 @@ RUN mkdir -p /var/moodledata \
 # permissões de escrita em /var/www
 # -----------------------------------------------------------------------------
 RUN ln -s /var/moodledata /var/www/moodledata
+
+# Instalação não interativa na primeira inicialização do contêiner.
+COPY docker-entrypoint.sh /usr/local/bin/moodle-entrypoint.sh
+RUN chmod 0755 /usr/local/bin/moodle-entrypoint.sh
+ENTRYPOINT ["/usr/local/bin/moodle-entrypoint.sh"]
+CMD ["apache2-foreground"]
 
 # -----------------------------------------------------------------------------
 # Habilita os módulos Apache necessários para o Moodle
