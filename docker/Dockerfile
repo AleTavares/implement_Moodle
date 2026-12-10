@@ -1,92 +1,45 @@
-# =============================================================================
-# Dockerfile — Moodle 4.1 customizado com extensões PHP obrigatórias
-# Base: php:8.1-apache (imagem oficial PHP com Apache)
-#
-# Referência de extensões obrigatórias:
-#   https://moodledev.io/docs/gettingstarted/requirements
-#
-# Requisitos: 1.5 (Moodle 4.1+), 1.11 (extensões PHP obrigatórias), 2.4 (# TODO:)
+#=============================================================================
+# Dockerfile — Moodle 4.1 customizado
+# Base: PHP 8.1 + Apache
 # =============================================================================
 
 FROM php:8.1-apache
 
-# -----------------------------------------------------------------------------
-# Instala as dependências de sistema necessárias para as extensões PHP
-# e ferramentas utilitárias do ambiente de produção
-# -----------------------------------------------------------------------------
+# TODO: Adicione extensões opcionais caso os plugins utilizados pelo Moodle exijam.
+
+# Dependências do sistema e bibliotecas necessárias às extensões PHP.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    # pkg-config — necessário para que o configure do PHP encontre as bibliotecas
     pkg-config \
-    # Dependência de oniguruma para a extensão mbstring (codificação multibyte)
     libonig-dev \
-    # Dependência de libzip para a extensão zip
     libzip-dev \
-    # Dependência de libicu para a extensão intl (internacionalização)
+    netcat-openbsd \
     libicu-dev \
-    # Dependência de libpq para a extensão pdo_pgsql (PostgreSQL)
     libpq-dev \
-    # Dependências de libpng e libjpeg para a extensão gd (imagens)
     libpng-dev \
     libjpeg-dev \
-    # Dependência de libsodium para a extensão sodium (criptografia Moodle 4.1+)
     libsodium-dev \
-    # Dependência de libxml2 para a extensão simplexml
     libxml2-dev \
-    # Dependência de libcurl para a extensão curl
     libcurl4-openssl-dev \
-    # Ferramentas de rede e utilitários gerais
     curl \
     unzip \
     git \
     && rm -rf /var/lib/apt/lists/*
 
-# -----------------------------------------------------------------------------
-# Configura e instala a extensão gd com suporte a JPEG
-# (precisa de configuração prévia ao install para habilitar libjpeg)
-# -----------------------------------------------------------------------------
-RUN docker-php-ext-configure gd --with-jpeg
+# Configuração e instalação das extensões PHP.
+RUN docker-php-ext-configure gd --with-jpeg \
+    && docker-php-ext-install \
+        mbstring \
+        curl \
+        zip \
+        simplexml \
+        intl \
+        pdo_pgsql \
+        pgsql \
+        gd \
+        opcache \
+        sodium
 
-# -----------------------------------------------------------------------------
-# Instala as extensões PHP obrigatórias para o Moodle 4.x
-#
-# Extensões NÃO instaladas aqui pois já vêm embutidas no PHP:
-#   - iconv   (built-in)
-#   - openssl (built-in)
-#   - ctype   (built-in)
-#   - zlib    (built-in)
-#   - json    (built-in no PHP 8+)
-# -----------------------------------------------------------------------------
-RUN docker-php-ext-install \
-    # Codificação multibyte de strings (obrigatório para i18n no Moodle)
-    mbstring \
-    # Cliente HTTP (utilizado para integração de plugins e notificações)
-    curl \
-    # Compressão/descompressão de arquivos ZIP (upload de plugins/cursos)
-    zip \
-    # Parsing de XML simples (feeds RSS e comunicação SOAP)
-    simplexml \
-    # Internacionalização e formatação de datas/números por locale
-    intl \
-    # Driver PDO para PostgreSQL (conexão com o banco de dados)
-    pdo_pgsql \
-    # Processamento de imagens (thumbnails, avatares de usuários)
-    gd \
-    # Cache de opcodes PHP (melhora performance de produção)
-    opcache \
-    # Funções criptográficas modernas (obrigatório no Moodle 4.1+)
-    sodium
-
-# TODO: Adicione aqui extensões PHP opcionais necessárias para plugins adicionais.
-# Exemplos de extensões comuns em ambientes Moodle avançados:
-#
-#   RUN docker-php-ext-install xmlrpc   # Integração com sistemas externos via XML-RPC
-#   RUN pecl install redis && docker-php-ext-enable redis  # Cache Redis/sessões distribuídas
-#   RUN pecl install apcu  && docker-php-ext-enable apcu   # Cache local APCu (alternativa ao Redis)
-#   RUN docker-php-ext-install ldap     # Autenticação via LDAP/Active Directory
-
-# -----------------------------------------------------------------------------
-# Configura o OPcache com parâmetros recomendados para o Moodle em produção
-# -----------------------------------------------------------------------------
+# Configuração do OPcache.
 RUN { \
     echo 'opcache.enable=1'; \
     echo 'opcache.memory_consumption=256'; \
@@ -96,10 +49,7 @@ RUN { \
     echo 'opcache.use_cwd=1'; \
 } > /usr/local/etc/php/conf.d/opcache-recommended.ini
 
-# -----------------------------------------------------------------------------
-# Configura o PHP com parâmetros recomendados para o Moodle
-# (max_input_vars elevado é necessário para formulários longos do Moodle)
-# -----------------------------------------------------------------------------
+# Configurações PHP recomendadas para o Moodle.
 RUN { \
     echo 'max_input_vars=5000'; \
     echo 'post_max_size=128M'; \
@@ -108,47 +58,39 @@ RUN { \
     echo 'max_execution_time=300'; \
 } > /usr/local/etc/php/conf.d/moodle-recommended.ini
 
-# -----------------------------------------------------------------------------
-# Baixa e instala o Moodle 4.1 a partir do repositório oficial
-# O código é extraído em /var/www/html (DocumentRoot padrão do Apache)
-# -----------------------------------------------------------------------------
+# Versão do Moodle utilizada no desafio.
 ENV MOODLE_VERSION=4.1
 
+# Download e instalação dos arquivos do Moodle.
 RUN curl -fsSL \
     "https://download.moodle.org/download.php/direct/stable401/moodle-latest-401.tgz" \
     -o /tmp/moodle.tgz \
     && tar -xzf /tmp/moodle.tgz -C /tmp \
-    && cp -r /tmp/moodle/. /var/www/html/ \
+    && cp -a /tmp/moodle/. /var/www/html/ \
     && rm -rf /tmp/moodle.tgz /tmp/moodle \
     && chown -R www-data:www-data /var/www/html
 
-# -----------------------------------------------------------------------------
-# Cria o diretório moodledata fora do DocumentRoot (exigido pelo Moodle)
-# e ajusta permissões para o usuário do Apache
-# -----------------------------------------------------------------------------
+# Diretório persistente dos dados do Moodle.
 RUN mkdir -p /var/moodledata \
     && chown -R www-data:www-data /var/moodledata \
     && chmod 0770 /var/moodledata
 
-# -----------------------------------------------------------------------------
-# Cria symlink /var/www/moodledata -> /var/moodledata para que o instalador
-# web do Moodle encontre o diretório no caminho padrão sem precisar de
-# permissões de escrita em /var/www
-# -----------------------------------------------------------------------------
-RUN ln -s /var/moodledata /var/www/moodledata
-
-# -----------------------------------------------------------------------------
-# Habilita os módulos Apache necessários para o Moodle
-# (rewrite é obrigatório para URLs limpas)
-# -----------------------------------------------------------------------------
+# Habilita o módulo rewrite do Apache.
 RUN a2enmod rewrite
 
-# -----------------------------------------------------------------------------
-# Copia o arquivo de configuração do VirtualHost customizado para o Apache
-# Nota: o arquivo apache-moodle.conf é opcional; sem ele, o Apache usa o
-# VirtualHost padrão que já aponta para /var/www/html
-# -----------------------------------------------------------------------------
-# COPY apache-moodle.conf /etc/apache2/sites-available/000-default.conf
+# Habilita AllowOverride All para o Moodle respeitar .htaccess.
+RUN sed -i '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/AllowOverride All/' \
+    /etc/apache2/apache2.conf
 
-# Porta exposta pelo contêiner (mapeada para 8080 no host via docker-compose.yml)
+# Copia o script compartilhado de instalação.
+# O arquivo install-moodle.sh deverá existir no diretório docker/.
+COPY install-moodle.sh /usr/local/bin/install-moodle.sh
+
+RUN chmod 0755 /usr/local/bin/install-moodle.sh
+
+# O script instala o Moodle quando necessário e depois inicia o Apache.
+ENTRYPOINT ["/usr/local/bin/install-moodle.sh"]
+
+CMD ["apache2-foreground"]
+
 EXPOSE 80
