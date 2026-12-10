@@ -1,6 +1,11 @@
 output "ec2_public_dns" {
   description = "DNS público da EC2 (acesse http://<valor>)."
-  value       = module.compute.ec2_public_dns
+  value       = module.compute.public_dns
+}
+
+output "ec2_public_ip" {
+  description = "IP público da EC2."
+  value       = module.compute.public_ip
 }
 
 output "rds_endpoint" {
@@ -15,5 +20,5 @@ output "vpc_id" {
 
 output "moodle_url" {
   description = "URL de acesso ao Moodle."
-  value       = "http://${module.compute.ec2_public_dns}"
+  value       = "http://${module.compute.public_dns}"
 }

@@ -1,7 +1,7 @@
 from diagrams import Cluster, Diagram, Edge
 from diagrams.aws.compute import EC2
 from diagrams.aws.database import RDS
-from diagrams.aws.network import VPC, InternetGateway, PrivateSubnet, RouteTable
+from diagrams.aws.network import VPC, InternetGateway, PrivateSubnet, PublicSubnet, RouteTable
 from diagrams.aws.security import IAMRole
 from diagrams.onprem.network import Internet
 
@@ -16,7 +16,9 @@ with Diagram("Moodle na AWS (us-east-1)", filename="docs/img/architecture", outf
         rt = RouteTable("Route Table publica\n0.0.0.0/0 -> IGW")
         with Cluster("Subnet publica 10.0.1.0/24 (us-east-1a)"):
             with Cluster("Security Group EC2\n80/tcp de 0.0.0.0/0 | 22/tcp de ssh_allowed_cidr"):
-                ec2 = EC2("EC2 t3.medium\nAmazon Linux 2023\nDocker + Moodle")
+                ec2 = EC2("EC2 t3.micro\nAmazon Linux 2023\nDocker + Moodle")
+        with Cluster("Subnet publica 10.0.4.0/24 (us-east-1b)"):
+            PublicSubnet("sem instancia\n(reserva ALB / 2a instancia)")
         with Cluster("DB subnet group (2 AZs)"):
             with Cluster("Subnet privada 10.0.2.0/24 (us-east-1a)"):
                 with Cluster("Security Group RDS\n5432/tcp somente do SG EC2"):

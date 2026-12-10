@@ -8,6 +8,11 @@ output "public_subnet_id" {
   value       = aws_subnet.public.id
 }
 
+output "public_subnet_ids" {
+  description = "IDs das subnets públicas (2 AZs)."
+  value       = [aws_subnet.public.id, aws_subnet.public_b.id]
+}
+
 output "private_subnet_ids" {
   description = "IDs das subnets privadas (2 AZs)."
   value       = [aws_subnet.private_a.id, aws_subnet.private_b.id]

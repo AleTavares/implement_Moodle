@@ -31,7 +31,7 @@ Entrega do "Moodle Docker AWS Challenge" (UniFAAT, DevOps) no AWS Learner Lab: D
 
 1. THE Repo SHALL ter `terraform/versions.tf` com `required_version >= 1.5`, provider `hashicorp/aws ~> 5.0` e `region = var.aws_region`.
 2. THE Repo SHALL ter `terraform/{main,variables,outputs}.tf` instanciando os módulos `networking`, `database` e `compute`.
-3. THE Repo SHALL exportar os outputs `ec2_public_dns`, `rds_endpoint` e `vpc_id`.
+3. THE Repo SHALL exportar os outputs `ec2_public_dns`, `ec2_public_ip`, `moodle_url`, `rds_endpoint` e `vpc_id`.
 4. THE Repo SHALL ter `terraform/terraform.tfvars.example` sem valores reais.
 5. WHEN `terraform fmt -check -recursive` e `terraform validate` rodarem THEN ambos SHALL passar.
 
@@ -42,9 +42,9 @@ Entrega do "Moodle Docker AWS Challenge" (UniFAAT, DevOps) no AWS Learner Lab: D
 #### Acceptance Criteria
 
 1. THE módulo SHALL criar a VPC `10.0.0.0/16` com DNS hostnames e support ativos.
-2. THE módulo SHALL criar a subnet pública `10.0.1.0/24` (us-east-1a) com IP público automático.
+2. THE módulo SHALL criar as subnets públicas `10.0.1.0/24` (us-east-1a) e `10.0.4.0/24` (us-east-1b) com IP público automático.
 3. THE módulo SHALL criar as subnets privadas `10.0.2.0/24` (1a) e `10.0.3.0/24` (1b).
-4. THE módulo SHALL criar o IGW e a route table pública (`0.0.0.0/0 → IGW`) associada à subnet pública.
+4. THE módulo SHALL criar o IGW e a route table pública (`0.0.0.0/0 → IGW`) associada às duas subnets públicas.
 5. THE SG da EC2 SHALL liberar 80/tcp de 0.0.0.0/0 e 22/tcp de `var.ssh_allowed_cidr` (com aviso na description).
 6. THE SG do RDS SHALL liberar 5432/tcp somente a partir do SG da EC2.
 
@@ -65,7 +65,7 @@ Entrega do "Moodle Docker AWS Challenge" (UniFAAT, DevOps) no AWS Learner Lab: D
 #### Acceptance Criteria
 
 1. THE módulo SHALL usar `data "aws_iam_instance_profile"` com `var.lab_instance_profile_name` (default `LabInstanceProfile`, que contém a role LabRole) e nenhum `resource "aws_iam_*"`.
-2. THE módulo SHALL criar a EC2 `t3.medium` com AMI Amazon Linux 2023 na subnet pública, com key pair e user_data via `base64gzip(templatefile())`.
+2. THE módulo SHALL criar a EC2 `t3.micro` com AMI Amazon Linux 2023 na subnet pública, com key pair e user_data via `base64gzip(templatefile())`.
 3. WHEN a EC2 inicializar THEN o user_data SHALL instalar Docker ≥ 24 e o Compose v2, executar `docker compose up -d` e instalar o Moodle apontando para o RDS de forma idempotente.
 4. WHEN o DNS público mudar (lab reiniciado) THEN o Moodle SHALL continuar acessível (`wwwroot` dinâmico).
 
