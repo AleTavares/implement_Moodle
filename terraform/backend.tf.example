@@ -1,0 +1,16 @@
+# =============================================================================
+# backend.tf.example — Backend remoto S3 + DynamoDB (opcional)
+# TODO: Renomeie para backend.tf se quiser usar backend remoto.
+#       Crie o bucket S3 e a tabela DynamoDB manualmente antes de ativar.
+#       Para o Lab individual com backend local, este arquivo pode ser ignorado.
+# =============================================================================
+
+# terraform {
+#   backend "s3" {
+#     bucket         = "moodle-challenge-tfstate-<seu-account-id>"
+#     key            = "moodle-challenge/terraform.tfstate"
+#     region         = "us-east-1"
+#     dynamodb_table = "moodle-challenge-locks"
+#     encrypt        = true
+#   }
+# }

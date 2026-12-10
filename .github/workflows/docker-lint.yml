@@ -28,4 +28,4 @@ jobs:
       #       executando `docker compose -f docker/docker-compose.yml up --build -d`
       #       seguido de verificações de health e `docker compose down` ao final
       - name: Validar docker-compose.yml
-        run: docker compose -f docker/docker-compose.yml config --quiet
+        run: docker compose -f docker/docker-compose.yml --env-file docker/.env.example config --quiet

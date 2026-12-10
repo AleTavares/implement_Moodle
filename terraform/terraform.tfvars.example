@@ -1,0 +1,66 @@
+# =============================================================================
+# terraform.tfvars.example — Exemplo de variáveis para o Moodle Challenge
+# TODO: Copie para terraform.tfvars e preencha com seus valores reais.
+#       O arquivo terraform.tfvars é ignorado pelo Git (.gitignore).
+# =============================================================================
+
+# Região AWS — Learn Lab usa us-east-1
+aws_region   = "us-east-1"
+project_name = "moodle-challenge"
+
+# -----------------------------------------------------------------------------
+# Rede — CIDRs padrão (podem ser mantidos como estão)
+# -----------------------------------------------------------------------------
+vpc_cidr              = "10.0.0.0/16"
+public_subnet_cidr    = "10.0.1.0/24"
+private_subnet_cidr_a = "10.0.2.0/24"
+private_subnet_cidr_b = "10.0.3.0/24"
+availability_zone_a   = "us-east-1a"
+availability_zone_b   = "us-east-1b"
+
+# TODO: Substitua pelo seu IP público + /32 para restringir o SSH.
+# Para descobrir seu IP: curl checkip.amazonaws.com
+# Exemplo: ssh_allowed_cidr = "203.0.113.10/32"
+ssh_allowed_cidr = "203.0.113.10/32"  # TODO: substitua pelo seu IP público /32
+
+# -----------------------------------------------------------------------------
+# Compute
+# -----------------------------------------------------------------------------
+ec2_instance_type    = "t3.medium"
+ec2_root_volume_size = 20
+
+# TODO: Cole o conteúdo da sua chave pública SSH.
+# Gerada com: ssh-keygen -t ed25519 -f ~/.ssh/moodle_key -N ""
+# Conteúdo:   cat ~/.ssh/moodle_key.pub
+ec2_public_key = "ssh-ed25519 AAAA...SUA_CHAVE_PUBLICA_AQUI moodle-challenge"
+
+# -----------------------------------------------------------------------------
+# Banco de dados
+# A senha real fica no SSM SecureString (configurado antes do apply).
+# Este valor é usado só para criar o RDS — deve ser idêntico ao SSM.
+# TODO: Use a mesma senha que você colocou no SSM:
+#   aws ssm put-parameter --name "/moodle-challenge/db_password" --value "<senha>" --type SecureString
+# -----------------------------------------------------------------------------
+db_name     = "moodle"
+db_username = "moodle"
+db_password = "MESMA_SENHA_DO_SSM"  # TODO: substitua pela senha real (nunca commite este arquivo)
+
+db_instance_class    = "db.t3.micro"
+db_allocated_storage = 20
+
+# -----------------------------------------------------------------------------
+# SSM — nomes dos parâmetros (devem existir antes do apply)
+# Configure com:
+#   aws ssm put-parameter --name "/moodle-challenge/db_password" --value "<senha>" --type SecureString --overwrite
+#   aws ssm put-parameter --name "/moodle-challenge/moodle_admin_password" --value "<senha>" --type SecureString --overwrite
+# -----------------------------------------------------------------------------
+ssm_db_password_name           = "/moodle-challenge/db_password"
+ssm_moodle_admin_password_name = "/moodle-challenge/moodle_admin_password"
+
+# -----------------------------------------------------------------------------
+# Moodle
+# -----------------------------------------------------------------------------
+moodle_admin_user = "admin"
+moodle_site_name  = "Moodle Challenge"
+# Credenciais sempre fora do Git — ver security-practices.md
+# Thu Dec  3 07:57:03 -03 2026

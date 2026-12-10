@@ -1,0 +1,15 @@
+# =============================================================================
+# .dockerignore — Exclui arquivos sensíveis e desnecessários do contexto de build
+# TODO: Adicione aqui outros arquivos locais que não devem entrar na imagem
+# =============================================================================
+
+# Arquivo de variáveis de ambiente real (nunca deve entrar na imagem)
+.env
+
+# Backups e arquivos temporários
+*.bak
+*.tmp
+*.log
+
+# Estado do Docker Compose (não faz parte da imagem)
+docker-compose.override.yml

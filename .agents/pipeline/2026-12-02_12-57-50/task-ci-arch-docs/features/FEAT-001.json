@@ -1,0 +1,32 @@
+{
+  "id": "FEAT-001",
+  "type": "fix",
+  "description": "Five surgical edits to existing files: (1) verify LabInstanceProfile in terraform/modules/compute/main.tf, (2) remove hashFiles condition from .github/workflows/terraform-validate.yml, (3) add --env-file flag to .github/workflows/docker-lint.yml, (4) replace stub in .github/workflows/terraform-plan.yml with full workflow_dispatch implementation, (5) add two targeted additions to README.md. These changes are independent of each other and of FEAT-002 (they touch different files). FEAT-001 must be completed before FEAT-002 so the full test suite is green before the new doc is added.",
+  "status": "completed",
+  "steps": [
+    "Step 1 — Read terraform/modules/compute/main.tf and confirm `name = \"LabInstanceProfile\"` at the data \"aws_iam_instance_profile\" \"lab_role\" block (around line 29). If it still reads \"LabRole\", change that one value. Run `cd terraform && terraform fmt -check -recursive` to confirm formatting is clean. No other change to the file.",
+    "Step 2 — Read .github/workflows/terraform-validate.yml. Delete the two lines starting with `# Só executa se o arquivo terraform/versions.tf existir` and `if: ${{ hashFiles('terraform/versions.tf') != '' }}` from the terraform-validate job. Preserve all five step name: fields, all existing # TODO: comments in steps, and the on: trigger unchanged.",
+    "Step 3 — Read .github/workflows/docker-lint.yml. In the step named `Validar docker-compose.yml`, change the run: command to `docker compose -f docker/docker-compose.yml --env-file docker/.env.example config --quiet`. Preserve the step name: and both # TODO: comments verbatim.",
+    "Step 4 — Rewrite .github/workflows/terraform-plan.yml in full. The file must have: (a) updated header comment preserving existing TODOs and adding environment name documentation; (b) `on: workflow_dispatch`; (c) one job `terraform-plan` with `environment: AWS_ACCESS_KEY_ID` and no `if:` condition; (d) six steps: `Checkout do repositório` (actions/checkout@v4), `Configurar credenciais AWS` (aws-actions/configure-aws-credentials@v4 with aws-access-key-id, aws-secret-access-key, aws-session-token, aws-region: us-east-1), `Setup Terraform` (hashicorp/setup-terraform@v3), `Terraform Init` (run: terraform init -backend=false, working-directory: terraform), `Terraform Plan` (id: plan, set +e shell with TF_EXIT capture and exit-1-on-error logic, env block with TF_VAR_EC2_PUBLIC_KEY / TF_VAR_DB_USERNAME / TF_VAR_DB_PASSWORD / TF_VAR_SSH_ALLOWED_CIDR from secrets, one # TODO: inside the run block, working-directory: terraform), `Exibir resumo do plano no GitHub Step Summary` (if: always(), writes to $GITHUB_STEP_SUMMARY). No -out=tfplan, no terraform apply.",
+    "Step 5 — Read README.md. In the Infraestrutura AWS com Terraform section module table: change `LabRole` to `LabInstanceProfile` in the compute row. Add a note in that cell: 'O nome real do perfil no AWS Learn Lab padrão é `LabInstanceProfile` (não `LabRole`). Confirme no console AWS (IAM → Instance Profiles) antes do `terraform apply`.' After the module table, add a callout paragraph explaining that user_data.sh fetches db password from SSM parameter `/moodle-challenge/db_password` and Moodle admin password from `/moodle-challenge/moodle_admin_password`, and that these SecureString parameters must be created before `terraform apply`. Touch no other section.",
+    "Step 6 — Run `python -m pytest tests/ --tb=short -q` from repo root. Confirm 0 failed, >=66 passed. Run `cd terraform && terraform fmt -check -recursive`. Confirm exit 0. Record results in findings."
+  ],
+  "acceptance_criteria": [
+    "`python -m pytest tests/ --tb=short -q` exits 0 with 0 failed and >=66 passed",
+    "`cd terraform && terraform fmt -check -recursive` exits 0",
+    "`python -c \"import yaml; d=yaml.safe_load(open('.github/workflows/terraform-validate.yml')); assert 'if' not in d['jobs']['terraform-validate']\"` exits 0",
+    "`python -c \"import yaml; s=yaml.safe_load(open('.github/workflows/docker-lint.yml')); steps=[st for st in s['jobs']['docker-lint']['steps'] if st.get('name')=='Validar docker-compose.yml']; assert '--env-file docker/.env.example' in steps[0]['run']\"` exits 0",
+    "`python -c \"import yaml; d=yaml.safe_load(open('.github/workflows/terraform-plan.yml')); assert 'workflow_dispatch' in d['on']\"` exits 0",
+    "`python -c \"import yaml; d=yaml.safe_load(open('.github/workflows/terraform-plan.yml')); j=d['jobs']['terraform-plan']; assert j.get('environment')=='AWS_ACCESS_KEY_ID'\"` exits 0",
+    "File .github/workflows/terraform-plan.yml does not contain the strings `terraform apply` or `-out=tfplan`",
+    "File .github/workflows/terraform-plan.yml contains `AWS_SESSION_TOKEN`, `TF_VAR_EC2_PUBLIC_KEY`, and `detailed-exitcode`",
+    "`grep -c 'TODO' .github/workflows/terraform-plan.yml` returns >= 1",
+    "README.md contains `LabInstanceProfile` in the compute module row and contains `/moodle-challenge/db_password`"
+  ],
+  "verification": [
+    "python -m pytest tests/ --tb=short -q   (from c:\\Users\\nicol\\implement_Moodle — 0 failed, >=66 passed)",
+    "cd terraform && terraform fmt -check -recursive   (from c:\\Users\\nicol\\implement_Moodle — exits 0)"
+  ],
+  "blocked_reason": null,
+  "findings": "Verification run on commit 452d7e9eb64e56b9d991693c10e172975a939912. pytest: 66 passed, 0 failed (python -m pytest tests/ --tb=short -q). terraform fmt -check -recursive: exit 0 (no formatting issues). All five edits applied: (1) compute/main.tf already had LabInstanceProfile — confirmed correct; (2) hashFiles condition removed from terraform-validate.yml; (3) --env-file docker/.env.example added to docker-lint.yml; (4) terraform-plan.yml rewritten with workflow_dispatch, environment: AWS_ACCESS_KEY_ID, 6 steps including AWS_SESSION_TOKEN, TF_VAR_EC2_PUBLIC_KEY, detailed-exitcode, TODO comment, no terraform apply, no -out=tfplan; (5) README.md updated: LabInstanceProfile in compute row with note, SSM parameters callout added after module table."
+}
