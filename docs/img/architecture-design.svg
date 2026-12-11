@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="700" viewBox="0 0 1240 700" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#232f3e"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c7131f"/>
+    </marker>
+    <!-- Ícones no estilo AWS Architecture Icons (desenhados à mão) -->
+    <g id="icoEC2">
+      <rect width="64" height="64" rx="4" fill="#ed7100"/>
+      <rect x="18" y="18" width="28" height="28" fill="none" stroke="#fff" stroke-width="2.5"/>
+      <rect x="25" y="25" width="14" height="14" fill="#fff"/>
+      <path d="M24 12v6M32 12v6M40 12v6M24 46v6M32 46v6M40 46v6M12 24h6M12 32h6M12 40h6M46 24h6M46 32h6M46 40h6" stroke="#fff" stroke-width="2.5"/>
+    </g>
+    <g id="icoRDS">
+      <rect width="64" height="64" rx="4" fill="#3b48cc"/>
+      <ellipse cx="32" cy="20" rx="15" ry="6" fill="none" stroke="#fff" stroke-width="2.5"/>
+      <path d="M17 20v24c0 3.3 6.7 6 15 6s15-2.7 15-6V20M17 32c0 3.3 6.7 6 15 6s15-2.7 15-6" fill="none" stroke="#fff" stroke-width="2.5"/>
+    </g>
+    <g id="icoSG">
+      <path d="M32 4 L56 13 V31 C56 46 45 56 32 61 C19 56 8 46 8 31 V13 Z" fill="#fff" stroke="#dd344c" stroke-width="3"/>
+      <rect x="22" y="29" width="20" height="16" rx="2" fill="#dd344c"/>
+      <path d="M26 29v-5a6 6 0 0 1 12 0v5" fill="none" stroke="#dd344c" stroke-width="3"/>
+    </g>
+    <g id="icoIGW">
+      <circle cx="32" cy="32" r="29" fill="#fff" stroke="#8c4fff" stroke-width="3"/>
+      <path d="M22 46V24a10 10 0 0 1 20 0v22" fill="none" stroke="#8c4fff" stroke-width="3"/>
+      <path d="M16 40l6 7 6-7M36 30l6-7 6 7" fill="none" stroke="#8c4fff" stroke-width="3"/>
+    </g>
+    <g id="icoRT">
+      <rect x="6" y="8" width="52" height="12" rx="2" fill="#fff" stroke="#8c4fff" stroke-width="3"/>
+      <rect x="6" y="26" width="52" height="12" rx="2" fill="#fff" stroke="#8c4fff" stroke-width="3"/>
+      <rect x="6" y="44" width="52" height="12" rx="2" fill="#fff" stroke="#8c4fff" stroke-width="3"/>
+      <circle cx="48" cy="14" r="2.5" fill="#8c4fff"/><circle cx="48" cy="32" r="2.5" fill="#8c4fff"/><circle cx="48" cy="50" r="2.5" fill="#8c4fff"/>
+    </g>
+    <g id="icoNet">
+      <circle cx="32" cy="32" r="29" fill="#fff" stroke="#232f3e" stroke-width="3"/>
+      <ellipse cx="32" cy="32" rx="13" ry="29" fill="none" stroke="#232f3e" stroke-width="2.5"/>
+      <path d="M3 32h58M8 18h48M8 46h48" stroke="#232f3e" stroke-width="2.5"/>
+    </g>
+    <g id="icoIAM">
+      <rect width="44" height="44" rx="4" fill="#dd344c"/>
+      <circle cx="22" cy="16" r="6" fill="none" stroke="#fff" stroke-width="2.5"/>
+      <path d="M11 36c1-7 5-10 11-10s10 3 11 10" fill="none" stroke="#fff" stroke-width="2.5"/>
+    </g>
+    <g id="lock">
+      <rect width="22" height="22" fill="currentColor"/>
+      <rect x="6" y="10" width="10" height="8" fill="#fff"/>
+      <path d="M8 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="#fff" stroke-width="2"/>
+    </g>
+  </defs>
+
+  <rect width="1240" height="700" fill="#ffffff"/>
+
+  <!-- Região -->
+  <rect x="200" y="14" width="1026" height="672" fill="none" stroke="#00a4a6" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="212" y="34" font-size="14" fill="#00a4a6" font-weight="bold">Região us-east-1 (AWS Learn Lab)</text>
+
+  <!-- VPC -->
+  <rect x="220" y="46" width="990" height="626" fill="#f2f8fd" stroke="#8c4fff" stroke-width="2"/>
+  <rect x="220" y="46" width="34" height="26" fill="#8c4fff"/>
+  <text x="226" y="65" font-size="12" fill="#fff" font-weight="bold">VPC</text>
+  <text x="262" y="65" font-size="15" fill="#232f3e" font-weight="bold">moodle-challenge-vpc — 10.0.0.0/16 (DNS hostnames habilitado)</text>
+
+  <!-- Subnet pública -->
+  <rect x="420" y="90" width="770" height="200" fill="#fdf1e4" stroke="#7aa116" stroke-width="1.5"/>
+  <use href="#lock" x="420" y="90" style="color:#7aa116"/>
+  <text x="450" y="106" font-size="14" fill="#232f3e" font-weight="bold">Subnet pública — 10.0.1.0/24 (us-east-1a)</text>
+
+  <!-- Subnet privada A -->
+  <rect x="420" y="310" width="770" height="200" fill="#e6f2e6" stroke="#147eba" stroke-width="1.5"/>
+  <use href="#lock" x="420" y="310" style="color:#147eba"/>
+  <text x="450" y="326" font-size="14" fill="#232f3e" font-weight="bold">Subnet privada — 10.0.2.0/24 (us-east-1a) · sem rota para a internet</text>
+
+  <!-- Subnet privada B -->
+  <rect x="420" y="530" width="770" height="122" fill="#e6f2e6" stroke="#147eba" stroke-width="1.5"/>
+  <use href="#lock" x="420" y="530" style="color:#147eba"/>
+  <text x="450" y="546" font-size="14" fill="#232f3e" font-weight="bold">Subnet privada — 10.0.3.0/24 (us-east-1b) · sem rota para a internet</text>
+  <text x="640" y="590" font-size="13" fill="#232f3e" text-anchor="middle">Segunda AZ do DB Subnet Group (exigência do RDS)</text>
+  <text x="640" y="608" font-size="13" fill="#232f3e" text-anchor="middle">moodle-challenge-db-subnets = 10.0.2.0/24 + 10.0.3.0/24</text>
+
+  <!-- Internet -->
+  <use href="#icoNet" x="40" y="250"/>
+  <text x="72" y="334" font-size="14" text-anchor="middle" fill="#232f3e" font-weight="bold">Internet</text>
+  <text x="72" y="352" font-size="12" text-anchor="middle" fill="#232f3e">Usuários (HTTP :80)</text>
+  <text x="72" y="368" font-size="12" text-anchor="middle" fill="#232f3e">Admin (SSH :22, IP/32)</text>
+
+  <!-- IGW -->
+  <use href="#icoIGW" x="250" y="148"/>
+  <text x="282" y="232" font-size="13" text-anchor="middle" fill="#232f3e" font-weight="bold">Internet Gateway</text>
+  <text x="282" y="248" font-size="12" text-anchor="middle" fill="#232f3e">moodle-challenge-igw</text>
+
+  <!-- Route table -->
+  <use href="#icoRT" x="250" y="380"/>
+  <text x="282" y="462" font-size="13" text-anchor="middle" fill="#232f3e" font-weight="bold">Route Table pública</text>
+  <text x="282" y="478" font-size="12" text-anchor="middle" fill="#232f3e">0.0.0.0/0 → IGW</text>
+  <text x="282" y="494" font-size="12" text-anchor="middle" fill="#232f3e">10.0.0.0/16 → local</text>
+  <path d="M314 412 C380 412 380 260 420 220" fill="none" stroke="#8c4fff" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="370" y="320" font-size="11" fill="#8c4fff" transform="rotate(-70 370 320)">associada</text>
+
+  <!-- EC2 -->
+  <use href="#icoEC2" x="668" y="136"/>
+  <text x="700" y="220" font-size="14" text-anchor="middle" fill="#232f3e" font-weight="bold">EC2 t3.medium — moodle-challenge-ec2</text>
+  <text x="700" y="238" font-size="12" text-anchor="middle" fill="#232f3e">Amazon Linux 2023 · user_data.sh</text>
+  <text x="700" y="254" font-size="12" text-anchor="middle" fill="#232f3e">Docker + Compose v2 → contêiner Moodle 4.1 (:80)</text>
+  <text x="700" y="270" font-size="12" text-anchor="middle" fill="#232f3e">EBS 30 GB gp3 encriptado · IMDSv2</text>
+
+  <!-- IAM -->
+  <use href="#icoIAM" x="470" y="146"/>
+  <text x="492" y="206" font-size="11" text-anchor="middle" fill="#232f3e">LabInstanceProfile</text>
+  <text x="492" y="220" font-size="11" text-anchor="middle" fill="#232f3e">(data source)</text>
+  <path d="M514 168 H666" stroke="#dd344c" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+  <!-- SG EC2 -->
+  <use href="#icoSG" x="960" y="128"/>
+  <text x="992" y="208" font-size="13" text-anchor="middle" fill="#232f3e" font-weight="bold">SG moodle-challenge-ec2-sg</text>
+  <text x="992" y="226" font-size="12" text-anchor="middle" fill="#232f3e">Entrada: 80/tcp ← 0.0.0.0/0</text>
+  <text x="992" y="242" font-size="12" text-anchor="middle" fill="#232f3e">Entrada: 22/tcp ← seu IP/32</text>
+  <text x="992" y="258" font-size="12" text-anchor="middle" fill="#232f3e">Saída: tudo liberado</text>
+  <path d="M734 168 H958" stroke="#dd344c" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="846" y="160" font-size="11" text-anchor="middle" fill="#dd344c">protegida por</text>
+
+  <!-- RDS -->
+  <use href="#icoRDS" x="668" y="370"/>
+  <text x="700" y="454" font-size="14" text-anchor="middle" fill="#232f3e" font-weight="bold">RDS PostgreSQL 15 — moodle-challenge-db</text>
+  <text x="700" y="472" font-size="12" text-anchor="middle" fill="#232f3e">db.t3.micro · 20 GB gp2 encriptado · Single-AZ</text>
+  <text x="700" y="488" font-size="12" text-anchor="middle" fill="#232f3e">publicly_accessible = false</text>
+
+  <!-- SG RDS -->
+  <use href="#icoSG" x="960" y="362"/>
+  <text x="992" y="442" font-size="13" text-anchor="middle" fill="#232f3e" font-weight="bold">SG moodle-challenge-rds-sg</text>
+  <text x="992" y="460" font-size="12" text-anchor="middle" fill="#232f3e">Entrada: 5432/tcp</text>
+  <text x="992" y="476" font-size="12" text-anchor="middle" fill="#232f3e">origem: SG da EC2 (sem CIDR)</text>
+  <path d="M734 402 H958" stroke="#dd344c" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="846" y="394" font-size="11" text-anchor="middle" fill="#dd344c">protegido por</text>
+  <path d="M1022 372 C1170 330 1170 170 1026 150" fill="none" stroke="#c7131f" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#arrRed)"/>
+  <text x="1128" y="300" font-size="11" fill="#c7131f">referencia</text>
+
+  <!-- Fluxo de dados -->
+  <path d="M104 282 C180 282 200 180 248 180" fill="none" stroke="#232f3e" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="150" y="214" font-size="12" fill="#232f3e" font-weight="bold">①</text>
+  <path d="M314 180 C440 180 560 110 666 152" fill="none" stroke="#232f3e" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="400" y="146" font-size="12" fill="#232f3e" font-weight="bold">② HTTP :80</text>
+  <path d="M700 276 V368" stroke="#232f3e" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="710" y="300" font-size="12" fill="#232f3e" font-weight="bold">③ PostgreSQL :5432</text>
+</svg>
