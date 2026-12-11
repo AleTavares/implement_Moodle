@@ -2,11 +2,16 @@ name: Docker Lint
 
 on:
   push:
+    branches:
+      - main
     paths:
       - 'docker/**'
   pull_request:
+    branches:
+      - main
     paths:
       - 'docker/**'
+  workflow_dispatch:
 
 jobs:
   docker-lint:
@@ -22,6 +27,10 @@ jobs:
       #       ex: docker run --rm -i hadolint/hadolint hadolint --ignore DL3008 -
       - name: Lint do Dockerfile com hadolint
         run: docker run --rm -i hadolint/hadolint < docker/Dockerfile
+
+      # Copia .env.example para .env para que o docker compose config encontre o arquivo
+      - name: Preparar .env para validação
+        run: cp docker/.env.example docker/.env
 
       # Valida a sintaxe e a integridade do docker-compose.yml sem subir os serviços
       # TODO: se você tiver um ambiente de testes disponível, pode estender este step
