@@ -126,19 +126,49 @@ O script realiza **3 verificações** em sequência, com até 3 tentativas (inte
 
 ## Infraestrutura AWS com Terraform
 
-O template **não** entrega os módulos Terraform funcionais — eles são sua tarefa no desafio. A estrutura esperada é composta por **3 módulos** que você cria dentro de `terraform/modules/`:
+A infraestrutura fica em [`terraform/`](terraform/), com três módulos em `terraform/modules/`:
 
-| Módulo | Recursos a provisionar |
+| Módulo | Recursos |
 |---|---|
-| **`networking`** | VPC, 1 subnet pública + 2 subnets privadas (AZs distintas), Internet Gateway, route tables, Security Group do EC2 (portas 80 e 22) e Security Group do RDS (porta 5432 a partir do SG do EC2) |
-| **`compute`** | Instância EC2 `t3.medium` (Amazon Linux 2023), IAM instance profile `LabRole` via **data source** (não criar `aws_iam_role`), `aws_key_pair`, e `user_data.sh` injetado via `templatefile()` |
-| **`database`** | `aws_db_subnet_group` (2 AZs privadas), `aws_db_instance` PostgreSQL 15 classe `db.t3.micro`, 20 GB, `publicly_accessible = false` |
+| **`networking`** | VPC `10.0.0.0/16`; 2 subnets públicas (`10.0.1.0/24` us-east-1a, `10.0.4.0/24` us-east-1b); 2 subnets privadas (`10.0.2.0/24` 1a, `10.0.3.0/24` 1b); Internet Gateway; route table pública; SG da EC2 (`sg-app`: 80 aberto, 22 só do seu IP) e SG do RDS (`sg-db`: 5432 só a partir do `sg-app`) |
+| **`compute`** | EC2 `t3.micro` (Amazon Linux 2023) na subnet pública, `iam_instance_profile = LabInstanceProfile` (sem criar IAM), key pair e `user_data.sh` via `templatefile()` que instala Docker + Compose v2 e sobe o Moodle no boot. Outputs: `public_ip`, `public_dns` |
+| **`database`** | RDS PostgreSQL 15 `db.t3.micro`, `publicly_accessible = false`, DB subnet group nas 2 subnets privadas. Outputs de conexão (host, porta, nome, usuário, senha `sensitive`) |
 
-Restrições importantes do AWS Learn Lab: não use `aws_route53_*`, `aws_acm_*`, `aws_cloudfront_*` nem `aws_iam_user`. O DNS público do EC2 substitui o Route 53. Veja os detalhes em [`docs/aws-learn-lab-setup.md`](docs/aws-learn-lab-setup.md).
+Restrições do Learner Lab: sempre `us-east-1`; não criar IAM users, groups ou roles; sem Route 53, ACM ou CloudFront. Detalhes em [`docs/aws-learn-lab-setup.md`](docs/aws-learn-lab-setup.md).
 
-Para a sequência completa de comandos (`init`, `plan`, `apply`, `destroy`) e exemplos de saída esperada, consulte o **[Guia do Terraform](docs/terraform-guide.md)**.
+### Aplicar o Terraform
 
+```bash
+# 1. Credenciais da sessão do Learner Lab (bloco "AWS CLI" do AWS Details) em ~/.aws/credentials
+aws sts get-caller-identity
 
+# 2. Variáveis (o arquivo real é ignorado pelo Git)
+cd terraform
+cp terraform.tfvars.example terraform.tfvars
+#    preencha ssh_allowed_cidr com o seu IP /32 (curl -s https://checkip.amazonaws.com),
+#    ec2_public_key, db_username, db_password e moodle_admin_password
+
+# 3. Validar, planejar e aplicar
+terraform init
+terraform fmt -check -recursive
+terraform validate
+terraform plan -out=tfplan
+terraform apply tfplan
+```
+
+Atalho: `GH_REPO=<seu-usuario>/<seu-fork> ./scripts/lab-session.sh deploy` faz o apply, espera o Moodle subir e dispara os workflows.
+
+### Obter a URL pública do Moodle
+
+```bash
+cd terraform
+terraform output moodle_url      # http://ec2-X-X-X-X.compute-1.amazonaws.com
+terraform output ec2_public_ip
+```
+
+O primeiro boot leva alguns minutos (instalação do Docker, build da imagem e instalação do Moodle). O progresso fica em `/var/log/user-data.log` na EC2. Para conferir: `./scripts/health-check.sh "$(terraform output -raw moodle_url)"`. Em uma nova sessão do Lab, o DNS muda: rode `./scripts/lab-session.sh status`.
+
+Guia completo de comandos: [`docs/terraform-guide.md`](docs/terraform-guide.md). Para remover tudo: `terraform destroy`.
 
 ## CI/CD
 
@@ -148,7 +178,7 @@ O repositório inclui pipelines de GitHub Actions em `.github/workflows/`:
 |---|---|---|
 | [`terraform-validate.yml`](.github/workflows/terraform-validate.yml) | `push` / `pull_request` em `main` | Executa `terraform fmt -check` e `terraform validate` (falha listando arquivos com problemas de formatação) |
 | [`docker-lint.yml`](.github/workflows/docker-lint.yml) | `push` / `pull_request` em `main` | Executa `hadolint` no `docker/Dockerfile` |
-| [`terraform-plan.yml`](.github/workflows/terraform-plan.yml) | `workflow_dispatch` | **Stub** com `# TODO:` — você implementa o `terraform plan` configurando os secrets `AWS_ACCESS_KEY_ID` e `AWS_SECRET_ACCESS_KEY` |
+| [`terraform-plan.yml`](.github/workflows/terraform-plan.yml) | `pull_request` em `main` (alterações em `terraform/`, `docker/` ou no workflow) e `workflow_dispatch` | `init` → `validate` → `plan -no-color`, publica o plano como comentário na PR e falha se o plan der erro. Secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `DB_USERNAME`, `DB_PASSWORD`, `EC2_PUBLIC_KEY`, `MOODLE_ADMIN_PASSWORD`, `SSH_ALLOWED_CIDR` |
 | [`health-check.yml`](.github/workflows/health-check.yml) | `workflow_dispatch` (input `moodle_url`) | Torna `health-check.sh` executável e o roda contra a URL informada |
 
 > Cada step dos workflows contém um comentário explicativo descrevendo o que a etapa faz.

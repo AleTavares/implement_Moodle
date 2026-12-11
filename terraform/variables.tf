@@ -13,7 +13,7 @@ variable "project_name" {
 variable "ec2_instance_type" {
   description = "Tipo da instância EC2 que roda o Moodle."
   type        = string
-  default     = "t3.medium"
+  default     = "t3.micro"
 }
 
 variable "lab_instance_profile_name" {
@@ -23,9 +23,13 @@ variable "lab_instance_profile_name" {
 }
 
 variable "ssh_allowed_cidr" {
-  description = "AVISO DE SEGURANÇA: CIDR liberado para SSH (porta 22). Restrinja ao seu IP /32; 0.0.0.0/0 expõe o SSH à internet."
+  description = "CIDR liberado para SSH (porta 22): o seu IP público /32 (curl -s https://checkip.amazonaws.com)."
   type        = string
-  default     = "0.0.0.0/0"
+
+  validation {
+    condition     = can(cidrhost(var.ssh_allowed_cidr, 0)) && var.ssh_allowed_cidr != "0.0.0.0/0"
+    error_message = "Informe um CIDR válido restrito ao seu IP (ex.: 203.0.113.10/32); 0.0.0.0/0 não é permitido."
+  }
 }
 
 variable "ec2_public_key" {

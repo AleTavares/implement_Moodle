@@ -58,12 +58,12 @@ cmd_secrets() {
     v="$(aws configure get "$k")" || die "$k ausente em ~/.aws/credentials"
     printf '%s' "$v" | gh secret set "$(echo "$k" | tr '[:lower:]' '[:upper:]')" -R "$GH_REPO"
   done
-  for k in db_username db_password moodle_admin_password ec2_public_key; do
+  for k in db_username db_password moodle_admin_password ec2_public_key ssh_allowed_cidr; do
     v="$(tfvar "$k")"
     [ -n "$v" ] || die "$k vazio em $TFVARS"
     printf '%s' "$v" | gh secret set "$(echo "$k" | tr '[:lower:]' '[:upper:]')" -R "$GH_REPO"
   done
-  echo "OK: 7 secrets atualizados em $GH_REPO"
+  echo "OK: 8 secrets atualizados em $GH_REPO"
 }
 
 # Espera o Moodle responder (o boot da EC2 + build da imagem + install levam ~10-15 min)

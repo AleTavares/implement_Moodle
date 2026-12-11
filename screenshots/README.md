@@ -8,3 +8,4 @@
 | 2 | `terraform plan` sem erros | [03-terraform-plan.png](03-terraform-plan.png) |
 | 4 | `terraform-plan.yml` executado em Pull Request (Actions) | [04-actions-terraform-plan-pr.png](04-actions-terraform-plan-pr.png) |
 | 4 | Plano publicado como comentário na PR #1 | [05-pr-plan-comment.png](05-pr-plan-comment.png) |
+| 6 | `pytest -v` (50 passed; as 14 falhas são de `test_todo_comments.py`, ver `docs/analise-prova.md` item I6) | [06-pytest.png](06-pytest.png) |

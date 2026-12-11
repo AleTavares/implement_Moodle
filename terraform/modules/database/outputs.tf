@@ -12,3 +12,19 @@ output "rds_port" {
   description = "Porta do RDS."
   value       = aws_db_instance.this.port
 }
+
+output "db_name" {
+  description = "Nome do banco do Moodle."
+  value       = aws_db_instance.this.db_name
+}
+
+output "db_username" {
+  description = "Usuário master do banco."
+  value       = aws_db_instance.this.username
+}
+
+output "db_password" {
+  description = "Senha master do banco (consumida pelo módulo compute)."
+  value       = var.db_password
+  sensitive   = true
+}
