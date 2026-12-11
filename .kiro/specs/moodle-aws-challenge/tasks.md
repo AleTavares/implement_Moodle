@@ -53,7 +53,7 @@
     `../scripts/health-check.sh http://localhost:8080` → exit 0; `docker compose restart` e conferir que os volumes continuam; `docker compose down`.
   - _Requirements: 1.1–1.4_
 
-- [ ] 11. (MANUAL — aluno, fora do Kiro) GitHub do fork `MarcosSantt/implement_Moodle`
+- [x] 11. (MANUAL — aluno, fora do Kiro) GitHub do fork `MarcosSantt/implement_Moodle`
   - Aba **Actions** → "I understand my workflows, go ahead and enable them".
   - Settings → Secrets → Actions: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`,
     `TF_SSH_ALLOWED_CIDR`, `TF_DB_PASSWORD`, `TF_MOODLE_ADMIN_PASSWORD`.

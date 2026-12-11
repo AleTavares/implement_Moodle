@@ -17,6 +17,11 @@ em `.kiro/steering/prova.md`.
 
 \* depende do `docker compose up` funcionar na máquina do avaliador (task 10 confirma).
 
+> **Atualização em 10/12/2026: tasks 7–11 concluídas, estimativa 100/100.**
+> Em 06/12, o `docker compose up` local passou no health-check e a persistência sobreviveu ao `restart`.
+> Os 4 workflows têm execução verde no fork, com prints em [`evidencias/ci/`](../evidencias/ci/README.md).
+> A infraestrutura foi destruída depois das capturas.
+
 ## Verificações executadas
 
 | Comando | Resultado |
