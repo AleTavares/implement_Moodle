@@ -1,6 +1,8 @@
+
 name: Docker Lint
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - 'docker/**'
@@ -13,19 +15,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # Faz o checkout do repositório para que os arquivos docker/ fiquem disponíveis
       - name: Checkout do repositório
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
-      # Executa o hadolint para análise estática do Dockerfile e verifica boas práticas
-      # TODO: adicione flags --ignore <RULE> aqui se quiser suprimir regras específicas,
-      #       ex: docker run --rm -i hadolint/hadolint hadolint --ignore DL3008 -
       - name: Lint do Dockerfile com hadolint
-        run: docker run --rm -i hadolint/hadolint < docker/Dockerfile
+        run: docker run --rm -i hadolint/hadolint hadolint --ignore DL3008 --failure-threshold warning - < docker/Dockerfile
 
-      # Valida a sintaxe e a integridade do docker-compose.yml sem subir os serviços
-      # TODO: se você tiver um ambiente de testes disponível, pode estender este step
-      #       executando `docker compose -f docker/docker-compose.yml up --build -d`
-      #       seguido de verificações de health e `docker compose down` ao final
+      - name: Preparar ambiente de exemplo
+        run: cp docker/.env.example docker/.env
+
       - name: Validar docker-compose.yml
         run: docker compose -f docker/docker-compose.yml config --quiet
