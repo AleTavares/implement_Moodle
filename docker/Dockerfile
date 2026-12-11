@@ -8,6 +8,7 @@
 # Requisitos: 1.5 (Moodle 4.1+), 1.11 (extensões PHP obrigatórias), 2.4 (# TODO:)
 # =============================================================================
 
+# hadolint global ignore=DL3008,DL3059
 FROM php:8.1-apache
 
 # -----------------------------------------------------------------------------
@@ -69,6 +70,8 @@ RUN docker-php-ext-install \
     intl \
     # Driver PDO para PostgreSQL (conexão com o banco de dados)
     pdo_pgsql \
+    # Extensão nativa pgsql (driver do Moodle)
+    pgsql \
     # Processamento de imagens (thumbnails, avatares de usuários)
     gd \
     # Cache de opcodes PHP (melhora performance de produção)
@@ -118,7 +121,7 @@ RUN curl -fsSL \
     "https://download.moodle.org/download.php/direct/stable401/moodle-latest-401.tgz" \
     -o /tmp/moodle.tgz \
     && tar -xzf /tmp/moodle.tgz -C /tmp \
-    && cp -r /tmp/moodle/. /var/www/html/ \
+    && cp -R /tmp/moodle/. /var/www/html/ \
     && rm -rf /tmp/moodle.tgz /tmp/moodle \
     && chown -R www-data:www-data /var/www/html
 

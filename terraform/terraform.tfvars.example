@@ -1,0 +1,19 @@
+# Copie para terraform.tfvars (ignorado pelo Git) e preencha. Nunca versione valores reais.
+
+# Seu IP público com /32 (descubra com: curl -s https://checkip.amazonaws.com)
+ssh_allowed_cidr = ""
+
+# Conteúdo da chave pública (gere com: ssh-keygen -t ed25519 -f ~/.ssh/moodle-lab -N ""; depois cat ~/.ssh/moodle-lab.pub)
+ec2_public_key = ""
+
+# Usuário master do RDS (letras/dígitos, começando por letra; não use "admin" nem "postgres")
+db_username = ""
+
+# Senha do RDS: >= 8 caracteres, sem / @ " ' ou espaço
+db_password = ""
+
+# Senha do admin do Moodle: >= 8 caracteres com maiúscula, minúscula, dígito e símbolo, sem '
+moodle_admin_password = ""
+
+# Só altere se o check do lab-session.sh indicar outro nome
+# lab_instance_profile_name = "LabInstanceProfile"

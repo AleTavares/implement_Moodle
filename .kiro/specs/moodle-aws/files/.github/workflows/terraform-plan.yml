@@ -1,0 +1,59 @@
+# Executa o terraform plan manualmente (workflow_dispatch) com as credenciais
+# temporárias do AWS Learner Lab. Atualize os secrets a cada sessão do lab
+# (./scripts/lab-session.sh secrets), pois o session token expira em ~4 h.
+name: Terraform Plan
+
+on:
+  workflow_dispatch:
+
+jobs:
+  terraform-plan:
+    name: Terraform Plan
+    runs-on: ubuntu-latest
+
+    # Variáveis sem default do Terraform, vindas dos secrets do repositório
+    env:
+      TF_VAR_db_username: ${{ secrets.DB_USERNAME }}
+      TF_VAR_db_password: ${{ secrets.DB_PASSWORD }}
+      TF_VAR_ec2_public_key: ${{ secrets.EC2_PUBLIC_KEY }}
+      TF_VAR_moodle_admin_password: ${{ secrets.MOODLE_ADMIN_PASSWORD }}
+
+    defaults:
+      run:
+        working-directory: terraform
+
+    steps:
+      # Faz o checkout do código (o módulo compute lê docker/Dockerfile)
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      # Credenciais temporárias do Learner Lab (o session token é obrigatório)
+      - name: Configurar credenciais AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: us-east-1
+
+      # Instala o Terraform CLI
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      # Baixa o provider AWS (backend local)
+      - name: Terraform Init
+        run: terraform init -input=false
+
+      # Gera o plano e salva em tfplan
+      - name: Terraform Plan
+        run: terraform plan -input=false -no-color -out=tfplan
+
+      # Publica o plano no resumo do job
+      - name: Resumo do plano
+        run: |
+          {
+            echo '## Terraform Plan'
+            echo '```'
+            terraform show -no-color tfplan
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
