@@ -75,6 +75,9 @@ web_modules/
 *.tfvars
 terraform.tfstate
 terraform.tfstate.backup
+*.tfplan
+.terraform/
+crash.log
 
 # Credenciais e chaves privadas
 *.pem
